@@ -1,6 +1,6 @@
 // 그림 월드 오프라인·업데이트 담당
 // 와이파이가 있으면 항상 새 파일을 먼저 받고, 없으면 마지막으로 받아둔 파일로 실행한다.
-const VERSION = '2026-12-22.6';
+const VERSION = '2026-12-22.7';
 const CACHE = 'gw-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png'];
 
