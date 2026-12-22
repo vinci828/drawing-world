@@ -912,7 +912,7 @@ function fillAt(x, y) {
   const fs = {b: 'fill', c: pad.color, o: B3.op, p: p.map((v, i) => i % 4 === 3 ? 0 : v)}; h.a.strokes.push(fs); h.a.objs.push(null); const j = h.a.strokes.length - 1; rebuildStroke(h.a, j);
   undo3.push({op: 'add', a: h.a, items: [{st: fs, i: j}]}); redo3.length = 0; renderLayers(); scheduleSave(); toast('안을 채웠어요');
 }
-function pickColorAt(x, y) { const h = strokeAt(x, y); if (!h) return toast('선을 눌러서 색을 가져와요'); setColor(h.a.strokes[h.i].c); setTool3('brush'); toast('색을 가져왔어요'); }
+function pickColorAt(x, y, keep) { const h = strokeAt(x, y); if (!h) return toast('선을 눌러서 색을 가져와요'); setColor(h.a.strokes[h.i].c); if (!keep) setTool3('brush'); toast('색을 가져왔어요'); }
 const centerScreen = () => { const r = cv3.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * .45]; };
 function updArt3D() {
   selBox.visible = !!activeArt && !rec.mr && activeArt.strokes.length > 0; if (selBox.visible) selBox.box.copy(artBox(activeArt));
@@ -1016,6 +1016,24 @@ function spApply(x, y, dx, dy) {
   }
 }
 
+// ===================== 손가락 단축키 =====================
+// 두 손가락 톡톡 = 되돌리기, 세 손가락 톡톡 = 다시하기 (짧게 두 번, 거의 안 움직이고)
+function makeTapper(onDouble, onStart, onTap) {
+  let g = null, last = null;
+  return {
+    down(e) { if (e.pointerType !== 'touch') return; if (!g) { g = {t: performance.now(), n: 0, max: 0, mv: 0, p: new Map()}; onStart?.(); } g.n++; g.max = Math.max(g.max, g.n); g.p.set(e.pointerId, [e.clientX, e.clientY]); },
+    move(e) { const o = g?.p.get(e.pointerId); if (o) g.mv = Math.max(g.mv, Math.hypot(e.clientX - o[0], e.clientY - o[1])); },
+    up(e) {
+      if (!g?.p.has(e.pointerId)) return; g.p.delete(e.pointerId); if (--g.n > 0) return;
+      const now = performance.now(), n = Math.min(3, g.max), ok = g.max >= 2 && now - g.t < 400 && g.mv < 30, t0 = g.t; g = null;
+      if (!ok) { last = null; return; }
+      onTap?.();
+      if (last && last.n === n && t0 - last.t < 450) { last = null; onDouble(n); } else last = {n, t: now};
+    },
+  };
+}
+const LONG_MS = 550; // 꾹 누르기 = 스포이드
+
 // ===================== 3D 화면 터치 =====================
 // 3D 그림판: 한 손가락 = 지금 도구(브러시·지우개·채우기·스포이드), 두 손가락 = 돌려보기, 두 손가락 벌리기 = 확대
 // 보통 화면: 한 손가락 = 둘러보기, 톡 = 그림 고르기, 친구 끌기
@@ -1047,13 +1065,31 @@ function toolMove(e) {
   else if (ED.tool === 'eraser') { brushScreen = [e.clientX, e.clientY]; eraseAt(e.clientX, e.clientY); }
   else brushScreen = [e.clientX, e.clientY];
 }
+let tap3v = null;
+const tap3 = makeTapper(n => { if (n === 2) { if (undo3.length) toast('되돌렸어요'); undoStroke3(); } else { if (!redo3.length) toast('다시 할 게 없어요'); else { redoStroke3(); toast('다시 했어요'); } } },
+  () => { tap3v = [P.tYaw, P.tPitch]; }, () => { if (tap3v) [P.tYaw, P.tPitch] = tap3v; }); // 톡톡 하는 동안 살짝 돌아간 화면은 제자리로
+function rollback3(g) { // 첫 손가락이 막 한 일을 없던 일로 (여러 손가락 톡톡·꾹 누르기)
+  clearTimeout(g.lp); spEnd(); if (stroke3) cancelStroke3();
+  while (undo3.length > g.u0) applyOp(undo3.pop(), true);
+  redo3.length = 0; redo3.push(...g.r0);
+  if (pad.color !== g.col) setColor(g.col); if (ED.tool !== g.tool) setTool3(g.tool);
+}
+function longPress3(g) {
+  if (gest !== g || tp.size !== 1 || Math.hypot(P.x - g.pp[0], P.y - g.pp[1], P.z - g.pp[2]) > .15) return; // 걷거나 날면서 그리는 중이면 스포이드 안 함
+  rollback3(g); gest = {k: 'none'}; pickColorAt(g.x, g.y, true);
+}
 cv3.addEventListener('pointerdown', e => {
   if (fly) return;
-  cv3.setPointerCapture(e.pointerId); tp.set(e.pointerId, [e.clientX, e.clientY]);
+  cv3.setPointerCapture(e.pointerId); tp.set(e.pointerId, [e.clientX, e.clientY]); tap3.down(e);
+  if (tp.size === 2 && gest?.k === 'tool') { clearTimeout(gest.lp); if (performance.now() - gest.t0 < 250 && gest.mv < 15) rollback3(gest); }
   if (tp.size === 2) { spEnd(); if (stroke3) { const st = stroke3.a.strokes[stroke3.i]; st.p.length < 16 ? cancelStroke3() : endStroke3(); } gest = {k: 'two', mid: mid(), sp: spread()}; return; }
   if (tp.size > 2) return;
   closePop();
-  if (isDrawTool()) { gest = {k: 'tool'}; toolDown(e); return; } // 영상 찍는 중에도 그릴 수 있음
+  if (isDrawTool()) { // 영상 찍는 중에도 그릴 수 있음
+    const g = gest = {k: 'tool', x: e.clientX, y: e.clientY, t0: performance.now(), mv: 0, u0: undo3.length, r0: redo3.slice(), col: pad.color, tool: ED.tool, pp: [P.x, P.y, P.z]};
+    if (['brush', 'eraser', 'fill'].includes(ED.tool)) g.lp = setTimeout(() => longPress3(g), LONG_MS);
+    toolDown(e); return;
+  }
   gest = {k: 'look', x: e.clientX, y: e.clientY, moved: 0};
   if (rec.mr || carry) return;
   toNdc(e.clientX, e.clientY);
@@ -1062,22 +1098,22 @@ cv3.addEventListener('pointerdown', e => {
 });
 cv3.addEventListener('pointermove', e => {
   if (!tp.has(e.pointerId)) { if (isDrawTool() && e.pointerType !== 'touch') brushScreen = [e.clientX, e.clientY]; return; }
-  tp.set(e.pointerId, [e.clientX, e.clientY]);
-  if (!gest) return;
+  tp.set(e.pointerId, [e.clientX, e.clientY]); tap3.move(e);
+  if (!gest || gest.k === 'none') return;
   if (gest.k === 'two') {
     if (tp.size < 2) return; const m = mid(), dx = m[0] - gest.mid[0], dy = m[1] - gest.mid[1], sp = spread();
     P.tYaw -= dx * 0.006; P.tPitch = clamp(P.tPitch - dy * 0.005, -1.4, 1.4); // 두 손가락: 화면 돌리기
     gest.mid = m; gest.sp = sp; return;
   }
-  if (gest.k === 'tool') return toolMove(e);
+  if (gest.k === 'tool') { gest.mv = Math.max(gest.mv, Math.hypot(e.clientX - gest.x, e.clientY - gest.y)); if (gest.mv > 12) clearTimeout(gest.lp); return toolMove(e); }
   const dx = e.clientX - gest.x, dy = e.clientY - gest.y; gest.x = e.clientX; gest.y = e.clientY;
   gest.moved += Math.abs(dx) + Math.abs(dy);
   if (gest.k === 'look') { P.tYaw -= dx * 0.006; P.tPitch = clamp(P.tPitch - dy * 0.005, -1.4, 1.4); return; }
   if (gest.k === 'actor') { toNdc(e.clientX, e.clientY); const p = new THREE.Vector3(); if (ray.ray.intersectPlane(floorPlane, p)) { const [bx, bz] = bounds(), a = gest.a; a.x = clamp(p.x, -bx, bx); a.z = clamp(p.z, -bz, bz); a.mesh.position.x = a.x; a.mesh.position.z = a.z; } }
 });
 const tEnd = e => {
-  if (!tp.has(e.pointerId)) return; tp.delete(e.pointerId);
-  if (!gest) return;
+  if (!tp.has(e.pointerId)) return; tp.delete(e.pointerId); tap3.up(e);
+  if (!gest) return; clearTimeout(gest.lp);
   if (gest.k === 'two') { if (tp.size === 0) gest = null; return; }
   if (gest.k === 'tool') { if (stroke3) endStroke3(); spEnd(); }
   else if (gest.k === 'actor') { if (gest.moved > 8) scheduleSave(); }
@@ -1271,14 +1307,17 @@ const bw = () => Math.max(1, pad.size * pad.W / 1024 * 1.5);
 padArea.addEventListener('pointerdown', e => {
   if (e.target.closest('#floatBar,#pUnder')) return;
   if (e.pointerType === 'pen') pad.penSeen = true; // 펜을 쓰면 손바닥·손가락은 그리지 않고 화면만 움직임
-  padArea.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-  if (pad.penSeen && e.pointerType === 'touch' && ptrs.size === 1 && !pad.float) { act = {t: 'pan', x: e.clientX, y: e.clientY}; return; }
+  padArea.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); tapPad.down(e);
+  if (ptrs.size === 1) padTap = {redo: pad.redo.slice(), col: pad.color, tool: pad.tool, t0: performance.now()};
+  if (pad.penSeen && e.pointerType === 'touch' && ptrs.size === 1 && !pad.float) { act = {t: 'pan', x: e.clientX, y: e.clientY}; armLong(e); return; }
+  if (ptrs.size === 2 && padTap) { const quick = performance.now() - padTap.t0 < 250; if (act && act.t !== 'pan') { cancelAct(); pad.redo = padTap.redo; } if (quick) { if (pad.color !== padTap.col) setColor(padTap.col); if (pad.tool !== padTap.tool) setTool(padTap.tool); } }
   if (ptrs.size === 2) { cancelAct(); const [a, b] = [...ptrs.values()]; pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]), c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], v: {...pad.view}, fs: pad.float?.s}; return; }
   if (ptrs.size > 2) return;
-  startAct(e);
+  startAct(e); if (act && ['pen', 'pencil', 'brush', 'marker', 'air', 'eraser'].includes(act.t)) armLong(e);
 });
 padArea.addEventListener('pointermove', e => {
-  if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]); tapPad.move(e);
+  if (act?.lp && Math.hypot(e.clientX - act.sx, e.clientY - act.sy) > 12) { clearTimeout(act.lp); act.lp = 0; }
   if (pinch && ptrs.size >= 2) {
     const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], k = d / pinch.d;
     if (pad.float) { pad.float.s = clamp(pinch.fs * k, 0.05, 6); $('fScale').value = Math.round(pad.float.s * 100); drawFloat(); return; }
@@ -1288,7 +1327,14 @@ padArea.addEventListener('pointermove', e => {
   }
   if (act) moveAct(e);
 });
-const ptrEnd = e => { if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); if (pinch) { if (ptrs.size === 0) pinch = null; return; } if (act) endAct(e); };
+let padTap = null, padTapV = null;
+const tapPad = makeTapper(n => { $(n === 2 ? 'pUndo' : 'pRedo').click(); toast(n === 2 ? '되돌렸어요' : '다시 했어요'); },
+  () => { padTapV = {...pad.view}; }, () => { if (padTapV) { pad.view = padTapV; applyView(); } }); // 톡톡 하는 동안 살짝 바뀐 확대는 제자리로
+function armLong(e) { // 꾹 누르기 → 스포이드 (그리던 것은 없던 일로)
+  const a = act; a.sx = e.clientX; a.sy = e.clientY; a.cp = cpt(e);
+  a.lp = setTimeout(() => { if (act !== a || ptrs.size !== 1) return; if (a.t === 'pan') act = null; else { cancelAct(); pad.redo = padTap?.redo || pad.redo; } pick(a.cp, true); }, LONG_MS);
+}
+const ptrEnd = e => { if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); tapPad.up(e); if (pinch) { if (ptrs.size === 0) pinch = null; return; } if (act) endAct(e); };
 padArea.addEventListener('pointerup', ptrEnd); padArea.addEventListener('pointercancel', ptrEnd);
 
 function mountTmp() { AL().cv.after(tmp); tg.clearRect(0, 0, pad.W, pad.H); tmp.style.opacity = 1; }
@@ -1298,7 +1344,7 @@ function startAct(e) {
   if (!L.vis) { toast('숨긴 레이어에는 그릴 수 없어요'); return; }
   const t = pad.tool;
   if (t === 'eyedrop') { pick(p); return; }
-  if (t === 'fill') { pushUndo(); floodFill(p); renderLayerList(); return; }
+  if (t === 'fill') { pushUndo(); floodFill(p); renderLayerList(); act = {t: 'fillDone'}; return; }
   if (t.startsWith('lq')) { pushUndo(); act = {t, p}; lqApply(p, [0, 0]); if (t !== 'lqPush') act.timer = setInterval(() => { if (act && act.t === t) lqApply(act.p, [0, 0]); }, 50); return; }
   pushUndo();
   act = {t, p0: p, p, dist: 0, pen: e.pointerType === 'pen', pr: e.pressure || .5};
@@ -1319,11 +1365,11 @@ function moveAct(e) {
   }
 }
 function endAct() {
-  if (act?.timer) clearInterval(act.timer);
-  if (act && !['float', 'eraser', 'pan'].includes(act.t) && !act.t.startsWith('lq')) { const L = AL(); L.g.save(); L.g.globalAlpha = act.t === 'marker' ? pad.op * 0.55 : pad.op; L.g.drawImage(tmp, 0, 0); L.g.restore(); tg.clearRect(0, 0, pad.W, pad.H); }
+  if (act?.timer) clearInterval(act.timer); clearTimeout(act?.lp);
+  if (act && !['float', 'eraser', 'pan', 'fillDone'].includes(act.t) && !act.t.startsWith('lq')) { const L = AL(); L.g.save(); L.g.globalAlpha = act.t === 'marker' ? pad.op * 0.55 : pad.op; L.g.drawImage(tmp, 0, 0); L.g.restore(); tg.clearRect(0, 0, pad.W, pad.H); }
   act = null; renderLayerList();
 }
-function cancelAct() { if (!act) return; if (act.timer) clearInterval(act.timer); if (!['float', 'pan'].includes(act.t)) { const u = pad.undo.pop(); if (u) u.L.g.putImageData(u.d, 0, 0); tg.clearRect(0, 0, pad.W, pad.H); } act = null; }
+function cancelAct() { if (!act) return; if (act.timer) clearInterval(act.timer); clearTimeout(act.lp); if (!['float', 'pan'].includes(act.t)) { const u = pad.undo.pop(); if (u) u.L.g.putImageData(u.d, 0, 0); tg.clearRect(0, 0, pad.W, pad.H); } act = null; }
 // 픽셀 유동화 (밀기 · 부풀리기 · 오므리기 · 소용돌이): 붓 동그라미 안의 픽셀을 옮겨 그림을 휘게 함
 function lqApply(c, d) {
   const L = AL(), R = Math.max(12, bw() * 2.5), x0 = Math.max(0, Math.floor(c[0] - R)), y0 = Math.max(0, Math.floor(c[1] - R)), x1 = Math.min(pad.W, Math.ceil(c[0] + R)), y1 = Math.min(pad.H, Math.ceil(c[1] + R)), w = x1 - x0, h = y1 - y0;
@@ -1358,10 +1404,10 @@ function shape(a, b) {
   tg.stroke(); tg.restore();
 }
 function hexA(h, a) { return `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`; }
-function pick(p) {
+function pick(p, keep) {
   const d = flatten(!pad.trans).getContext('2d').getImageData(Math.floor(clamp(p[0], 0, pad.W - 1)), Math.floor(clamp(p[1], 0, pad.H - 1)), 1, 1).data;
   if (d[3] < 10) return toast('빈 곳이에요');
-  setColor('#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('')); setTool(pad.prevTool); toast('색을 가져왔어요');
+  setColor('#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('')); if (!keep) setTool(pad.prevTool); toast('색을 가져왔어요');
 }
 function floodFill(p) {
   const W = pad.W, H = pad.H, x0 = Math.floor(p[0]), y0 = Math.floor(p[1]); if (x0 < 0 || y0 < 0 || x0 >= W || y0 >= H) return;
@@ -1840,7 +1886,7 @@ function applyAll() {
   requestAnimationFrame(loop);
   toast('왼쪽에서 브러시를 고르고 허공에 그려 보세요!', 3500); setTool3('transform'); activeArt = null;
 })();
-window.__app = {P, S, rec, pad, B3, ED, SH, SP, closePop: () => closePop(), setTool3: t => setTool3(t), get drawTarget() { return drawTarget; }, get drawMode() { return drawMode; }, get activeArt() { return activeArt; }, cam, artBox, get active() { return activeSheet; }, get fly() { return fly; }, get padOpen() { return padOpen; }, get carry() { return carry; }, get me() { return me; }};
+window.__app = {P, S, rec, pad, B3, ED, SH, SP, undo3, redo3, closePop: () => closePop(), setTool3: t => setTool3(t), get drawTarget() { return drawTarget; }, get drawMode() { return drawMode; }, get activeArt() { return activeArt; }, cam, artBox, get active() { return activeSheet; }, get fly() { return fly; }, get padOpen() { return padOpen; }, get carry() { return carry; }, get me() { return me; }};
 }
 </script>
 <style>#upd{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:100;background:#4cc26b;color:#fff;text-shadow:2px 2px 0 #2c7a3f}</style>
@@ -1848,7 +1894,7 @@ window.__app = {P, S, rec, pad, B3, ED, SH, SP, closePop: () => closePop(), setT
 <script>
 // 설치형 앱: 오프라인 실행 + 업데이트 안내 (https 주소에서만)
 (() => {
-  const APP_VERSION = '2026-12-22.4';
+  const APP_VERSION = '2026-12-22.5';
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // 그림이 지워지지 않게 저장 공간 유지 요청
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   const btn = document.getElementById('upd');
