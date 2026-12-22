@@ -29,19 +29,22 @@ h1,h2,h3{color:var(--ink);font-weight:700}
 </head>
 <body>
 <style>
-#app{display:flex;height:100%;width:100%;align-items:center;justify-content:center;gap:12px;padding:10px}
+#app{position:relative;height:100%;width:100%}
 #stageWrap{flex:1;height:100%;display:flex;align-items:center;justify-content:center;position:relative}
-#stage{position:relative;background:#000;outline:4px solid var(--ink);border:4px solid #fff;overflow:hidden;touch-action:none}
+#stage{position:relative;background:#000;overflow:hidden;touch-action:none}
 #stage canvas{display:block;width:100%;height:100%}
 /* 단축바 */
-#bar{display:flex;flex-direction:column;gap:8px;padding:8px;background:#fff6dc;outline:4px solid var(--ink);border:4px solid;border-color:#fff #d9c08a #d9c08a #fff}
+#bar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:8;display:flex;flex-direction:row;gap:6px;padding:6px;background:#fff6dce6;outline:4px solid var(--ink);border:4px solid;border-color:#fff #d9c08a #d9c08a #fff}
 #bar button{width:84px;height:84px;padding:4px;flex-direction:column;gap:4px;font-size:13px;line-height:1.1;text-align:center}
 #bar button img{width:44px;height:44px;image-rendering:pixelated}
 #bar #hDraw{background:#ffd84d;border-color:#fff3b0 #c9a020 #c9a020 #fff3b0}
 #bar #hDraw.on{background:#4cc26b;color:#fff}
 #bar #rec.recording{background:#ff5a6e;color:#fff}
 #bar.recmode button:not(#rec){pointer-events:none;opacity:.4}
-@media (max-aspect-ratio:1/1){#app{flex-direction:column}#stageWrap{width:100%;flex:1}#bar{flex-direction:row}}
+@media (max-width:760px){#bar button{width:70px;height:70px;font-size:11px}#bar button img{width:34px;height:34px}}
+#stageWrap{position:absolute;inset:0}
+#recFrame{position:absolute;z-index:6;inset:0;pointer-events:none;box-shadow:0 0 0 2000px #0008;outline:4px dashed #ff5a6e}
+#recFrame b{position:absolute;top:60px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff;font-size:13px;text-shadow:2px 2px 0 #000}
 .ov{position:absolute;z-index:5}
 .dark{background:#ffffffd9}
 #topBtns{top:8px;left:8px;right:8px;display:flex;gap:6px}
@@ -90,7 +93,7 @@ body.ed #ctx{left:auto;right:196px;top:60px;transform:none;max-height:calc(100% 
 
 .sl{display:flex;align-items:center;gap:6px;font-size:12px}.sl input{flex:1;accent-color:#4cc26b}.sl output{width:34px;text-align:right}
 /* 고른 그림 조절판 */
-#ctx{position:absolute;left:0;top:50%;transform:translateY(-50%);width:236px;z-index:6;padding:10px;display:flex;flex-direction:column;gap:6px}
+#ctx{position:absolute;left:10px;top:62px;max-height:calc(100% - 180px);overflow-y:auto;width:236px;z-index:6;padding:10px;display:flex;flex-direction:column;gap:6px}
 #ctx b{font-size:15px}
 #ctx .lbl{font-size:12px;margin-top:2px}
 #ctx .g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -135,6 +138,7 @@ body.ed #ctx{left:auto;right:196px;top:60px;transform:none;max-height:calc(100% 
       <div class="ov" id="joy"><div id="knob"></div></div>
       <div class="ov hide" id="flyBtns"><button id="flyUp">위로</button><button id="flyDn">아래로</button></div>
       <button class="ov" id="jump">점프</button>
+      <div class="ov hide" id="recFrame"><b>이 안쪽만 세로 영상으로 찍혀요</b></div>
       <div class="ov hide" id="recInfo">● 00:00</div>
       <div class="ov hide" id="count">3</div>
       <div class="ov hide" id="toast"></div>
@@ -411,7 +415,7 @@ let nextActorId = 1;
 
 // ===================== 3D =====================
 const stage = $('stage');
-let RW = 540, RH = 960;
+let RW = 540, RH = 960, QMAX = 1280; // RW·RH: 세로 영상 크기, QMAX: 화면 그리기 해상도 상한
 const renderer = new THREE.WebGLRenderer({antialias: false});
 renderer.setPixelRatio(1); renderer.setSize(RW, RH, false);
 stage.prepend(renderer.domElement);
@@ -1027,14 +1031,18 @@ function loop(now) {
   frameTick += dt; const fi = Math.floor(frameTick * 4);
   for (const ac of S.actors) { if (!ac.mesh) continue; ac.mesh.rotation.y = Math.atan2(cam.position.x - ac.mesh.position.x, cam.position.z - ac.mesh.position.z); ac.mesh.material.map = ac.tex[fi % ac.tex.length]; }
   for (const sh of S.sheets) { sh.deco.visible = sh === activeSheet && !rec.mr; if (sh.tex.length > 1) sh.mesh.material.map = sh.tex[fi % sh.tex.length]; }
-  if (!padOpen) renderer.render(scene, cam);
+  if (!padOpen) { renderer.render(scene, cam); if (rec.mr) drawRecFrame(); }
   requestAnimationFrame(loop);
 }
-function fit() {
-  const wr = $('stageWrap');
-  if (document.body.classList.contains('ed')) { const W = wr.clientWidth, H = wr.clientHeight, q = Math.min(1, 1280 / Math.max(W, H)); stage.style.width = W + 'px'; stage.style.height = H + 'px'; renderer.setSize(Math.round(W * q), Math.round(H * q), false); cam.aspect = W / H; cam.updateProjectionMatrix(); return; }
-  renderer.setSize(RW, RH, false); cam.aspect = RW / RH; cam.updateProjectionMatrix();
-  const W = wr.clientWidth - 28, H = wr.clientHeight - 28; let h = H, w = h * 9 / 16; if (w > W) { w = W; h = w * 16 / 9; } stage.style.width = w + 'px'; stage.style.height = h + 'px'; }
+function fit() { // 3D 화면은 언제나 전체 화면
+  const wr = $('stageWrap'), W = wr.clientWidth, H = wr.clientHeight, q = Math.min(1, QMAX / Math.max(W, H));
+  stage.style.width = W + 'px'; stage.style.height = H + 'px'; renderer.setSize(Math.round(W * q), Math.round(H * q), false); cam.aspect = W / H; cam.updateProjectionMatrix(); placeRecFrame();
+}
+// 세로 영상(9:16)으로 찍힐 가운데 부분
+function recCrop() { const c = cv3, w = c.width, h = c.height; return w / h > 9 / 16 ? {x: (w - h * 9 / 16) / 2, y: 0, w: h * 9 / 16, h} : {x: 0, y: (h - w * 16 / 9) / 2, w, h: w * 16 / 9}; }
+function placeRecFrame() { const f = $('recFrame'), c = recCrop(), k = stage.clientWidth / cv3.width; Object.assign(f.style, {left: c.x * k + 'px', top: c.y * k + 'px', width: c.w * k + 'px', height: c.h * k + 'px', right: 'auto', bottom: 'auto'}); }
+const recCv = mkCanvas(RW, RH), recG = recCv.getContext('2d');
+function drawRecFrame() { const c = recCrop(); recG.drawImage(cv3, c.x, c.y, c.w, c.h, 0, 0, recCv.width, recCv.height); }
 addEventListener('resize', fit);
 
 // ===================== 그리기 판 (이비스페인트 참고) =====================
@@ -1584,7 +1592,7 @@ document.querySelectorAll('[data-face]').forEach(b => b.onclick = () => { closeW
 document.querySelectorAll('[data-world]').forEach(b => b.onclick = () => { setWorld(b.dataset.world); resetPlayer(); scheduleSave(); });
 const tog = (a, b, fn) => { $(a).onclick = () => { $(a).classList.add('on'); $(b).classList.remove('on'); fn(true); }; $(b).onclick = () => { $(b).classList.add('on'); $(a).classList.remove('on'); fn(false); }; };
 tog('sSoft', 'sNorm', v => P.soft = v);
-tog('qHi', 'qLo', v => { if (rec.mr) return toast('영상 찍는 중에는 바꿀 수 없어요'); RW = v ? 540 : 360; RH = v ? 960 : 640; renderer.setSize(RW, RH, false); });
+tog('qHi', 'qLo', v => { if (rec.mr) return toast('영상 찍는 중에는 바꿀 수 없어요'); RW = v ? 540 : 360; RH = v ? 960 : 640; QMAX = v ? 1280 : 800; recCv.width = RW; recCv.height = RH; fit(); });
 $('bReset').onclick = () => {
   const b = $('bReset');
   if (b.dataset.sure) { delete b.dataset.sure; b.textContent = '처음 상태로 되돌리기'; b.classList.remove('warn'); carry = null; loadDefaults(); applyAll(); scheduleSave(); closeWins(); toast('처음 상태로 돌아갔어요'); }
@@ -1616,9 +1624,10 @@ $('rec').onclick = async () => {
   const mime = pickMime(); if (mime === null || !cv3.captureStream) return toast('이 브라우저는 녹화를 지원하지 않아요. 크롬으로 열어 주세요.', 3500);
   rec.counting = true; let audio = null;
   try { rec.mic = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}}); audio = rec.mic.getAudioTracks()[0]; } catch (err) { toast('마이크를 쓸 수 없어서 소리 없이 찍어요', 3000); }
+  placeRecFrame(); $('recFrame').classList.remove('hide');
   for (const n of [3, 2, 1]) { $('count').textContent = n; $('count').classList.remove('hide'); await new Promise(r => setTimeout(r, 800)); }
   $('count').classList.add('hide'); rec.counting = false;
-  const stream = new MediaStream([...cv3.captureStream(30).getVideoTracks(), ...(audio ? [audio] : [])]);
+  drawRecFrame(); const stream = new MediaStream([...recCv.captureStream(30).getVideoTracks(), ...(audio ? [audio] : [])]);
   try { rec.mr = mime ? new MediaRecorder(stream, {mimeType: mime, videoBitsPerSecond: 4e6}) : new MediaRecorder(stream); } catch (err) { toast('녹화를 시작하지 못했어요: ' + err.message, 3500); return; }
   rec.chunks = []; rec.mime = rec.mr.mimeType || mime || 'video/webm';
   rec.mr.ondataavailable = e => { if (e.data.size) rec.chunks.push(e.data); }; rec.mr.onstop = finishRec; rec.mr.start(500); rec.t0 = performance.now();
@@ -1629,7 +1638,7 @@ const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math
 function stopRec() { if (!rec.mr) return; clearInterval(rec.timer); rec.mr.stop(); }
 function finishRec() {
   rec.mr = null; rec.mic?.getTracks().forEach(t => t.stop()); rec.mic = null;
-  $('rec').classList.remove('recording'); $('recInfo').classList.add('hide'); $('bar').classList.remove('recmode'); $('rec').lastChild.textContent = '영상 찍기';
+  $('rec').classList.remove('recording'); $('recInfo').classList.add('hide'); $('bar').classList.remove('recmode'); $('recFrame').classList.add('hide'); $('rec').lastChild.textContent = '영상 찍기';
   const blob = new Blob(rec.chunks, {type: rec.mime.split(';')[0]}); if (rec.url) URL.revokeObjectURL(rec.url); rec.url = URL.createObjectURL(blob);
   const ext = rec.mime.includes('mp4') ? 'mp4' : 'webm', d = new Date();
   $('preview').src = rec.url; $('dl').href = rec.url; $('dl').download = `내영화_${d.getMonth() + 1}월${d.getDate()}일_${d.getHours()}시${d.getMinutes()}분.${ext}`;
@@ -1737,7 +1746,7 @@ window.__app = {P, S, rec, pad, B3, ED, O, closePop: () => closePop(), get drawT
 <script>
 // 설치형 앱: 오프라인 실행 + 업데이트 안내 (https 주소에서만)
 (() => {
-  const APP_VERSION = '2026-12-22.1';
+  const APP_VERSION = '2026-12-22.2';
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // 그림이 지워지지 않게 저장 공간 유지 요청
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   const btn = document.getElementById('upd');
