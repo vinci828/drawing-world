@@ -57,6 +57,21 @@ h1,h2,h3{color:var(--ink);font-weight:700}
 #recInfo{top:60px;left:50%;transform:translateX(-50%);background:#ff5a6e;color:#fff;padding:4px 12px;outline:3px solid var(--ink)}
 #count{inset:0;display:flex;align-items:center;justify-content:center;font-size:130px;color:#fff;text-shadow:8px 8px 0 var(--ink);pointer-events:none}
 #toast{left:50%;bottom:118px;transform:translateX(-50%);background:#fffbe9;color:var(--ink);outline:3px solid var(--ink);padding:8px 14px;font-size:13px;pointer-events:none;max-width:90%;text-align:center}
+/* 애니메이션 칸 줄 */
+#animBar{left:0;right:0;bottom:72px;height:100px;display:flex;gap:8px;align-items:center;background:#4a4a4ae6;padding:6px 8px;border-top:2px solid #ffffff40}
+#aInfo{position:absolute;right:10px;top:-30px;background:#4a4a4ae6;color:#fff;font-size:12px;padding:4px 10px;border-radius:12px;pointer-events:none}
+#animCtl{display:grid;grid-template-columns:repeat(3,auto);gap:4px;flex:none}
+#animCtl button{min-height:0;height:40px;font-size:11px;padding:0 8px;background:#8a8a8a;color:#fff;border:0;outline:0;text-shadow:none;border-radius:10px;white-space:nowrap}
+#animCtl button.on{background:#4cc26b}#animCtl #aPlay{background:#ff8a3d}#animCtl #aPlay.on{background:#d9452b}
+#animList{position:relative;flex:1;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;align-items:center;height:100%;padding:0 2px}
+#animList .afr{flex:none;position:relative;width:118px;height:78px;min-height:0;padding:0;background:#222;border:3px solid #ffffff55;outline:0;border-radius:6px;overflow:hidden}
+#animList .afr canvas{width:112px;height:72px;display:block}
+#animList .afr b{position:absolute;left:4px;top:2px;font-size:12px;color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+#animList .afr.on{border-color:#ffb000}
+#animList .afr.add{width:64px;font-size:28px;color:#fff;background:#ffffff1f;border-style:dashed;text-shadow:none}
+#stage.anim #joy,#stage.anim #jump{bottom:232px!important}#stage.anim #flyBtns{bottom:328px!important}
+#stage.anim #wQS{bottom:180px}#stage.anim #toast{bottom:300px!important}#stage.anim #edPop{bottom:232px}#stage.anim #edPop[data-at=top]{bottom:auto}
+#stage.anim #wTools button{min-height:48px}#stage.anim #edLayers,#stage.anim #ctx{max-height:calc(100% - 420px)!important}
 /* 월드 그리기 화면 (이비스페인트 배치) */
 #spRing{position:absolute;z-index:6;border:3px dashed #fff;outline:2px solid #3b2a4a;border-radius:50%;pointer-events:none}
 #edPop .tabs2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -180,6 +195,7 @@ body.ed #ctx{left:auto;right:196px;top:60px;transform:none;max-height:calc(100% 
         <button id="bHome">처음 위치</button>
         <button id="eRuler">자</button>
         <button id="eStab">손떨림 보정</button>
+        <button id="bAnim">애니</button>
         <button id="rec">영상</button>
         <button id="hOpt">설정</button>
       </div>
@@ -198,6 +214,11 @@ body.ed #ctx{left:auto;right:196px;top:60px;transform:none;max-height:calc(100% 
         <button id="eUndo"><img alt="">되돌리기</button>
         <button id="eRedo"><img alt="">다시하기</button>
         <button id="tbLayer"><img alt="">레이어</button>
+      </div>
+      <div class="ov hide" id="animBar">
+        <span id="aInfo"></span>
+        <div id="animCtl"><button id="aPlay">재생</button><button id="aAdd">새 칸</button><button id="aCopy">칸 복사</button><button id="aDel">칸 지우기</button><button id="aOnion">앞 칸 비침</button><button id="aFps">빠르기 6</button></div>
+        <div id="animList"></div>
       </div>
       <div class="hide" id="spRing"></div>
       <div id="edPop" class="panel hide"></div>
@@ -433,7 +454,7 @@ function defaultActorFrames() { // 픽셀 로봇 (눈 깜빡)
 }
 
 // ===================== 상태 =====================
-const S = {faces: {}, actors: [], skin: {}, sheets: [], arts: [], world: 'field', charCfg: {}};
+const S = {faces: {}, actors: [], skin: {}, sheets: [], arts: [], world: 'field', charCfg: {}, anim: {frames: [], cur: 0, fps: 6, onion: true}};
 let nextActorId = 1;
 
 // ===================== 3D =====================
@@ -772,7 +793,7 @@ const disposeObj = o => o.traverse(x => { if (x.isMesh) { if (x.geometry !== bea
 function makeArt(a) { // a: {id, x,y,z, yaw, tilt, roll, size, strokes:[...]}
   a.isArt = true; a.group = new THREE.Group(); a.group.rotation.order = 'YXZ'; a.group.userData.art = a; artGroup.add(a.group);
   a.objs = a.strokes.map(st => { const o = strokeObject(st); if (o) a.group.add(o); return o; });
-  applyArt(a); a.group.visible = !a.hidden; return a;
+  applyArt(a); a.group.visible = artOn(a); return a;
 }
 function applyArt(a) { a.group.position.set(a.x, a.y, a.z); a.group.rotation.set(a.tilt || 0, a.yaw || 0, a.roll || 0); a.group.scale.setScalar(a.size || 1); a.group.updateMatrixWorld(true); a.box = null; }
 function rebuildStroke(a, i) { if (a.objs[i]) { a.group.remove(a.objs[i]); disposeObj(a.objs[i]); } a.objs[i] = strokeObject(a.strokes[i]); if (a.objs[i]) a.group.add(a.objs[i]); a.box = null; }
@@ -783,7 +804,7 @@ function artBox(a) { // 월드 좌표 상자 (고르기·노란 상자 표시용
   a.box = lb.isEmpty() ? lb : lb.applyMatrix4(a.group.matrixWorld); return a.box;
 }
 const newArtAt = (p, cam) => makeArt({id: nextArtId++, x: p.x, y: p.y, z: p.z, yaw: 0, tilt: 0, roll: 0, size: 1, strokes: []});
-function serializeArt(a) { return {hidden: !!a.hidden, x: a.x, y: a.y, z: a.z, yaw: a.yaw, tilt: a.tilt, roll: a.roll, size: a.size, strokes: a.strokes.map(s => ({...s, p: s.p.map(v => Math.round(v * 1000) / 1000)}))}; }
+function serializeArt(a) { return {hidden: !!a.hidden, fr: a.fr, x: a.x, y: a.y, z: a.z, yaw: a.yaw, tilt: a.tilt, roll: a.roll, size: a.size, strokes: a.strokes.map(s => ({...s, p: s.p.map(v => Math.round(v * 1000) / 1000)}))}; }
 function copyArt(a) { const d = serializeArt(a), r = V(Math.cos(P.yaw), 0, -Math.sin(P.yaw)); return makeArt({...JSON.parse(JSON.stringify(d)), id: nextArtId++, x: a.x + r.x * 1, z: a.z + r.z * 1}); }
 function mergeArts(into, from) { // from의 선들을 into 기준 좌표로 옮겨 하나로 합침
   const inv = into.group.matrixWorld.clone().invert(), k = (from.size || 1) / (into.size || 1), rq = into.group.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(from.group.getWorldQuaternion(new THREE.Quaternion()));
@@ -841,9 +862,10 @@ function showCursor(p) {
 // --- 선 긋기 ---
 let stroke3 = null, brushScreen = null; const undo3 = [], redo3 = [];
 function ensureTarget(p) {
+  if (drawTarget && !inFrame(drawTarget)) drawTarget = null;
   const t = drawTarget;
   if (t && S.arts.includes(t) && t.strokes.length) { const b = artBox(t), c = b.getCenter(V(0, 0, 0)); if (p.distanceTo(c) > 6 + b.getSize(V(0, 0, 0)).length() / 2) { drawTarget = null; toast('멀리 와서 새 그림(레이어)을 시작했어요'); } }
-  if (!drawTarget || !S.arts.includes(drawTarget)) { drawTarget = newArtAt(p); S.arts.push(drawTarget); }
+  if (!drawTarget || !S.arts.includes(drawTarget)) { drawTarget = newArtAt(p); if (S.anim.frames.length) drawTarget.fr = curFid(); S.arts.push(drawTarget); }
   renderLayers(); return drawTarget;
 }
 function startStroke3(x, y, pen, pr) {
@@ -889,14 +911,14 @@ function applyOp(u, inverse) { // add/del 기록을 되돌리거나 다시 함
   if (remove) [...u.items].sort((x, y) => y.i - x.i).forEach(it => { const i = u.a.strokes.indexOf(it.st); if (i >= 0) delStroke(u.a, i); });
   else [...u.items].sort((x, y) => x.i - y.i).forEach(it => insStroke(u.a, Math.min(it.i, u.a.strokes.length), it.st));
   if (!u.a.strokes.length) { artGroup.remove(u.a.group); S.arts = S.arts.filter(x => x !== u.a); if (activeArt === u.a) activeArt = null; }
-  renderLayers(); scheduleSave();
+  applyFrameVis(); renderLayers(); scheduleSave();
 }
-function undoStroke3() { const u = undo3.pop(); if (u) { applyOp(u, true); redo3.push(u); } else toast('되돌릴 게 없어요'); }
-function redoStroke3() { const u = redo3.pop(); if (u) { applyOp(u, false); undo3.push(u); } }
+function undoStroke3() { const u = undo3.pop(); if (u) { applyOp(u, true); redo3.push(u); followOp(u); } else toast('되돌릴 게 없어요'); }
+function redoStroke3() { const u = redo3.pop(); if (u) { applyOp(u, false); undo3.push(u); followOp(u); } }
 
 // --- 지우개 · 페인트 통 · 스포이드: 화면에서 누른 선 찾기 ---
 function strokeAt(x, y) {
-  toNdc(x, y); const arts = S.arts.filter(a => !a.hidden);
+  toNdc(x, y); const arts = S.arts.filter(artOn);
   const hits = ray.intersectObjects(arts.map(a => a.group), true);
   for (const h of hits) for (const a of arts) { const i = a.objs.findIndex(o => o && (o === h.object || o === h.object.parent)); if (i >= 0) return {a, i}; }
   return null;
@@ -993,7 +1015,7 @@ function spApply(x, y, dx, dy) {
   const rect = cv3.getBoundingClientRect(), R = spRadius(), str = B3.op, right = V(1, 0, 0).applyQuaternion(cam.quaternion), up = V(0, 1, 0).applyQuaternion(cam.quaternion);
   const tanH = Math.tan(cam.fov * Math.PI / 360), mode = SP.mode;
   for (const a of S.arts) {
-    if (a.hidden) continue; const W = a.group.matrixWorld, inv = W.clone().invert(), sc = a.size || 1;
+    if (!artOn(a)) continue; const W = a.group.matrixWorld, inv = W.clone().invert(), sc = a.size || 1;
     a.strokes.forEach((st, si) => {
       const p = st.p, isShape = st.b === 'shape', step = 4, n = isShape ? 4 : p.length; let changed = false;
       const old = mode === 'smooth' ? p.slice() : null;
@@ -1044,7 +1066,7 @@ const mid = () => { const v = [...tp.values()]; return [(v[0][0] + v[1][0]) / 2,
 const spread = () => { const v = [...tp.values()]; return Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]) || 1; };
 function pickAt(x, y) { // 가장 가까운 3D 그림 또는 종이
   toNdc(x, y); let best = null;
-  for (const a of S.arts) { if (a.hidden) continue; const p = ray.ray.intersectBox(artBox(a), V(0, 0, 0)); if (p) { const d = p.distanceTo(ray.ray.origin); if (!best || d < best.d) best = {d, art: a}; } }
+  for (const a of S.arts) { if (!artOn(a)) continue; const p = ray.ray.intersectBox(artBox(a), V(0, 0, 0)); if (p) { const d = p.distanceTo(ray.ray.origin); if (!best || d < best.d) best = {d, art: a}; } }
   const h = ray.intersectObjects(sheetGroup.children.filter(m => m.visible), false).find(h => h.object.userData.sheet);
   if (h && (!best || h.distance < best.d)) best = {d: h.distance, sheet: h.object.userData.sheet};
   return best;
@@ -1086,6 +1108,7 @@ cv3.addEventListener('pointerdown', e => {
   if (tp.size > 2) return;
   closePop();
   if (isDrawTool()) { // 영상 찍는 중에도 그릴 수 있음
+    if (animPlay) setPlay(false);
     const g = gest = {k: 'tool', x: e.clientX, y: e.clientY, t0: performance.now(), mv: 0, u0: undo3.length, r0: redo3.slice(), col: pad.color, tool: ED.tool, pp: [P.x, P.y, P.z]};
     if (['brush', 'eraser', 'fill'].includes(ED.tool)) g.lp = setTimeout(() => longPress3(g), LONG_MS);
     toolDown(e); return;
@@ -1132,6 +1155,104 @@ cv3.addEventListener('pointerup', tEnd); cv3.addEventListener('pointercancel', t
 // 고른 그림 노란 상자
 const selBox = new THREE.Box3Helper(new THREE.Box3(), 0xffb000); selBox.material.depthTest = false; selBox.renderOrder = 9; scene.add(selBox);
 
+// ===================== 애니메이션 (이비스페인트처럼 아래 칸 줄) =====================
+// 칸(프레임)마다 3D 그림(레이어)이 따로 있어요: 그림 a.fr = 칸 번호. 칸을 한 번도 안 만들었으면 예전처럼 모두 보임
+var nextFrameId = 1, animOn = false, animPlay = false, animAcc = 0, animDirty = false, animThumbT = 0;
+const FPS_OPT = [2, 4, 6, 8, 12], thumbs = new Map(), TW = 112, TH = 72;
+function curFid() { return S.anim.frames[S.anim.cur]; }
+function inFrame(a) { return !S.anim.frames.length || a.fr == null || a.fr === curFid(); }
+function artOn(a) { return !a.hidden && inFrame(a); }
+function setOnion(a, on) { // 앞 칸 비침: 흐리게
+  a.group.traverse(o => { const m = o.material; if (!m) return;
+    if (on) { if (!m.userData.o0) m.userData.o0 = [m.opacity, m.transparent, m.depthWrite]; m.transparent = true; m.opacity = m.userData.o0[0] * .25; m.depthWrite = false; }
+    else if (m.userData.o0) { [m.opacity, m.transparent, m.depthWrite] = m.userData.o0; delete m.userData.o0; }
+    m.needsUpdate = true; });
+  a.onion = on;
+}
+function applyFrameVis(noOnion) {
+  const prev = S.anim.cur > 0 ? S.anim.frames[S.anim.cur - 1] : null;
+  for (const a of S.arts) {
+    const on = artOn(a), sk = !on && !noOnion && animOn && !animPlay && S.anim.onion && prev != null && !a.hidden && a.fr === prev;
+    a.group.visible = on || sk; if (sk || a.onion) setOnion(a, sk);
+  }
+}
+function ensureAnim() { if (S.anim.frames.length) return; const id = nextFrameId++; S.anim.frames = [id]; S.anim.cur = 0; S.arts.forEach(a => { if (a.fr == null) a.fr = id; }); }
+function selectFrame(i) {
+  S.anim.cur = clamp(i, 0, S.anim.frames.length - 1);
+  if (drawTarget && !inFrame(drawTarget)) drawTarget = null;
+  if (activeArt && !inFrame(activeArt)) activeArt = null; mergeFrom = null;
+  applyFrameVis(); renderLayers(); markStrip(); animDirty = true; ctxSig = '';
+}
+function addFrame(copy) {
+  ensureAnim(); const id = nextFrameId++, from = curFid();
+  S.anim.frames.splice(S.anim.cur + 1, 0, id);
+  if (copy) for (const a of S.arts.filter(a => a.fr === from && a.strokes.length)) S.arts.push(makeArt({...JSON.parse(JSON.stringify(serializeArt(a))), id: nextArtId++, fr: id}));
+  if (thumbs.has(from)) thumbCanvas(id).getContext('2d').drawImage(thumbs.get(from), 0, 0);
+  drawTarget = null; renderStrip(); selectFrame(S.anim.cur + 1); scheduleSave();
+  toast(copy ? '칸을 복사했어요. 조금씩 바꿔 그려요' : '새 칸이에요. 앞 칸이 흐리게 비쳐요');
+}
+function delFrame(b) {
+  if (S.anim.frames.length < 2) return toast('칸이 하나뿐이라 지울 수 없어요');
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '정말 지울까요?'; clearTimeout(b.t); b.t = setTimeout(() => { delete b.dataset.sure; b.textContent = '칸 지우기'; }, 2500); return; }
+  delete b.dataset.sure; b.textContent = '칸 지우기';
+  const id = curFid(), gone = S.arts.filter(a => a.fr === id); gone.forEach(removeArt);
+  const bad = u => gone.includes(u.a) || (u.items || []).some(it => gone.includes(it.a)); // 지운 칸 그림의 되돌리기 기록도 정리
+  for (const st of [undo3, redo3]) { const keep = st.filter(u => !bad(u)); st.length = 0; st.push(...keep); }
+  thumbs.delete(id); S.anim.frames.splice(S.anim.cur, 1); renderStrip(); selectFrame(Math.min(S.anim.cur, S.anim.frames.length - 1)); scheduleSave(); toast('칸을 지웠어요');
+}
+function setPlay(on) {
+  if (on && S.anim.frames.length < 2) return toast('칸이 2개 이상이어야 움직여요');
+  animPlay = on; animAcc = 0; $('aPlay').textContent = on ? '멈춤' : '재생'; $('aPlay').classList.toggle('on', on);
+  if (on) { activeArt = null; applyFrameVis(); } else selectFrame(S.anim.cur);
+}
+function animStep(dt) {
+  if (!animPlay) return; animAcc += dt; const step = 1 / S.anim.fps; if (animAcc < step) return; animAcc %= step;
+  S.anim.cur = (S.anim.cur + 1) % S.anim.frames.length; applyFrameVis(); markStrip();
+}
+function thumbCanvas(id) { let c = thumbs.get(id); if (!c) { c = document.createElement('canvas'); c.width = TW; c.height = TH; thumbs.set(id, c); } return c; }
+function renderThumbs(all) { // 칸 그림(작은 그림) 새로 찍기: 앞 칸 비침·붓 표시 없이
+  const cur = S.anim.cur, helpers = [cursor, dropLine, groundDot, gridGuide, mirrorPlane, selBox], vis = helpers.map(h => h.visible); helpers.forEach(h => { h.visible = false; });
+  const W = cv3.width, H = cv3.height, k = Math.min(W / TW, H / TH), w = TW * k, h = TH * k;
+  for (const i of all ? S.anim.frames.map((_, i) => i) : [cur]) {
+    S.anim.cur = i; applyFrameVis(true); renderer.render(scene, cam);
+    thumbCanvas(S.anim.frames[i]).getContext('2d').drawImage(cv3, (W - w) / 2, (H - h) / 2, w, h, 0, 0, TW, TH);
+  }
+  S.anim.cur = cur; helpers.forEach((h, i) => { h.visible = vis[i]; }); applyFrameVis();
+}
+function renderStrip() {
+  const el = $('animList'); el.innerHTML = '';
+  S.anim.frames.forEach((id, i) => { const b = document.createElement('button'); b.className = 'afr'; b.dataset.fi = i; b.append(thumbCanvas(id)); const n = document.createElement('b'); n.textContent = i + 1; b.append(n); el.append(b); });
+  const add = document.createElement('button'); add.className = 'afr add'; add.dataset.fadd = 1; add.textContent = '+'; add.setAttribute('aria-label', '새 칸'); el.append(add);
+  markStrip();
+}
+function markStrip() {
+  if (!animOn) return; const L = $('animList'); let on = null;
+  L.querySelectorAll('.afr[data-fi]').forEach(b => { const y = +b.dataset.fi === S.anim.cur; b.classList.toggle('on', y); if (y) on = b; });
+  if (on) { if (on.offsetLeft < L.scrollLeft) L.scrollLeft = on.offsetLeft - 8; else if (on.offsetLeft + on.offsetWidth > L.scrollLeft + L.clientWidth) L.scrollLeft = on.offsetLeft + on.offsetWidth - L.clientWidth + 8; }
+  $('aInfo').textContent = `${S.anim.cur + 1} / ${S.anim.frames.length} 칸`;
+}
+function toggleAnim() {
+  animOn = !animOn; $('bAnim').classList.toggle('on', animOn); $('animBar').classList.toggle('hide', !animOn); $('stage').classList.toggle('anim', animOn); closePop();
+  if (animOn) { ensureAnim(); $('aOnion').classList.toggle('on', S.anim.onion); $('aFps').textContent = `빠르기 ${S.anim.fps}`; renderStrip(); renderThumbs(true); selectFrame(S.anim.cur); toast('칸을 골라 그려요. 애니 버튼을 다시 누르면 그 칸만 크게 그려요'); }
+  else { if (animPlay) setPlay(false); applyFrameVis(); renderLayers(); }
+}
+function followOp(u) { // 다른 칸의 그림을 되돌리면 그 칸으로 가서 보여줌
+  const a = u?.a || u?.items?.[0]?.a;
+  if (a && a.fr != null && a.fr !== curFid() && S.anim.frames.includes(a.fr)) { if (animPlay) setPlay(false); selectFrame(S.anim.frames.indexOf(a.fr)); toast(`${S.anim.cur + 1}번 칸이에요`); }
+}
+$('bAnim').onclick = toggleAnim;
+$('animBar').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (b.id !== 'aDel' && $('aDel').dataset.sure) { delete $('aDel').dataset.sure; $('aDel').textContent = '칸 지우기'; }
+  if (d.fi !== undefined) { if (animPlay) setPlay(false); selectFrame(+d.fi); }
+  else if (d.fadd || b.id === 'aAdd') { if (animPlay) setPlay(false); addFrame(false); }
+  else if (b.id === 'aCopy') { if (animPlay) setPlay(false); addFrame(true); }
+  else if (b.id === 'aDel') { if (animPlay) setPlay(false); delFrame(b); }
+  else if (b.id === 'aPlay') setPlay(!animPlay);
+  else if (b.id === 'aOnion') { S.anim.onion = !S.anim.onion; b.classList.toggle('on', S.anim.onion); applyFrameVis(); scheduleSave(); }
+  else if (b.id === 'aFps') { S.anim.fps = FPS_OPT[(FPS_OPT.indexOf(S.anim.fps) + 1) % FPS_OPT.length]; b.textContent = `빠르기 ${S.anim.fps}`; scheduleSave(); }
+});
+
 // ===================== 루프 =====================
 let last = performance.now(), frameTick = 0; const UPV = new THREE.Vector3(0, 1, 0);
 function loop(now) {
@@ -1153,6 +1274,8 @@ function loop(now) {
   frameTick += dt; const fi = Math.floor(frameTick * 4);
   for (const ac of S.actors) { if (!ac.mesh) continue; ac.mesh.rotation.y = Math.atan2(cam.position.x - ac.mesh.position.x, cam.position.z - ac.mesh.position.z); ac.mesh.material.map = ac.tex[fi % ac.tex.length]; }
   for (const sh of S.sheets) { sh.deco.visible = sh === activeSheet && !rec.mr; if (sh.tex.length > 1) sh.mesh.material.map = sh.tex[fi % sh.tex.length]; }
+  animStep(dt);
+  if (!padOpen && animOn && animDirty && !animPlay && !stroke3 && now - animThumbT > 400) { animDirty = false; animThumbT = now; renderThumbs(false); }
   if (!padOpen) { renderer.render(scene, cam); if (rec.mr) drawRecFrame(); }
   requestAnimationFrame(loop);
 }
@@ -1677,18 +1800,18 @@ function updDot3() {
 // 레이어 창: 3D 그림 하나 = 레이어 하나
 function renderLayers() {
   const el = $('edLayers'); if (el.classList.contains('hide')) return;
-  const rows = S.arts.map((a, i) => [a, i]).reverse().map(([a, i]) => `<div class="lrow${a === drawTarget ? ' on' : ''}" data-lsel="${a.id}"><button data-lv="${a.id}">${a.hidden ? '숨김' : '보임'}</button><i style="background:${a.strokes[0]?.c || '#fff'}"></i><span>그림 ${i + 1}<small>선 ${a.strokes.length}개</small></span></div>`).join('');
-  el.innerHTML = `<b>레이어 (3D 그림)</b><p class="hint">주황 테두리 레이어에 그려져요.</p><div class="llist">${rows || '<p class="hint">아직 그림이 없어요</p>'}</div>
+  const rows = S.arts.map((a, i) => [a, i]).filter(([a]) => inFrame(a)).reverse().map(([a, i]) => `<div class="lrow${a === drawTarget ? ' on' : ''}" data-lsel="${a.id}"><button data-lv="${a.id}">${a.hidden ? '숨김' : '보임'}</button><i style="background:${a.strokes[0]?.c || '#fff'}"></i><span>그림 ${i + 1}<small>선 ${a.strokes.length}개</small></span></div>`).join('');
+  el.innerHTML = `<b>레이어 (${S.anim.frames.length ? S.anim.cur + 1 + '번 칸 ' : ''}3D 그림)</b><p class="hint">주황 테두리 레이어에 그려져요.</p><div class="llist">${rows || '<p class="hint">아직 그림이 없어요</p>'}</div>
     <div class="g2"><button data-lnew="1" class="on">+ 새 레이어</button><button data-lcopy="1">복사</button><button data-lmerge="1">아래와 합치기</button><button data-ldel="1" class="warn">지우기</button></div>`;
 }
 $('edLayers').addEventListener('click', e => {
   const b = e.target.closest('[data-lv],[data-lsel],[data-lnew],[data-lcopy],[data-lmerge],[data-ldel]'); if (!b) return; const d = b.dataset, find = id => S.arts.find(a => a.id === +id), t = drawTarget && S.arts.includes(drawTarget) ? drawTarget : null;
-  if (d.lv) { const a = find(d.lv); a.hidden = !a.hidden; a.group.visible = !a.hidden; }
+  if (d.lv) { const a = find(d.lv); a.hidden = !a.hidden; applyFrameVis(); }
   else if (d.lsel) { drawTarget = find(d.lsel); if (ED.tool === 'transform') activeArt = drawTarget; }
   else if (d.lnew) { drawTarget = null; toast('다음에 긋는 선부터 새 레이어가 돼요'); }
   else if (!t) return toast('먼저 레이어를 골라요');
   else if (d.lcopy) { const c = copyArt(t); S.arts.push(c); drawTarget = c; }
-  else if (d.lmerge) { const i = S.arts.indexOf(t); if (i < 1) return toast('아래에 합칠 레이어가 없어요'); const below = S.arts[i - 1]; mergeArts(below, t); drawTarget = below; toast('아래 레이어와 합쳤어요'); }
+  else if (d.lmerge) { const list = S.arts.filter(inFrame), i = list.indexOf(t); if (i < 1) return toast('아래에 합칠 레이어가 없어요'); const below = list[i - 1]; mergeArts(below, t); drawTarget = below; toast('아래 레이어와 합쳤어요'); }
   else if (d.ldel) { if (!d.sure) { b.dataset.sure = 1; b.textContent = '정말 지울까요?'; return; } removeArt(t); drawTarget = null; }
   scheduleSave(); renderLayers(); ctxSig = ''; updCtx();
 });
@@ -1841,12 +1964,12 @@ function defaultSheets() {
 const dbOpen = () => new Promise((res, rej) => { const r = indexedDB.open('popup-cinema', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 async function dbGet() { try { const db = await dbOpen(); return await new Promise(r => { const q = db.transaction('p').objectStore('p').get('main'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); }); } catch { return null; } }
 async function dbPut(v) { try { const db = await dbOpen(); db.transaction('p', 'readwrite').objectStore('p').put(v, 'main'); } catch {} }
-let saveT; function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(save, 800); }
+let saveT; function scheduleSave() { animDirty = true; clearTimeout(saveT); saveT = setTimeout(save, 800); }
 function save() {
   const u = c => c.toDataURL('image/png');
   dbPut({v: 3, world: S.world, charCfg: S.charCfg, faces: Object.fromEntries(Object.entries(S.faces).map(([k, c]) => [k, u(c)])), skin: {front: u(S.skin.front), back: u(S.skin.back)},
     actors: S.actors.map(a => ({frames: a.frames.map(u), x: a.x, z: a.z})),
-    arts: S.arts.filter(a => a.strokes.length).map(serializeArt),
+    arts: S.arts.filter(a => a.strokes.length).map(serializeArt), anim: S.anim.frames.length ? {frames: S.anim.frames, cur: S.anim.cur, fps: S.anim.fps, onion: S.anim.onion} : null,
     sheets: S.sheets.map(s => ({frames: s.frames.map(u), size: s.size, lay: s.lay, tilt: s.tilt, yaw: s.yaw, x: s.x, y: s.y, z: s.z, hidden: s.hidden}))});
 }
 const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(copyCanvas(i)); i.onerror = () => r(null); i.src = src; });
@@ -1857,6 +1980,8 @@ async function loadSaved() {
   S.skin.front = okSkin(await loadImg(d.skin.front)) || defaultSkin('front'); S.skin.back = okSkin(await loadImg(d.skin.back)) || defaultSkin('back');
   S.actors = []; for (const a of d.actors) { const fr = (await Promise.all(a.frames.map(loadImg))).filter(Boolean); if (fr.length) S.actors.push({id: nextActorId++, frames: fr, x: a.x, z: a.z}); }
   S.arts = (d.arts || [exampleArt()]).map(a => ({...a, id: nextArtId++}));
+  S.anim = d.anim?.frames?.length ? {fps: 6, onion: true, ...d.anim} : {frames: [], cur: 0, fps: 6, onion: true}; nextFrameId = Math.max(0, ...S.anim.frames) + 1;
+  S.anim.cur = clamp(S.anim.cur || 0, 0, Math.max(0, S.anim.frames.length - 1)); if (S.anim.frames.length) S.arts.forEach(a => { if (!S.anim.frames.includes(a.fr)) a.fr = S.anim.frames[0]; });
   S.world = d.world || 'field'; S.charCfg = {...CHAR_DEF, ...(d.charCfg || {})};
   if (d.v === 2) S.sheets = defaultSheets();
   else { S.sheets = []; for (const s of d.sheets) { const fr = (await Promise.all((s.frames || [s.d]).map(loadImg))).filter(Boolean); if (fr.length) S.sheets.push({size: s.size, lay: s.lay, tilt: s.tilt, yaw: s.yaw, x: s.x, y: s.y, z: s.z, hidden: s.hidden, id: nextSheetId++, frames: fr}); } }
@@ -1869,6 +1994,7 @@ function loadDefaults() {
   S.arts.slice().forEach(removeArt);
   S.actors = [];
   S.sheets = []; S.arts = [exampleArt()]; S.world = 'field';
+  if (animOn) toggleAnim(); S.anim = {frames: [], cur: 0, fps: 6, onion: true}; thumbs.clear();
 }
 function applyAll() {
   Object.keys(FACE_SIZE).forEach(refreshFace); buildSkin(); S.actors.forEach(a => { removeActorMesh(a); makeActorMesh(a); });
@@ -1886,7 +2012,7 @@ function applyAll() {
   requestAnimationFrame(loop);
   toast('왼쪽에서 브러시를 고르고 허공에 그려 보세요!', 3500); setTool3('transform'); activeArt = null;
 })();
-window.__app = {P, S, rec, pad, B3, ED, SH, SP, undo3, redo3, closePop: () => closePop(), setTool3: t => setTool3(t), get drawTarget() { return drawTarget; }, get drawMode() { return drawMode; }, get activeArt() { return activeArt; }, cam, artBox, get active() { return activeSheet; }, get fly() { return fly; }, get padOpen() { return padOpen; }, get carry() { return carry; }, get me() { return me; }};
+window.__app = {P, S, rec, pad, B3, ED, SH, SP, undo3, redo3, anim: () => ({on: animOn, play: animPlay, thumbs}), closePop: () => closePop(), setTool3: t => setTool3(t), get drawTarget() { return drawTarget; }, get drawMode() { return drawMode; }, get activeArt() { return activeArt; }, cam, artBox, get active() { return activeSheet; }, get fly() { return fly; }, get padOpen() { return padOpen; }, get carry() { return carry; }, get me() { return me; }};
 }
 </script>
 <style>#upd{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:100;background:#4cc26b;color:#fff;text-shadow:2px 2px 0 #2c7a3f}</style>
@@ -1894,7 +2020,7 @@ window.__app = {P, S, rec, pad, B3, ED, SH, SP, undo3, redo3, closePop: () => cl
 <script>
 // 설치형 앱: 오프라인 실행 + 업데이트 안내 (https 주소에서만)
 (() => {
-  const APP_VERSION = '2026-12-22.5';
+  const APP_VERSION = '2026-12-22.6';
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // 그림이 지워지지 않게 저장 공간 유지 요청
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   const btn = document.getElementById('upd');
