@@ -2425,7 +2425,7 @@ function renderGallery() {
   for (const id of ['gSelAll', 'gPng', 'gJpg', 'gSelOff']) $(id).classList.toggle('hide', !gSel);
   $('gEmpty').classList.toggle('hide', !trash || !list.length);
   $('gTrash').textContent = `휴지통 ${nT}`; $('gEmpty').textContent = '휴지통 비우기'; delete $('gEmpty').dataset.sure;
-  $('gHint').textContent = trash ? '휴지통의 작품은 되살릴 수 있어요. 영원히 지우면 다시 볼 수 없어요.' : gSel ? '작품을 눌러 고른 뒤 PNG나 JPG를 눌러요. 여러 개는 압축 파일(zip) 하나로 받아요.' : '작품을 누르면 열려요. ··· 를 누르면 이름 바꾸기·폴더로 옮기기·사진 저장을 할 수 있어요.';
+  $('gHint').textContent = trash ? '휴지통의 작품은 되살릴 수 있어요. 영원히 지우면 다시 볼 수 없어요.' : gSel ? '작품을 눌러 고른 뒤 PNG나 JPG를 눌러요. 고른 사진이 한 장씩 따로 저장돼요.' : '작품을 누르면 열려요. ··· 를 누르면 이름 바꾸기·폴더로 옮기기·사진 저장을 할 수 있어요.';
   $('gGrid').innerHTML = fl.map(f => `<div class="fcard panel" data-fid="${f.id}"><div class="fico">📁</div><div class="wmeta"><b>${esc(f.name)}</b><small>작품 ${works.filter(w => !w.trash && w.folder === f.id).length}개</small></div><button class="wmore" data-fmore="${f.id}" aria-label="${esc(f.name)} 폴더 메뉴">···</button></div>`).join('')
     + list.map(w => `<div class="wcard panel${gSel?.has(w.id) ? ' picked' : ''}" data-wid="${w.id}">${wThumb.get(w.id) ? `<img alt="" src="${wThumb.get(w.id)}">` : '<div class="nothumb">열면 미리보기가 생겨요</div>'}
     <div class="wmeta"><b>${esc(w.name)}</b><small>${trash ? '지운 날 ' + dstr(w.trash) : dstr(w.upd)}</small></div>
@@ -2469,20 +2469,11 @@ async function folderMenu(id) {
 async function killWorks(ids) { works = works.filter(w => !ids.includes(w.id)); ids.forEach(id => wThumb.delete(id)); if (ids.includes(lastWorkId)) lastWorkId = null; await dbDelK(...ids.flatMap(id => ['w:' + id, 't:' + id])); await saveWorks(); renderGallery(); }
 // 작품을 열지 않고 사진으로: 작품을 잠깐 불러와 마지막으로 보던 화면을 정한 크기로 찍음
 function setView(v) { if (!v) return; Object.assign(P, {x: v.x, y: v.y, z: v.z, vy: 0, yaw: v.yaw, tYaw: v.yaw, pitch: v.pitch, tPitch: v.pitch}); if (v.v) { P.view = v.v; $('bView').textContent = P.view + '인칭'; } const [p, l] = desiredCam(); camPos.copy(p); camLook.copy(l); cam.position.copy(p); cam.up.copy(UPV); cam.lookAt(l); }
-const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-const crc32 = u8 => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
-function makeZip(files) { // 압축 파일(zip): 사진 여러 장을 한 파일로 묶기 (이미 압축된 사진이라 그대로 담음)
-  const enc = new TextEncoder(), parts = [], cen = [], d = new Date(); let off = 0;
-  const tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dy = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
-  for (const f of files) {
-    const nm = enc.encode(f.name), crc = crc32(f.data), h = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46));
-    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [10, tm, 2], [12, dy, 2], [14, crc, 4], [18, f.data.length, 4], [22, f.data.length, 4], [26, nm.length, 2]].forEach(([o, v, z]) => z === 4 ? h.setUint32(o, v, true) : h.setUint16(o, v, true));
-    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [12, tm, 2], [14, dy, 2], [16, crc, 4], [20, f.data.length, 4], [24, f.data.length, 4], [28, nm.length, 2], [42, off, 4]].forEach(([o, v, z]) => z === 4 ? c.setUint32(o, v, true) : c.setUint16(o, v, true));
-    parts.push(h, nm, f.data); cen.push(c, nm); off += 30 + nm.length + f.data.length;
-  }
-  const cs = cen.reduce((s, x) => s + x.byteLength, 0), e = new DataView(new ArrayBuffer(22));
-  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
-  return new Blob([...parts, ...cen, e], {type: 'application/zip'});
+async function deliverMany(out) { // 여러 장: 사진 앱에 한 번에(공유) 또는 한 장씩 따로 내려받기
+  const files = out.map(f => new File([f.blob], f.name, {type: f.blob.type})); let canShare = false; try { canShare = !!navigator.canShare?.({files}); } catch {}
+  const k = await dialog(`사진 ${out.length}장이 준비됐어요`, `<p class="hint">${canShare ? "[사진 앱에 한 번에 저장]을 누르고 '이미지 저장'을 고르면 한 번에 저장돼요. " : ''}[한 장씩 내려받기]는 사진마다 따로 '다운로드' 폴더에 받아요.</p>`, [...(canShare ? [['share', '사진 앱에 한 번에 저장', 'on']] : []), ['dl', '한 장씩 내려받기', canShare ? '' : 'on'], ['no', '닫기']]);
+  if (k === 'share') { try { await navigator.share({files}); return toast(`사진 ${out.length}장을 보냈어요`, 3000); } catch (e) { if (e.name === 'AbortError') return; } }
+  if (k === 'dl' || k === 'share') { for (let i = 0; i < out.length; i++) { downloadBlob(out[i].blob, out[i].name); toast(`내려받는 중… ${i + 1} / ${out.length}`); await new Promise(r => setTimeout(r, 500)); } toast(`${out.length}장을 따로따로 저장했어요 ('다운로드' 폴더)`, 3000); }
 }
 function downloadBlob(b, name) { const a = document.createElement('a'), url = URL.createObjectURL(b); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 8000); }
 let exporting = false;
@@ -2497,9 +2488,10 @@ async function exportWorks(ids, type) {
       let nm = safeName(w.name), k = 2; while (used.has(nm)) nm = `${safeName(w.name)} ${k++}`; used.add(nm);
       out.push({name: `${nm}.${ext}`, blob});
     }
-    if (out.length === 1) downloadBlob(out[0].blob, out[0].name);
-    else if (out.length > 1) { const files = []; for (const f of out) files.push({name: f.name, data: new Uint8Array(await f.blob.arrayBuffer())}); downloadBlob(makeZip(files), `그림월드_사진_${d.getMonth() + 1}월${d.getDate()}일_${out.length}장.zip`); }
-    toast(out.length ? `${out.length}장을 저장했어요 ('다운로드' 폴더)` : '저장하지 못했어요', 3000);
+    exporting = false;
+    if (out.length === 1) { downloadBlob(out[0].blob, out[0].name); toast("저장했어요 ('다운로드' 폴더)", 3000); }
+    else if (out.length > 1) await deliverMany(out);
+    else toast('저장하지 못했어요', 3000);
   } finally { exporting = false; curWork = null; }
 }
 $('hmGal').onclick = () => showHome(true, 'gallery');
@@ -2558,7 +2550,7 @@ window.__app = {fit, P, S, rec, pad, B3, ED, SH, SP, undo3, redo3, home: () => (
 <script>
 // 설치형 앱: 오프라인 실행 + 업데이트 안내 (https 주소에서만)
 (() => {
-  const APP_VERSION = '2026-12-24.3';
+  const APP_VERSION = '2026-12-24.4';
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // 그림이 지워지지 않게 저장 공간 유지 요청
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   const btn = document.getElementById('upd');
