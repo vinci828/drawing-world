@@ -52,10 +52,13 @@ h1,h2,h3{color:var(--ink);font-weight:700}
 #topBtns{top:8px;left:8px;right:8px;display:flex;gap:6px}
 #topBtns button{min-height:42px;font-size:13px;padding:4px 10px}
 #joy{left:14px;bottom:14px;width:128px;height:128px;background:#ffffff55;border:4px solid #fff;outline:3px solid var(--ink)}
-#knob{position:absolute;left:36px;top:36px;width:48px;height:48px;background:#ffd84d;border:4px solid;border-color:#fff3b0 #c9a020 #c9a020 #fff3b0;outline:3px solid var(--ink)}
+#joy{border-radius:50%!important;background:radial-gradient(#ffffff40,#ffffff70)!important;outline:none!important;box-shadow:0 0 0 3px #3b2a4a66,inset 0 0 0 2px #ffffff80}
+#knob{border-radius:50%!important;box-shadow:0 3px 0 #0003;position:absolute;left:36px;top:36px;width:48px;height:48px;background:#ffd84d;border:4px solid;border-color:#fff3b0 #c9a020 #c9a020 #fff3b0;outline:3px solid var(--ink)}
 #jump{right:14px;bottom:14px;width:84px;height:84px;font-size:15px;background:#8fd3ff}
 #flyBtns{right:14px;bottom:110px;display:flex;flex-direction:column;gap:8px}
 #flyBtns button{width:84px;height:60px;font-size:14px;background:#d6c2ff}
+#recStop{z-index:8;left:50%;bottom:calc(var(--bb) + 70px * var(--z));transform:translateX(-50%) scale(var(--z));transform-origin:50% 100%;min-height:56px;padding:0 22px;font-size:17px;background:#ff5a6e;color:#fff;text-shadow:2px 2px 0 #a8303f;border-color:#ffb0bb #a8303f #a8303f #ffb0bb}
+#mX{position:absolute;right:8px;top:8px;min-height:44px;width:48px;padding:0}#modalBox{position:relative}
 #recInfo{top:60px;left:50%;transform:translateX(-50%);background:#ff5a6e;color:#fff;padding:4px 12px;outline:3px solid var(--ink)}
 #count{inset:0;display:flex;align-items:center;justify-content:center;font-size:130px;color:#fff;text-shadow:8px 8px 0 var(--ink);pointer-events:none}
 #toast{left:50%;bottom:118px;transform:translateX(-50%);background:#fffbe9;color:var(--ink);outline:3px solid var(--ink);padding:8px 14px;font-size:13px;pointer-events:none;max-width:90%;text-align:center}
@@ -69,6 +72,8 @@ h1,h2,h3{color:var(--ink);font-weight:700}
 #hmGallery{flex:1;display:flex;flex-direction:column;min-height:0;padding:10px;gap:6px}
 .gtop{display:flex;gap:8px;align-items:center;padding:8px;flex-wrap:wrap}.gtop b{font-size:18px}.gtop .sp{flex:1}.gtop button{min-height:46px}
 #gHint{background:#ffffffcc;padding:4px 8px;align-self:flex-start}
+.fcard{position:relative;padding:8px;display:flex;flex-direction:column;gap:6px;cursor:pointer;background:#ffe9a8}.fcard .fico{aspect-ratio:3/2;display:flex;align-items:center;justify-content:center;font-size:64px;outline:3px solid var(--ink);background:#ffd84d}
+.wcard.picked{outline:5px solid #4cc26b}.wcard .pick{position:absolute;right:10px;top:10px;width:38px;height:38px;border:3px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px;color:#2c7a3f}.wcard.picked .pick{background:#b6f0c4}
 #gGrid{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding:6px 6px 20px;align-content:start}
 .wcard{position:relative;padding:8px;display:flex;flex-direction:column;gap:6px;cursor:pointer}
 .wcard img,.wcard .nothumb{width:100%;aspect-ratio:3/2;object-fit:cover;outline:3px solid var(--ink);background:#cfe3f5;display:flex;align-items:center;justify-content:center;font-size:12px;image-rendering:auto}
@@ -233,6 +238,7 @@ body.narrow .qs input{width:70px}body.narrow .qs span{display:none}body.narrow #
       <div class="ov hide" id="photoFrame"><b id="photoFrameTxt"></b></div>
       <div class="ov hide" id="recFrame"><b>이 안쪽만 세로 영상으로 찍혀요</b></div>
       <div class="ov hide" id="recInfo">● 00:00</div>
+      <button class="ov hide" id="recStop">■ 녹화 멈추기</button>
       <div class="ov hide" id="count">3</div>
       <div class="ov hide" id="toast"></div>
       <div class="ov" id="wTools"></div>
@@ -256,7 +262,6 @@ body.narrow .qs input{width:70px}body.narrow .qs span{display:none}body.narrow #
         <button id="tbBrush"><i id="tbBrushDot"></i>둥근 펜</button>
         <button id="tbColor"><i id="tbColorDot"></i>색</button>
         <button id="hChar"><img alt="">캐릭터</button>
-        <button id="hActor"><img alt="">친구</button>
         <button id="hNew"><img alt="">종이 그림</button>
         <button id="eUndo"><img alt="">되돌리기</button>
         <button id="eRedo"><img alt="">다시하기</button>
@@ -310,10 +315,10 @@ body.narrow .qs input{width:70px}body.narrow .qs span{display:none}body.narrow #
 <div id="home" class="hide">
   <div id="hmMain">
     <div class="hmLogo"><h1>그림 월드</h1><p>허공에 그리고, 걸어 다니며 영상을 찍어요</p></div>
-    <div class="hmBtns"><button id="hmCont" class="hide">이어서 그리기<small id="hmContName"></small></button><button id="hmNew">새 캔버스</button><button id="hmGal">나의 갤러리</button></div>
+    <div class="hmBtns"><button id="hmGal">나의 갤러리</button></div>
   </div>
   <div id="hmGallery" class="hide">
-    <div class="gtop panel"><button id="gBack">홈</button><b id="gTitle"></b><span class="sp"></span><button id="gNew" class="on">+ 새 캔버스</button><button id="gImport">이미지 불러오기</button><button id="gTrash">휴지통</button><button id="gEmpty" class="warn hide">휴지통 비우기</button></div>
+    <div class="gtop panel"><button id="gBack">홈</button><b id="gTitle"></b><span class="sp"></span><button id="gNew" class="on">+ 새 캔버스</button><button id="gFolderNew">+ 새 폴더</button><button id="gImport">이미지 불러오기</button><button id="gSelOn">사진 저장</button><button id="gTrash">휴지통</button><button id="gEmpty" class="warn hide">휴지통 비우기</button><button id="gSelAll" class="hide">전체 선택</button><button id="gPng" class="on hide">PNG로 저장</button><button id="gJpg" class="on hide">JPG로 저장</button><button id="gSelOff" class="hide">그만 고르기</button></div>
     <p id="gHint" class="hint"></p>
     <div id="gGrid"></div>
   </div>
@@ -458,6 +463,7 @@ body.narrow .qs input{width:70px}body.narrow .qs span{display:none}body.narrow #
 </style>
 <div id="modal" class="hide">
   <div id="modalBox" class="panel">
+    <button id="mX" aria-label="저장하지 않고 닫기">X</button>
     <b style="font-size:20px">내 영화 완성!</b>
     <video id="preview" controls playsinline></video>
     <div class="row"><a id="dl"><button class="on">영상 저장하기</button></a><button id="mClose">다시 찍기</button></div>
@@ -806,7 +812,7 @@ function joyMove(e) {
 // 두께가 있는 관·리본·구슬 모양 3D 메시로 만들어 월드에 그대로 둔다 (카메라를 따라 돌지 않음).
 scene.add(new THREE.HemisphereLight(0xffffff, 0x6f9a4a, 0.85));
 { const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(4, 10, 6); scene.add(sun); }
-const BRUSH3 = [['round', '둥근 펜'], ['pencil', '연필'], ['air', '에어브러시'], ['square', '네모 펜'], ['flat', '납작 붓'], ['marker', '반투명 마커'], ['neon', '빛나는 펜'], ['bead', '구슬']];
+const BRUSH3 = [['round', '둥근 펜'], ['pencil', '연필'], ['air', '에어브러시'], ['square', '네모 펜'], ['flat', '납작 붓'], ['marker', '반투명 마커'], ['neon', '빛나는 펜'], ['bead', '구슬'], ['friend', '친구 도장']];
 const hash1 = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }; // 늘 같은 '무작위' (다시 그려도 모양 유지)
 const grainDot = (() => { const c = mkCanvas(16, 16), g = c.getContext('2d'); g.fillStyle = '#fff'; g.beginPath(); g.arc(8, 8, 7, 0, 7); g.fill(); return new THREE.CanvasTexture(c); })();
 const softDot = (() => { const c = mkCanvas(64, 64), g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.45, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
@@ -848,8 +854,9 @@ function strokeObject(st) { // st: {b 붓, c 색, o 투명도, p [x,y,z,r,...], 
   if (!P.length) return null;
   if (st.tp && P.length > 4) { const n = P.length, m = Math.max(2, n * .15); for (let i = 0; i < n; i++) R[i] *= Math.min(1, .25 + Math.min(i, n - 1 - i) / m * .75); } // 시작·끝 가늘게
   if (st.b === 'fill') { // 닫힌 선 안을 면으로 채움 (가운데 점에서 부채꼴)
-    const c = P.reduce((s, p) => s.add(p), V(0, 0, 0)).divideScalar(P.length), pos = [c.x, c.y, c.z], idx = [], n = P.length;
-    P.forEach(p => pos.push(p.x, p.y, p.z)); for (let i = 1; i <= n; i++) idx.push(0, i, i % n + 1);
+    const n = P.length, N = V(0, 0, 0); for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; N.x += (a.y - b.y) * (a.z + b.z); N.y += (a.z - b.z) * (a.x + b.x); N.z += (a.x - b.x) * (a.y + b.y); }
+    let pos = [], idx = []; if (N.length() > 1e-9) { N.normalize(); const u = (Math.abs(N.y) < .9 ? V(0, 1, 0) : V(1, 0, 0)).cross(N).normalize(), v = N.clone().cross(u); P.forEach(p => pos.push(p.x, p.y, p.z)); idx = THREE.ShapeUtils.triangulateShape(P.map(p => new THREE.Vector2(p.dot(u), p.dot(v))), []).flat(); }
+    if (!idx.length) { const c = P.reduce((s, p) => s.add(p.clone()), V(0, 0, 0)).divideScalar(n); pos = [c.x, c.y, c.z]; idx = []; P.forEach(p => pos.push(p.x, p.y, p.z)); for (let i = 1; i <= n; i++) idx.push(0, i, i % n + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
     return new THREE.Mesh(g, new THREE.MeshLambertMaterial({color: st.c, side: THREE.DoubleSide, transparent: st.o < 1, opacity: st.o, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2}));
   }
@@ -924,7 +931,7 @@ function splitArt(a) { // 선 하나하나를 따로 된 그림으로 나눔
 // --- 3D 펜 상태 (월드에서 바로 그리기) ---
 // tool: transform 고르기(둘러보기·그림 고르기) / brush 브러시 / eraser 지우개 / fill 페인트 통 / eyedrop 스포이드
 // plane: screen 내 앞(거리만큼) / front 정면판 / side 옆판 / floor 바닥판,  ruler: none / line 직선 / circle 원
-const ED = {tool: 'transform', ruler: 'none', plane: 'screen', stab: 1, mirror: false, mx: 0, taper: true};
+const ED = {tool: 'transform', ruler: 'none', plane: 'auto', stab: 1, mirror: false, mx: 0, taper: true};
 const STAB = [1, .55, .3, .15];
 const camYaw = () => P.yaw;
 const isDrawTool = () => ED.tool !== 'transform';
@@ -940,9 +947,15 @@ const mirrorPlane = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.Mesh
 cursor.visible = dropLine.visible = groundDot.visible = gridGuide.visible = mirrorPlane.visible = false;
 const camFwd = () => cam.getWorldDirection(V(0, 0, 0));
 const FIXED_N = {front: V(0, 0, 1), side: V(1, 0, 0), floor: V(0, 1, 0)};
+let flatLock = null; // 납작하게: 화면을 크게 돌리거나 멀리 가지 않으면 앞 선과 같은 판에 그림
 function strokePlane(x, y) { // 판 고정일 때: 손가락이 가리키는 곳(거리만큼 앞)을 지나는 판
   if (ED.plane === 'screen' && ED.ruler === 'none') return null;
   toNdc(x, y); const anchor = cam.position.clone().addScaledVector(ray.ray.direction, B3.dist);
+  if (ED.plane === 'auto') {
+    const f = camFwd(), L = flatLock, hit = V(0, 0, 0);
+    if (L && L.art === drawTarget && S.arts.includes(L.art) && L.pos.distanceTo(cam.position) < .7 && L.fwd.angleTo(f) < .35 && ray.ray.intersectPlane(L.plane, hit) && hit.distanceTo(cam.position) < 40) return L.plane;
+    const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(f.clone().negate(), anchor); flatLock = {plane, pos: cam.position.clone(), fwd: f.clone(), art: drawTarget}; return plane;
+  }
   return new THREE.Plane().setFromNormalAndCoplanarPoint(ED.plane === 'screen' ? camFwd().negate() : FIXED_N[ED.plane].clone(), anchor);
 }
 function brushPoint(x, y, plane) {
@@ -974,6 +987,7 @@ function startStroke3(x, y, pen, pr) {
   if (a.hidden) { a.hidden = false; a.group.visible = true; }
   const inv = a.group.matrixWorld.clone().invert(), n = camFwd().transformDirection(inv);
   a.strokes.push({b: B3.brush, c: pad.color, o: B3.op, tp: ED.taper ? 1 : 0, p: [], n: [n.x, n.y, n.z]}); a.objs.push(null);
+  if (ED.plane === 'auto' && flatLock && flatLock.plane === plane) flatLock.art = a;
   stroke3 = {a, i: a.strokes.length - 1, inv, k: 1 / (a.size || 1), pen, pr: pr || .5, last: null, sm: null, dirty: true, plane, start: p.clone(), ruler: ED.ruler};
   addPoint3(p); redo3.length = 0;
 }
@@ -1006,6 +1020,7 @@ function cancelStroke3() { if (!stroke3) return; const s = stroke3; stroke3 = nu
 function delStroke(a, i) { if (a.objs[i]) { a.group.remove(a.objs[i]); disposeObj(a.objs[i]); } a.strokes.splice(i, 1); a.objs.splice(i, 1); a.box = null; }
 function insStroke(a, i, st) { a.strokes.splice(i, 0, st); a.objs.splice(i, 0, null); rebuildStroke(a, i); }
 function applyOp(u, inverse) { // add/del 기록을 되돌리거나 다시 함
+  if (u.op === 'actor') { const a = u.actor; if (inverse) { removeActorMesh(a); S.actors = S.actors.filter(x => x !== a); } else { S.actors.push(a); makeActorMesh(a); } renderActorList(); scheduleSave(); return; }
   if (u.op === 'edit') { for (const it of u.items) { const v = inverse ? it.before : it.after; if (v.full) { for (const k of Object.keys(it.st)) delete it.st[k]; const {full, ...rest} = JSON.parse(JSON.stringify(v)); Object.assign(it.st, rest); } else { it.st.p = v.p.slice(); it.st.c = v.c; } const i = it.a.strokes.indexOf(it.st); if (i >= 0) rebuildStroke(it.a, i); } renderLayers(); scheduleSave(); return; }
   if (!S.arts.includes(u.a)) { S.arts.push(u.a); artGroup.add(u.a.group); }
   const remove = (u.op === 'del') !== inverse; // 앞으로: 추가→넣기, 지우기→빼기 / 되돌리기: 반대
@@ -1025,8 +1040,64 @@ function strokeAt(x, y) {
   return null;
 }
 function eraseAt(x, y) { const h = strokeAt(x, y); if (!h) return; const st = h.a.strokes[h.i]; delStroke(h.a, h.i); undo3.push({op: 'del', a: h.a, items: [{st, i: h.i}]}); redo3.length = 0; if (!h.a.strokes.length) { artGroup.remove(h.a.group); S.arts = S.arts.filter(x => x !== h.a); } renderLayers(); scheduleSave(); }
+// 닫힌 모양 안쪽 채우기: 같은 판에 있는 선들을 평면 그림으로 옮겨 그린 뒤, 누른 곳부터 물감을 부어 테두리를 따라 면을 만듦
+function strokeFlat(a, st) { // 선이 판 하나 위에 있으면 그 판(월드)을 돌려줌
+  if (!['round', 'square', 'flat', 'marker', 'neon', 'bead', 'pencil', 'air'].includes(st.b) || st.p.length < 12) return null;
+  const W = a.group.matrixWorld, pts = []; for (let i = 0; i < st.p.length; i += 4) pts.push(V(st.p[i], st.p[i + 1], st.p[i + 2]).applyMatrix4(W));
+  const c = pts.reduce((s, p) => s.add(p), V(0, 0, 0)).divideScalar(pts.length), n = st.n ? V(...st.n).transformDirection(W) : null;
+  if (!n || !isFinite(n.x)) return null; let ext = 0, off = 0; for (const p of pts) { ext = Math.max(ext, p.distanceTo(c)); off = Math.max(off, Math.abs(p.clone().sub(c).dot(n))); }
+  if (off > Math.max(.06, ext * .12)) return null; return {a, st, pts, c, n, r: Math.max(...st.p.filter((_, i) => i % 4 === 3)) * (a.size || 1)};
+}
+function traceMask(m, W, H) { // 채운 칸의 바깥 테두리를 한 바퀴 따라감
+  let s = -1; for (let i = 0; i < W * H; i++) if (m[i]) { s = i; break; } if (s < 0) return [];
+  const D = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]], at = (x, y) => x >= 0 && y >= 0 && x < W && y < H && m[y * W + x], dirOf = (dx, dy) => D.findIndex(d => d[0] === dx && d[1] === dy);
+  const sx = s % W, sy = (s / W) | 0; let x = sx, y = sy, bd = 4; const out = [[x, y]];
+  for (let it = 0; it < W * H * 2; it++) {
+    let moved = false;
+    for (let k = 1; k <= 8; k++) { const nd = (bd + k) % 8, nx = x + D[nd][0], ny = y + D[nd][1]; if (at(nx, ny)) { const pd = (nd + 7) % 8, bx = x + D[pd][0], by = y + D[pd][1]; x = nx; y = ny; bd = dirOf(bx - x, by - y); moved = true; break; } }
+    if (!moved || (x === sx && y === sy)) break; out.push([x, y]);
+  }
+  return out;
+}
+function simplify(pts, eps) { // 테두리 점 줄이기
+  if (pts.length < 3) return pts; const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1; const st = [[0, pts.length - 1]];
+  while (st.length) { const [i, j] = st.pop(); let md = 0, mi = -1; const [ax, ay] = pts[i], [bx, by] = pts[j], L = Math.hypot(bx - ax, by - ay) || 1;
+    for (let k = i + 1; k < j; k++) { const d = Math.abs((bx - ax) * (ay - pts[k][1]) - (ax - pts[k][0]) * (by - ay)) / L; if (d > md) { md = d; mi = k; } }
+    if (md > eps) { keep[mi] = 1; st.push([i, mi], [mi, j]); } }
+  return pts.filter((_, i) => keep[i]);
+}
+function regionFill(x, y) {
+  toNdc(x, y); const flats = []; for (const a of S.arts) { if (!artOn(a)) continue; a.strokes.forEach(st => { const f = strokeFlat(a, st); if (f) flats.push(f); }); }
+  const cands = flats.map(f => { const pl = new THREE.Plane().setFromNormalAndCoplanarPoint(f.n, f.c), hit = V(0, 0, 0); return ray.ray.intersectPlane(pl, hit) ? {f, pl, hit, d: hit.distanceTo(cam.position)} : null; }).filter(c => c && c.hit.distanceTo(c.f.c) < 12).sort((p, q) => p.d - q.d);
+  let sawLeak = false;
+  for (const cd of cands) {
+    const {pl, hit} = cd, n = pl.normal, group = flats.filter(f => Math.abs(f.n.dot(n)) > .94 && Math.abs(pl.distanceToPoint(f.c)) < Math.max(.08, f.r * 2));
+    const u = (Math.abs(n.y) < .9 ? V(0, 1, 0) : V(1, 0, 0)).cross(n).normalize(), v = n.clone().cross(u), o = hit.clone(), uv = p => [p.clone().sub(o).dot(u), p.clone().sub(o).dot(v)];
+    let x0 = 0, y0 = 0, x1 = 0, y1 = 0; const lines = group.map(f => { const q = f.pts.map(uv); q.forEach(([a, b]) => { x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, a); y1 = Math.max(y1, b); }); return {q, r: f.r}; });
+    const ext = Math.max(x1 - x0, y1 - y0); if (ext < 1e-3) continue; const pad2 = ext * .04 + .02; x0 -= pad2; y0 -= pad2; x1 += pad2; y1 += pad2;
+    const N = 360, cell = Math.max(x1 - x0, y1 - y0) / N, GW = Math.ceil((x1 - x0) / cell), GH = Math.ceil((y1 - y0) / cell), cv = mkCanvas(GW, GH), g = cv.getContext('2d');
+    g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#000';
+    for (const L of lines) { g.lineWidth = Math.max(2, L.r * 2 / cell); g.beginPath(); L.q.forEach(([a, b], i) => { const px = (a - x0) / cell, py = (b - y0) / cell; i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke(); }
+    const img = g.getImageData(0, 0, GW, GH).data, wall = new Uint8Array(GW * GH); for (let i = 0; i < GW * GH; i++) wall[i] = img[i * 4 + 3] > 40 ? 1 : 0;
+    const sx = Math.floor(-x0 / cell), sy = Math.floor(-y0 / cell); if (sx < 0 || sy < 0 || sx >= GW || sy >= GH || wall[sy * GW + sx]) continue;
+    const m = new Uint8Array(GW * GH), stk = [sy * GW + sx]; m[sy * GW + sx] = 1; let leak = false;
+    while (stk.length) { const i = stk.pop(), px = i % GW, py = (i / GW) | 0; if (px === 0 || py === 0 || px === GW - 1 || py === GH - 1) { leak = true; break; }
+      for (const j of [i - 1, i + 1, i - GW, i + GW]) if (!m[j] && !wall[j]) { m[j] = 1; stk.push(j); } }
+    if (leak) { sawLeak = true; continue; }
+    const grow = Math.min(8, Math.ceil(Math.max(...lines.map(L => L.r)) / cell)); // 선 밑까지 살짝 넓혀서 틈이 안 보이게
+    for (let k = 0; k < grow; k++) { const add = []; for (let i = 0; i < GW * GH; i++) if (!m[i] && wall[i] && (m[i - 1] || m[i + 1] || m[i - GW] || m[i + GW])) add.push(i); add.forEach(i => { m[i] = 1; }); }
+    const ring = simplify(traceMask(m, GW, GH), .8); if (ring.length < 3) continue;
+    const owner = group.slice().sort((p, q) => p.c.distanceTo(hit) - q.c.distanceTo(hit))[0].a, inv = owner.group.matrixWorld.clone().invert(), back = n.clone().multiplyScalar(n.dot(camFwd()) > 0 ? .004 : -.004);
+    const p = []; for (const [gx, gy] of ring) { const w = o.clone().addScaledVector(u, x0 + (gx + .5) * cell).addScaledVector(v, y0 + (gy + .5) * cell).add(back).applyMatrix4(inv); p.push(w.x, w.y, w.z, 0); }
+    return {a: owner, p};
+  }
+  return sawLeak ? {leak: true} : null;
+}
 function fillAt(x, y) {
-  const h = strokeAt(x, y); if (!h) return toast('닫힌 선(동그라미 같은 선)이나 도형을 눌러요');
+  const rf = regionFill(x, y);
+  if (rf && !rf.leak) { const fs = {b: 'fill', c: pad.color, o: B3.op, p: rf.p}; rf.a.strokes.push(fs); rf.a.objs.push(null); const j = rf.a.strokes.length - 1; rebuildStroke(rf.a, j); undo3.push({op: 'add', a: rf.a, items: [{st: fs, i: j}]}); redo3.length = 0; renderLayers(); scheduleSave(); return toast('안을 채웠어요'); }
+  const h = strokeAt(x, y); if (!h) return toast(rf?.leak ? '선이 이어진 닫힌 모양 안쪽을 눌러요 (틈이 있으면 못 채워요)' : '닫힌 모양 안쪽이나 도형을 눌러요', 3000);
+
   const s0 = h.a.strokes[h.i]; if (s0.b === 'shape' || s0.b === 'mesh') { const before = {p: s0.p.slice(), c: s0.c}; s0.c = pad.color; rebuildStroke(h.a, h.i); undo3.push({op: 'edit', items: [{a: h.a, st: s0, before, after: {p: s0.p.slice(), c: s0.c}}]}); redo3.length = 0; scheduleSave(); return toast('도형 색을 바꿨어요'); }
   const st = h.a.strokes[h.i], p = st.p, n = p.length / 4; if (st.b === 'fill' || n < 6) return toast('닫힌 선을 눌러요');
   let len = 0; for (let i = 4; i < p.length; i += 4) len += Math.hypot(p[i] - p[i - 4], p[i + 1] - p[i - 3], p[i + 2] - p[i - 2]);
@@ -1040,7 +1111,7 @@ const centerScreen = () => { const r = cv3.getBoundingClientRect(); return [r.le
 function updArt3D() {
   selBox.visible = !!activeArt && !rec.mr && activeArt.strokes.length > 0; if (selBox.visible) selBox.box.copy(artBox(activeArt));
   const show = (ED.tool === 'brush' || ED.tool === 'shape') && !rec.mr && !padOpen;
-  if (spAct && SP.mode !== 'push' && tp.size === 1 && (spAct.f = (spAct.f || 0) + 1) % 3 === 0) spApply(spAct.x, spAct.y, 0, 0); // 누르고 있으면 계속 부풀리기·오므리기·소용돌이
+  if (spAct && (ED.tool === 'rub' || SP.mode !== 'push') && tp.size === 1 && (spAct.f = (spAct.f || 0) + 1) % 3 === 0) spApply(spAct.x, spAct.y, 0, 0); // 누르고 있으면 계속 부풀리기·오므리기·소용돌이
   if (stroke3) { if (tp.size === 1 && stroke3.ruler !== 'shape') addPoint3(brushPoint(...brushScreen, stroke3.plane)); if (stroke3.dirty) { rebuildStroke(stroke3.a, stroke3.i); stroke3.dirty = false; } showCursor(brushPoint(...brushScreen, stroke3.plane)); }
   else if (show) showCursor(brushPoint(...(brushScreen || centerScreen())));
   cursor.visible = dropLine.visible = groundDot.visible = show;
@@ -1148,7 +1219,22 @@ function sizeShape(x, y) { const s = stroke3, hit = V(0, 0, 0); toNdc(x, y); if 
 const SPECIAL = [['push', '유동화 (밀기)'], ['bloat', '부풀리기'], ['pinch', '오므리기'], ['twirl', '소용돌이'], ['smooth', '매끄럽게']];
 const SP = {mode: 'push'}; let spAct = null;
 const spRadius = () => 24 + B3.size * 2.2;
-function spStart(x, y) { spAct = {x, y, edits: new Map()}; spApply(x, y, 0, 0); showRing(x, y); }
+const adjCache = new WeakMap();
+function meshAdj(st) { // 도형 점마다 이웃 점 (같은 자리 점은 하나로 묶음)
+  const c = adjCache.get(st); if (c && c.n === st.p.length) return c.adj;
+  const n = st.p.length / 4, key = i => `${Math.round(st.p[i * 4] * 1e3)},${Math.round(st.p[i * 4 + 1] * 1e3)},${Math.round(st.p[i * 4 + 2] * 1e3)}`, grp = new Map(), gid = new Int32Array(n);
+  for (let i = 0; i < n; i++) { const k = key(i); if (!grp.has(k)) grp.set(k, grp.size); gid[i] = grp.get(k); }
+  const sets = Array.from({length: grp.size}, () => new Set()), ix = st.ix || [...Array(n).keys()];
+  for (let t = 0; t + 2 < ix.length; t += 3) { const a = ix[t], b = ix[t + 1], d = ix[t + 2]; sets[gid[a]].add(b).add(d); sets[gid[b]].add(a).add(d); sets[gid[d]].add(a).add(b); }
+  const adj = Array.from({length: n}, (_, i) => [...sets[gid[i]]]); adjCache.set(st, {n: st.p.length, adj}); return adj;
+}
+function weldNormals(a, si) { // 같은 자리 점은 같은 겉면 방향 (모서리가 안 벌어지게)
+  const o = a.objs[si], nr = o?.geometry?.attributes?.normal?.array, p = a.strokes[si].p, n = p.length / 4, acc = new Map(), out = [];
+  for (let i = 0; i < n; i++) { const k = `${Math.round(p[i * 4] * 1e3)},${Math.round(p[i * 4 + 1] * 1e3)},${Math.round(p[i * 4 + 2] * 1e3)}`, v = acc.get(k) || [0, 0, 0]; if (nr) { v[0] += nr[i * 3]; v[1] += nr[i * 3 + 1]; v[2] += nr[i * 3 + 2]; } acc.set(k, v); out.push(k); }
+  return out.map(k => { const v = acc.get(k), l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; });
+}
+function spStart(x, y) {
+ spAct = {x, y, edits: new Map()}; spApply(x, y, 0, 0); showRing(x, y); }
 function spMove(x, y) { if (!spAct) return; const dx = x - spAct.x, dy = y - spAct.y; spAct.x = x; spAct.y = y; spApply(x, y, dx, dy); showRing(x, y); }
 function spEnd() {
   if (!spAct) return; const items = [...spAct.edits.values()].map(e => ({...e, after: snapSt(e.st)})); spAct = null; $('spRing').classList.add('hide');
@@ -1157,22 +1243,40 @@ function spEnd() {
 function showRing(x, y) { const r = spRadius(), el = $('spRing'), b = stage.getBoundingClientRect(); el.classList.remove('hide'); Object.assign(el.style, {left: x - b.left - r + 'px', top: y - b.top - r + 'px', width: r * 2 + 'px', height: r * 2 + 'px'}); }
 function spApply(x, y, dx, dy) {
   const rect = cv3.getBoundingClientRect(), R = spRadius(), str = B3.op, right = V(1, 0, 0).applyQuaternion(cam.quaternion), up = V(0, 1, 0).applyQuaternion(cam.quaternion);
-  const tanH = Math.tan(cam.fov * Math.PI / 360), mode = SP.mode;
+  const tanH = Math.tan(cam.fov * Math.PI / 360), mode = ED.tool === 'rub' ? 'rub' : SP.mode, fwd = camFwd();
+  let rubC = null, rubR = 0; // 문지르기: 동그라미 안 점들의 가운데·평균 굵기
+  if (mode === 'rub') { const acc = V(0, 0, 0); let cnt = 0; for (const a of S.arts) { if (!artOn(a)) continue; const W = a.group.matrixWorld; for (const st of a.strokes) { if (st.b === 'shape' || st.b === 'fill') continue; for (let j = 0; j < st.p.length; j += 4) { const wp = V(st.p[j], st.p[j + 1], st.p[j + 2]).applyMatrix4(W), pr = wp.clone().project(cam); if (pr.z > 1) continue; const d = Math.hypot(rect.left + (pr.x + 1) / 2 * rect.width - x, rect.top + (1 - pr.y) / 2 * rect.height - y); if (d < R) { acc.add(wp); cnt++; rubR += st.p[j + 3] * (a.size || 1); } } } } if (cnt) { rubC = acc.divideScalar(cnt); rubR /= cnt; } else return; }
   for (const a of S.arts) {
     if (!artOn(a)) continue; const W = a.group.matrixWorld, inv = W.clone().invert(), sc = a.size || 1;
     a.strokes.forEach((st, si) => {
       if (st.b === 'shape') { if (!shapeTouch(st, W, x, y, R, rect, tanH)) return; if (!spAct.edits.has(st)) spAct.edits.set(st, {a, st, before: snapSt(st)}); bakeShape(a, si); }
+      if ((mode === 'rub' && st.b === 'shape') || st.b === 'fill') return;
       const p = st.p, isMesh = st.b === 'mesh', step = 4, n = p.length; let changed = false;
-      const old = mode === 'smooth' ? p.slice() : null;
+      const old = mode === 'smooth' || mode === 'rub' ? p.slice() : null, nrm = isMesh && (mode === 'bloat' || mode === 'pinch') ? weldNormals(a, si) : null, adj = isMesh && mode === 'rub' ? meshAdj(st) : null;
+      const fL = mode === 'rub' ? fwd.clone().transformDirection(inv) : null, cL = rubC ? rubC.clone().applyMatrix4(inv) : null;
       for (let j = 0; j < n; j += step) {
         const wp = V(p[j], p[j + 1], p[j + 2]).applyMatrix4(W), pr = wp.clone().project(cam); if (pr.z > 1) continue;
         const sx = rect.left + (pr.x + 1) / 2 * rect.width, sy = rect.top + (1 - pr.y) / 2 * rect.height, ox = sx - x, oy = sy - y, d = Math.hypot(ox, oy);
         if (d > R) continue;
         if (!spAct.edits.has(st)) spAct.edits.set(st, {a, st, before: snapSt(st)});
-        const wt = (1 - d / R) ** 2 * str, perPx = 2 * wp.distanceTo(cam.position) * tanH / rect.height;
+        const wt = .5 * (1 + Math.cos(Math.PI * d / R)) * str, perPx = 2 * wp.distanceTo(cam.position) * tanH / rect.height; // 가운데는 많이, 가장자리는 부드럽게 0으로
         let mx = 0, my = 0;
         if (mode === 'push') { mx = dx * wt; my = dy * wt; }
-        else if (mode === 'bloat' || mode === 'pinch') { const s = (mode === 'bloat' ? 1 : -1) * wt * 2.2, l = d || 1; mx = ox / l * s; my = oy / l * s; if (!isMesh) p[j + 3] = Math.max(.002, p[j + 3] * (mode === 'bloat' ? 1 + .05 * wt : 1 - .04 * wt)); }
+        else if (mode === 'bloat' || mode === 'pinch') { // 둥글게: 선은 굵기만, 도형은 겉면 방향으로 풍선처럼
+          const sg = mode === 'bloat' ? 1 : -1;
+          if (isMesh) { const nv = nrm[j / 4], k = sg * wt * R * perPx * .05 / (sc || 1); p[j] += nv[0] * k; p[j + 1] += nv[1] * k; p[j + 2] += nv[2] * k; }
+          else p[j + 3] = clamp(p[j + 3] * (1 + sg * .045 * wt), .002, 3);
+          changed = true; continue;
+        }
+        else if (mode === 'rub') { // 문지르기: 울퉁불퉁한 걸 고르게, 판판하게
+          const k = .45 * wt; let ax, ay, az;
+          if (isMesh) { const nb = adj[j / 4]; if (!nb || !nb.length) continue; ax = ay = az = 0; for (const q of nb) { ax += old[q * 4]; ay += old[q * 4 + 1]; az += old[q * 4 + 2]; } ax /= nb.length; ay /= nb.length; az /= nb.length; }
+          else if (j > 0 && j < n - 4) { ax = (old[j - 4] + old[j + 4]) / 2; ay = (old[j - 3] + old[j + 5]) / 2; az = (old[j - 2] + old[j + 6]) / 2; } else { ax = p[j]; ay = p[j + 1]; az = p[j + 2]; }
+          p[j] += (ax - p[j]) * k; p[j + 1] += (ay - p[j + 1]) * k; p[j + 2] += (az - p[j + 2]) * k;
+          if (!isMesh) { const off = (p[j] - cL.x) * fL.x + (p[j + 1] - cL.y) * fL.y + (p[j + 2] - cL.z) * fL.z, kf = .3 * wt; p[j] -= fL.x * off * kf; p[j + 1] -= fL.y * off * kf; p[j + 2] -= fL.z * off * kf; p[j + 3] += (rubR / (sc || 1) - p[j + 3]) * .25 * wt; }
+          changed = true; continue;
+        }
+
         else if (mode === 'twirl') { const t = .09 * wt, c = Math.cos(t), s = Math.sin(t); mx = ox * c - oy * s - ox; my = ox * s + oy * c - oy; }
         else if (mode === 'smooth' && !isMesh && j > 0 && j < n - 4) { const avg = V((old[j - 4] + old[j + 4]) / 2, (old[j - 3] + old[j + 5]) / 2, (old[j - 2] + old[j + 6]) / 2); const k = .5 * wt; p[j] += (avg.x - p[j]) * k; p[j + 1] += (avg.y - p[j + 1]) * k; p[j + 2] += (avg.z - p[j + 2]) * k; changed = true; continue; }
         if (!mx && !my) { changed = changed || mode !== 'push'; continue; }
@@ -1220,17 +1324,18 @@ function pickAt(x, y) { // 가장 가까운 3D 그림 또는 종이
 }
 function toolDown(e) {
   const x = e.clientX, y = e.clientY; brushScreen = [x, y];
+  if (ED.tool === 'brush' && B3.brush === 'friend') return stampFriend(x, y);
   if (ED.tool === 'brush') return startStroke3(x, y, e.pointerType === 'pen', penPr(e.pressure));
   if (ED.tool === 'eraser') return eraseAt(x, y);
   if (ED.tool === 'shape') return startShape(x, y);
-  if (ED.tool === 'special') return spStart(x, y);
+  if (ED.tool === 'special' || ED.tool === 'rub') return spStart(x, y);
   if (ED.tool === 'fill') return fillAt(x, y);
   if (ED.tool === 'eyedrop') return pickColorAt(x, y);
 }
 function toolMove(e) {
   if (ED.tool === 'brush' && stroke3) { if (stroke3.pen) stroke3.pr = penPr(e.pressure) ?? stroke3.pr; const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const ev of (evs.length ? evs : [e])) { brushScreen = [ev.clientX, ev.clientY]; addPoint3(brushPoint(ev.clientX, ev.clientY, stroke3.plane)); } showCursor(brushPoint(...brushScreen, stroke3.plane)); }
   else if (ED.tool === 'shape' && stroke3) { brushScreen = [e.clientX, e.clientY]; sizeShape(e.clientX, e.clientY); }
-  else if (ED.tool === 'special') spMove(e.clientX, e.clientY);
+  else if (ED.tool === 'special' || ED.tool === 'rub') spMove(e.clientX, e.clientY);
   else if (ED.tool === 'eraser') { brushScreen = [e.clientX, e.clientY]; eraseAt(e.clientX, e.clientY); }
   else brushScreen = [e.clientX, e.clientY];
 }
@@ -1584,7 +1689,7 @@ $('pDone').onclick = () => {
   else if (j.kind === 'skin') { S.skin[j.side] = pad.frames[0]; buildSkin(); scheduleSave(); closePad(); return openWin('wChar'); }
   else if (j.kind === 'sheet') { setSheetFrames(j.sheet, pad.frames); delete j.sheet.fresh; }
   else if (j.actor) { removeActorMesh(j.actor); j.actor.frames = pad.frames; makeActorMesh(j.actor); }
-  else { const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); const a = {id: nextActorId++, frames: pad.frames, x: clamp(P.x + fx * 3, -bounds()[0], bounds()[0]), z: clamp(P.z + fz * 3, -bounds()[1], bounds()[1])}; S.actors.push(a); makeActorMesh(a); toast('배우가 내 앞에 나타났어요!'); }
+  else { const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); const a = {id: nextActorId++, frames: pad.frames, x: clamp(P.x + fx * 3, -bounds()[0], bounds()[0]), z: clamp(P.z + fz * 3, -bounds()[1], bounds()[1])}; S.actors.push(a); B3.friend = a.id; makeActorMesh(a); toast('배우가 내 앞에 나타났어요!'); }
   closePad(); renderActorList(); scheduleSave();
 };
 
@@ -1812,7 +1917,7 @@ const ICONS = {
 };
 const arrow = rot => ico(g => { g.translate(8, 8); g.rotate(rot); PL(g, '#3b2a4a', -1, -2, 3, 8); for (let i = 0; i < 5; i++) PL(g, '#3b2a4a', -i, -6 + i, 1 + i * 2, 1); });
 const ARW = {up: arrow(0), down: arrow(Math.PI), left: arrow(-Math.PI / 2), right: arrow(Math.PI / 2)};
-[['hNew', 'new'], ['hChar', 'char'], ['hActor', 'actor']].forEach(([id, k]) => $(id).querySelector('img').src = ico(ICONS[k]));
+[['hNew', 'new'], ['hChar', 'char']].forEach(([id, k]) => $(id).querySelector('img').src = ico(ICONS[k]));
 document.querySelectorAll('[data-new]').forEach(b => b.querySelector('img').src = ico(ICONS[b.dataset.new]));
 
 // 창
@@ -1822,7 +1927,6 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeWins);
 document.querySelectorAll('.win').forEach(w => w.addEventListener('pointerdown', e => { if (e.target === w) closeWins(); }));
 $('hNew').onclick = () => openWin('wNew');
 $('hChar').onclick = () => openWin('wChar');
-$('hActor').onclick = () => openWin('wActor');
 $('hOpt').onclick = () => { openWin('wOpt'); $('optSize').innerHTML = sizeHtml(curWork?.size); };
 $('optSize').addEventListener('click', e => { if (sizePick(e, $('optSize'))) applyOptSize(); });
 $('optSize').addEventListener('change', applyOptSize);
@@ -1914,14 +2018,16 @@ const B3ICON = {
   neon: g => { PL(g, '#9b6bff', 2, 5, 12, 6); PL(g, '#d6c2ff', 3, 6, 10, 4); PL(g, '#fff', 3, 7, 10, 2); },
   pencil: g => { for (let i = 0; i < 11; i++) { PL(g, '#3b2a4a', 2 + i, 12 - i, 2, 2); if (i % 3) PL(g, '#8a8a8a', 3 + i, 12 - i, 1, 1); } PL(g, '#ffd84d', 11, 2, 3, 3); },
   air: g => { for (let i = 0; i < 26; i++) { const x = Math.round(8 + Math.cos(i * 2.4) * (i % 6 + 1)), y = Math.round(8 + Math.sin(i * 2.4) * (i % 6 + 1)); PL(g, i % 3 ? '#ff7ab8' : '#3b2a4a', x, y, 1, 1); } },
+  friend: g => { PL(g, '#3b2a4a', 5, 1, 6, 6); PL(g, '#ffd7b0', 6, 2, 4, 4); PL(g, '#3b2a4a', 4, 7, 8, 6); PL(g, '#ff7ab8', 5, 8, 6, 4); PL(g, '#3b2a4a', 5, 13, 2, 2); PL(g, '#3b2a4a', 9, 13, 2, 2); },
   bead: g => { for (const x of [2, 7, 12]) { PL(g, '#3b2a4a', x - 1, 6, 4, 4); PL(g, '#ff8a1f', x, 7, 2, 2); } },
 };
 const moveIco = ico(g => { PL(g, '#fff', 7, 1, 2, 14); PL(g, '#fff', 1, 7, 14, 2); for (let i = 0; i < 3; i++) { PL(g, '#fff', 6 - i, 2 + i, 4 + i * 2, 1); PL(g, '#fff', 6 - i, 13 - i, 4 + i * 2, 1); PL(g, '#fff', 2 + i, 6 - i, 1, 4 + i * 2); PL(g, '#fff', 13 - i, 6 - i, 1, 4 + i * 2); } });
 // 왼쪽 도구 막대 (이비스페인트 도구 순서 중 3D에서 작동하는 것)
-const WTOOLS = [['transform', '고르기'], ['brush', '브러시'], ['eraser', '지우개'], ['special', '특수 펜'], ['fill', '페인트 통'], ['shape', '도형'], ['eyedrop', '스포이드']];
+const WTOOLS = [['transform', '고르기'], ['brush', '브러시'], ['eraser', '지우개'], ['special', '특수 펜'], ['rub', '문지르기'], ['fill', '페인트 통'], ['shape', '도형'], ['eyedrop', '스포이드']];
 const spIco = ico(g => { for (let i = 0; i < 9; i++) PL(g, '#fff', 3 + i, 12 - i, 2, 2); PL(g, '#ffd84d', 11, 1, 1, 5); PL(g, '#ffd84d', 9, 3, 5, 1); PL(g, '#ff7ab8', 2, 3, 2, 2); PL(g, '#8fd0ff', 13, 9, 2, 2); });
 const shIco = ico(g => { PL(g, '#fff', 2, 5, 9, 1); PL(g, '#fff', 2, 5, 1, 9); PL(g, '#fff', 2, 13, 9, 1); PL(g, '#fff', 10, 5, 1, 9); for (let i = 0; i < 4; i++) { PL(g, '#fff', 3 + i, 4 - i, 1, 1); PL(g, '#fff', 11 + i, 4 - i, 1, 1); PL(g, '#fff', 11 + i, 12 - i, 1, 1); } PL(g, '#fff', 6, 1, 9, 1); PL(g, '#fff', 14, 1, 1, 9); });
-const toolIcon = t => t === 'special' ? `<img alt="" src="${spIco}">` : t === 'shape' ? `<img alt="" src="${shIco}">` : t === 'transform' ? `<img alt="" src="${moveIco}">` : iconSvg({brush: 'pen', eraser: 'eraser', fill: 'fill', eyedrop: 'eyedrop'}[t]);
+const rubIco = ico(g => { for (let i = 0; i < 5; i++) PL(g, '#ffd7b0', 5 + i, 2 + i, 4, 3); PL(g, '#3b2a4a', 4, 1, 1, 4); PL(g, '#3b2a4a', 9, 6, 4, 1); for (let x = 2; x < 15; x++) PL(g, x % 3 ? '#8fd3ff' : '#fff', x, 12 + Math.round(Math.sin(x / 1.5)), 1, 2); });
+const toolIcon = t => t === 'rub' ? `<img alt="" src="${rubIco}">` : t === 'special' ? `<img alt="" src="${spIco}">` : t === 'shape' ? `<img alt="" src="${shIco}">` : t === 'transform' ? `<img alt="" src="${moveIco}">` : iconSvg({brush: 'pen', eraser: 'eraser', fill: 'fill', eyedrop: 'eyedrop'}[t]);
 $('wTools').innerHTML = WTOOLS.map(([k, n]) => `<button data-wt="${k}">${toolIcon(k)}${n}</button>`).join('');
 $('wTools').addEventListener('click', e => { const b = e.target.closest('[data-wt]'); if (b) setTool3(b.dataset.wt); });
 let drawTipShown = false;
@@ -1950,7 +2056,7 @@ function pop(kind) {
   if (popKind === kind) return closePop(); popKind = kind; const el = $('edPop'); el.classList.remove('hide'); el.dataset.at = ['prop', 'shape', 'special'].includes(kind) ? 'bottom' : 'top';
   if (kind === 'photo') showPhotoFrame();
   if (kind === 'photo') el.innerHTML = `<b>사진 저장 · 불러오기</b><p class="hint">저장 크기: ${curWork?.size ? curWork.size.w + '×' + curWork.size.h + ' 픽셀 (노란 틀 안)' : '화면 크기 그대로'} · 설정에서 바꿀 수 있어요</p><div class="g3"><button data-photo="png">PNG 저장</button><button data-photo="jpg">JPG 저장</button><button data-photo="imp">이미지 불러오기</button></div><p class="hint">지금 보이는 화면을 그림 파일로 저장해요('다운로드' 폴더). 불러온 이미지는 내 앞에 종이로 세워져요.</p>`;
-  if (kind === 'prop') el.innerHTML = `<b>브러시</b><div class="pgrid">${BRUSH3.map(([k, n]) => opt('brush', k, n, B3.brush === k, `<img alt="" src="${ico(B3ICON[k])}">`)).join('')}</div>
+  if (kind === 'prop') el.innerHTML = `<b>브러시</b><div class="pgrid">${BRUSH3.map(([k, n]) => opt('brush', k, n, B3.brush === k, `<img alt="" src="${ico(B3ICON[k])}">`)).join('')}</div>${B3.brush === 'friend' ? friendPicker() : ''}
     <span class="lbl">선의 시작과 끝</span><div class="g2">${opt('taper', 1, '가늘게', ED.taper)}${opt('taper', 0, '같은 굵기', !ED.taper)}</div>`;
   if (kind === 'shape') el.innerHTML = `<b>도형</b><div class="tabs2">${opt('shdim', '3d', '입체', SH.dim === '3d')}${opt('shdim', '2d', '평면', SH.dim === '2d')}</div>
     <div class="pgrid">${(SH.dim === '3d' ? SHAPES3 : SHAPES2).map(([k, n]) => opt('shkind', k, n, SH.kind === k)).join('')}</div>
@@ -1960,13 +2066,16 @@ function pop(kind) {
   if (kind === 'stab') el.innerHTML = `<b>손떨림 보정</b><div class="g2">${['끔', '약하게', '보통', '강하게'].map((n, i) => opt('stab', i, n, ED.stab === i)).join('')}</div>`;
   if (kind === 'ruler') el.innerHTML = `<b>자</b><div class="g3">${opt('ruler', 'none', '없음', ED.ruler === 'none')}${opt('ruler', 'line', '직선', ED.ruler === 'line')}${opt('ruler', 'circle', '원', ED.ruler === 'circle')}</div>
     ${opt('mirror', 1, ED.mirror ? '대칭 켬 (분홍 면 기준)' : '대칭 끔', ED.mirror)}
-    <span class="lbl">그리는 판</span><div class="g2">${[['screen', '내 앞 (거리만큼)'], ['front', '정면판'], ['side', '옆판'], ['floor', '바닥판']].map(([k, n]) => opt('plane', k, n, ED.plane === k)).join('')}</div>
+    <span class="lbl">그리는 판</span><div class="g2">${[['auto', '납작하게 (기본)'], ['screen', '자유롭게 (허공)'], ['front', '정면판'], ['side', '옆판'], ['floor', '바닥판']].map(([k, n]) => opt('plane', k, n, ED.plane === k)).join('')}</div>
     <span class="lbl">그리는 곳</span><div class="g2">${opt('where', 'air', '허공', B3.mode === 'air')}${opt('where', 'surface', '땅·그림 위', B3.mode === 'surface')}</div>`;
 }
 $('edPop').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.photo) { closePop(); return d.photo === 'imp' ? pickImage('world') : saveImage(d.photo); }
   if (d.brush) { B3.brush = d.brush; if (ED.tool !== 'brush') setTool3('brush'); }
+  if (d.fsel) B3.friend = +d.fsel;
+  if (d.fnew) { closePop(); return openPad({kind: 'actor'}, d.fnew === 'img'); }
+  if (d.fman) { closePop(); return openWin('wActor'); }
   if (d.shdim) { SH.dim = d.shdim; SH.kind = (SH.dim === '3d' ? SHAPES3 : SHAPES2)[0][0]; }
   if (d.shkind) SH.kind = d.shkind;
   if (d.shfill !== undefined) SH.fill = d.shfill === '1';
@@ -1989,7 +2098,7 @@ for (const [id, [key, mn, mx, st]] of Object.entries(QS)) {
 function updDot3() {
   for (const [id, [key, , , , f]] of Object.entries(QS)) $(id).nextElementSibling.textContent = f(B3[key]);
   const d = $('tbBrushDot'), s = 6 + B3.size * .24; d.style.width = d.style.height = s + 'px'; d.style.background = pad.color; d.style.opacity = B3.op;
-  $('tbBrush').lastChild.textContent = ED.tool === 'shape' ? [...SHAPES3, ...SHAPES2].find(x => x[0] === SH.kind)[1] : ED.tool === 'special' ? SPECIAL.find(x => x[0] === SP.mode)[1].replace(' (밀기)', '') : BRUSH3.find(b => b[0] === B3.brush)[1];
+  $('tbBrush').lastChild.textContent = ED.tool === 'rub' ? '문지르기' : ED.tool === 'shape' ? [...SHAPES3, ...SHAPES2].find(x => x[0] === SH.kind)[1] : ED.tool === 'special' ? SPECIAL.find(x => x[0] === SP.mode)[1].replace(' (밀기)', '') : BRUSH3.find(b => b[0] === B3.brush)[1];
 }
 // 레이어 창: 3D 그림 하나 = 레이어 하나
 function renderLayers() {
@@ -2015,8 +2124,23 @@ $('cpPal').addEventListener('click', e => { const c = e.target.dataset.c; if (c)
 updDot3();
 
 // 친구(배우) 창
+// 친구 도장: 브러시에서 '친구 도장'을 고르고 누르면 그 자리에 친구가 생김
+B3.friend = null;
+function stampFriend(x, y) {
+  if (!S.actors.length) { toast('먼저 친구를 만들어요 (브러시 창의 + 그려서 만들기)', 3000); return pop('prop'); }
+  if (S.actors.length >= 30) return toast('친구는 30명까지 놓을 수 있어요');
+  const src = S.actors.find(a => a.id === B3.friend) || S.actors[S.actors.length - 1]; toNdc(x, y); const p = V(0, 0, 0);
+  if (!ray.ray.intersectPlane(floorPlane, p) || p.distanceTo(cam.position) > 40) p.copy(cam.position).addScaledVector(ray.ray.direction, B3.dist);
+  const [bx, bz] = bounds(), a = {id: nextActorId++, frames: src.frames, x: clamp(p.x, -bx, bx), z: clamp(p.z, -bz, bz)};
+  S.actors.push(a); makeActorMesh(a); undo3.push({op: 'actor', actor: a}); redo3.length = 0; renderActorList(); scheduleSave(); toast('친구가 생겼어요');
+}
 $('bAddActor').onclick = () => { closeWins(); openPad({kind: 'actor'}); };
 $('bImpActor').onclick = () => { closeWins(); openPad({kind: 'actor'}, true); };
+function friendPicker() { // 친구 도장으로 찍을 친구 고르기
+  const list = S.actors.filter((a, i, arr) => arr.findIndex(b => b.frames === a.frames) === i);
+  return `<span class="lbl">찍을 친구 (누르면 그 자리에 생겨요)</span><div class="pgrid">${list.map(a => `<button data-fsel="${a.id}" class="${(B3.friend === a.id || (!S.actors.some(x => x.id === B3.friend) && a === list[list.length - 1])) ? 'on' : ''}"><img alt="친구" src="${thumb(a.frames[0])}"></button>`).join('')}</div>
+    <div class="g3"><button data-fnew="draw">+ 그려서 만들기</button><button data-fnew="img">+ 사진으로</button><button data-fman="1">친구 관리</button></div>`;
+}
 const thumb = c => { const t = mkCanvas(64, 64), g = t.getContext('2d'); g.drawImage(c, 0, 0, 64, 64); return t.toDataURL(); };
 function renderActorList() {
   $('actorList').innerHTML = S.actors.map((a, i) => `<div class="actorRow"><div class="slot"><img alt="친구 ${i + 1}" src="${thumb(a.frames[0])}"></div><button data-ed="${a.id}">고치기</button><button data-del="${a.id}" class="warn">빼기</button></div>`).join('') || '<p class="hint">아직 친구가 없어요.</p>';
@@ -2096,21 +2220,22 @@ $('rec').onclick = async () => {
   try { rec.mr = mime ? new MediaRecorder(stream, {mimeType: mime, videoBitsPerSecond: 4e6}) : new MediaRecorder(stream); } catch (err) { toast('녹화를 시작하지 못했어요: ' + err.message, 3500); return; }
   rec.chunks = []; rec.mime = rec.mr.mimeType || mime || 'video/webm';
   rec.mr.ondataavailable = e => { if (e.data.size) rec.chunks.push(e.data); }; rec.mr.onstop = finishRec; rec.mr.start(500); rec.t0 = performance.now();
-  $('rec').classList.add('recording'); $('recInfo').classList.remove('hide'); $('rec').lastChild.textContent = '멈추기'; carry = null; closeWins();
+  $('rec').classList.add('recording'); $('recInfo').classList.remove('hide'); $('recStop').classList.remove('hide'); $('rec').lastChild.textContent = '멈추기'; carry = null; closeWins();
   rec.timer = setInterval(() => { const s = (performance.now() - rec.t0) / 1000; $('recInfo').textContent = '● ' + fmt(s) + ' / 01:00'; if (s >= MAX_SEC) stopRec(); }, 250);
 };
 const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function stopRec() { if (!rec.mr) return; clearInterval(rec.timer); rec.mr.stop(); }
 function finishRec() {
   rec.mr = null; rec.mic?.getTracks().forEach(t => t.stop()); rec.mic = null;
-  $('rec').classList.remove('recording'); $('recInfo').classList.add('hide'); $('recFrame').classList.add('hide'); $('rec').lastChild.textContent = '영상';
+  $('rec').classList.remove('recording'); $('recInfo').classList.add('hide'); $('recStop').classList.add('hide'); $('recFrame').classList.add('hide'); $('rec').lastChild.textContent = '영상';
   const blob = new Blob(rec.chunks, {type: rec.mime.split(';')[0]}); if (rec.url) URL.revokeObjectURL(rec.url); rec.url = URL.createObjectURL(blob);
   const ext = rec.mime.includes('mp4') ? 'mp4' : 'webm', d = new Date();
   $('preview').src = rec.url; $('dl').href = rec.url; $('dl').download = `내영화_${d.getMonth() + 1}월${d.getDate()}일_${d.getHours()}시${d.getMinutes()}분.${ext}`;
   $('fmt').textContent = `파일 형식: ${ext.toUpperCase()} · ${(blob.size / 1048576).toFixed(1)}MB · 저장하면 '다운로드' 폴더에 들어가요`;
   $('modal').classList.remove('hide');
 }
-$('mClose').onclick = () => { $('preview').pause(); $('modal').classList.add('hide'); };
+$('mClose').onclick = $('mX').onclick = () => { $('preview').pause(); $('modal').classList.add('hide'); };
+$('recStop').onclick = () => stopRec();
 
 // ===================== 예시 3D 그림 (입체 꽃) =====================
 function exampleArt() {
@@ -2161,11 +2286,11 @@ const dbOpen = () => new Promise((res, rej) => { const r = indexedDB.open('popup
 async function dbGetK(k) { try { const db = await dbOpen(); return await new Promise(r => { const q = db.transaction('p').objectStore('p').get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); }); } catch { return null; } }
 const dbTx = (fn) => dbOpen().then(db => new Promise(res => { const tx = db.transaction('p', 'readwrite'); fn(tx.objectStore('p')); tx.oncomplete = () => res(true); tx.onerror = tx.onabort = () => res(false); })).catch(() => false);
 const dbSetK = (k, v) => dbTx(s => s.put(v, k)), dbDelK = (...ks) => dbTx(s => ks.forEach(k => s.delete(k)));
-let works = [], curWork = null, nextWorkId = 1, lastWorkId = null, homeOpen = true, gMode = 'gallery';
+let folders = [], nextFolderId = 1, works = [], curWork = null, nextWorkId = 1, lastWorkId = null, homeOpen = true, gMode = 'gallery';
 const wThumb = new Map();
 let saveT; function scheduleSave() { animDirty = true; if (!curWork) return; clearTimeout(saveT); saveT = setTimeout(save, 800); }
 const u = c => c.toDataURL('image/png');
-const saveWorks = () => dbSetK('works', {next: nextWorkId, last: lastWorkId, list: works});
+const saveWorks = () => dbSetK('works', {next: nextWorkId, last: lastWorkId, list: works, folders, nextFolder: nextFolderId});
 function cleanRender(fn) { // 붓 표시·고른 상자·종이 테두리·앞 칸 비침 없이 한 번 그려서 fn(화면)
   const hs = [cursor, dropLine, groundDot, gridGuide, mirrorPlane, selBox], hv = hs.map(h => h.visible), dv = S.sheets.map(s => s.deco.visible);
   hs.forEach(h => { h.visible = false; }); S.sheets.forEach(s => { s.deco.visible = false; }); applyFrameVis(true);
@@ -2177,7 +2302,7 @@ function save() {
   clearTimeout(saveT); if (!curWork) return Promise.resolve();
   curWork.upd = Date.now(); const th = snapView(360).toDataURL('image/jpeg', .8); wThumb.set(curWork.id, th);
   return Promise.all([
-    dbSetK('w:' + curWork.id, {v: 4, world: S.world, faces: Object.fromEntries(Object.entries(S.faces).map(([k, c]) => [k, u(c)])),
+    dbSetK('w:' + curWork.id, {v: 4, view: {x: P.x, y: P.y, z: P.z, yaw: P.yaw, pitch: P.pitch, v: P.view}, world: S.world, faces: Object.fromEntries(Object.entries(S.faces).map(([k, c]) => [k, u(c)])),
       actors: S.actors.map(a => ({frames: a.frames.map(u), x: a.x, z: a.z})),
       arts: S.arts.filter(a => a.strokes.length).map(serializeArt), anim: S.anim.frames.length ? {frames: S.anim.frames, cur: S.anim.cur, fps: S.anim.fps, onion: S.anim.onion} : null,
       sheets: S.sheets.map(s => ({frames: s.frames.map(u), size: s.size, lay: s.lay, tilt: s.tilt, yaw: s.yaw, x: s.x, y: s.y, z: s.z, hidden: s.hidden}))}),
@@ -2203,7 +2328,7 @@ async function loadWorkData(d) { // d가 없으면 예시 꽃이 있는 첫 작�
 async function initStore() {
   for (const k of Object.keys(FACE_SIZE)) S.faces[k] = defaultFace(k);
   const W = await dbGetK('works');
-  if (W) { works = W.list || []; nextWorkId = W.next || works.reduce((m, w) => Math.max(m, w.id + 1), 1); lastWorkId = W.last ?? null; await loadMe(await dbGetK('me')); }
+  if (W) { works = W.list || []; nextWorkId = W.next || works.reduce((m, w) => Math.max(m, w.id + 1), 1); lastWorkId = W.last ?? null; folders = W.folders || []; nextFolderId = W.nextFolder || folders.reduce((m, f) => Math.max(m, f.id + 1), 1); await loadMe(await dbGetK('me')); }
   else { // 예전 버전(작품 하나) 그림은 '내 첫 작품'으로 옮김. 처음 설치면 예시 꽃이 있는 '첫 작품'
     const old = await dbGetK('main'), now = Date.now(); await loadMe(old?.v >= 2 ? old : null);
     works = [{id: 1, name: old?.v >= 2 ? '내 첫 작품' : '첫 작품', made: now, upd: now, trash: null}]; nextWorkId = 2; lastWorkId = 1;
@@ -2221,14 +2346,14 @@ function clearWorld() {
 async function openWork(id) {
   const w = works.find(x => x.id === id); if (!w || w.trash) return;
   if (curWork) await save();
-  clearWorld(); await loadWorkData(await dbGetK('w:' + id));
+  clearWorld(); const data = await dbGetK('w:' + id); await loadWorkData(data);
   curWork = w; lastWorkId = id; saveWorks();
-  applyAll(); setTool3('transform'); showHome(false);
+  applyAll(); setView(data?.view); setTool3('transform'); showHome(false);
   toast(`'${w.name}' — 왼쪽에서 브러시를 고르고 허공에 그려 보세요!`, 3000);
 }
 async function newWork(name, world, img, size) {
   const id = nextWorkId++, now = Date.now();
-  works.push({id, name: name || `작품 ${id}`, made: now, upd: now, trash: null, size: size || null});
+  works.push({id, name: name || `작품 ${id}`, made: now, upd: now, trash: null, size: size || null, folder: gFolder});
   await dbSetK('w:' + id, {v: 4, blank: true, world: world || 'field'}); await saveWorks();
   await openWork(id); if (img) placeImage(img); await save();
 }
@@ -2279,26 +2404,33 @@ function saveImage(type) {
     setTimeout(() => URL.revokeObjectURL(url), 5000); toast(`${ext.toUpperCase()}로 저장했어요 ('다운로드' 폴더)`);
   }, ext === 'jpg' ? 'image/jpeg' : 'image/png', .92);
 }
-// --- 홈 · 나의 갤러리 · 휴지통 ---
+// --- 홈 · 나의 갤러리 · 폴더 · 휴지통 · 사진으로 한꺼번에 저장 ---
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
 const dstr = t => { const d = new Date(t); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+let gFolder = null, gSel = null; // gFolder: 지금 들어가 있는 폴더, gSel: 사진 저장할 작품 고르는 중이면 Set
 function showHome(on, view) {
   homeOpen = on; $('home').classList.toggle('hide', !on); if (!on) return;
   if (view) gMode = view;
   $('hmMain').classList.toggle('hide', gMode !== 'main'); $('hmGallery').classList.toggle('hide', gMode === 'main');
-  if (gMode === 'main') { const last = works.find(w => w.id === lastWorkId && !w.trash); $('hmCont').classList.toggle('hide', !last); $('hmContName').textContent = last ? last.name : ''; }
-  else renderGallery();
+  if (gMode !== 'main') renderGallery();
 }
+const inView = w => !w.trash && (gSel && !gFolder ? true : (w.folder ?? null) === gFolder); // 고르는 중 맨 바깥에서는 폴더 속 작품까지 다 보임
 function renderGallery() {
-  const trash = gMode === 'trash', list = works.filter(w => !!w.trash === trash).sort((a, b) => trash ? b.trash - a.trash : b.upd - a.upd), nT = works.filter(w => w.trash).length;
-  $('gTitle').textContent = trash ? `휴지통 (${list.length})` : `나의 갤러리 (${list.length})`; $('gBack').textContent = trash ? '갤러리' : '홈';
-  for (const id of ['gNew', 'gImport', 'gTrash']) $(id).classList.toggle('hide', trash); $('gEmpty').classList.toggle('hide', !trash || !list.length);
+  const trash = gMode === 'trash', nT = works.filter(w => w.trash).length, fo = folders.find(f => f.id === gFolder);
+  if (gFolder !== null && !fo) gFolder = null;
+  const list = works.filter(w => trash ? w.trash : inView(w)).sort((a, b) => trash ? b.trash - a.trash : b.upd - a.upd), fl = !trash && gFolder === null && !gSel ? folders : [];
+  $('gTitle').textContent = trash ? `휴지통 (${list.length})` : gSel ? `사진으로 저장할 작품 고르기 (${gSel.size}개 고름)` : fo ? `📁 ${fo.name} (${list.length})` : `나의 갤러리 (${list.length})`;
+  $('gBack').textContent = trash || fo ? '갤러리' : '홈'; $('gBack').classList.toggle('hide', !!gSel);
+  for (const id of ['gNew', 'gFolderNew', 'gImport', 'gSelOn', 'gTrash']) $(id).classList.toggle('hide', trash || !!gSel || (id === 'gFolderNew' && gFolder !== null));
+  for (const id of ['gSelAll', 'gPng', 'gJpg', 'gSelOff']) $(id).classList.toggle('hide', !gSel);
+  $('gEmpty').classList.toggle('hide', !trash || !list.length);
   $('gTrash').textContent = `휴지통 ${nT}`; $('gEmpty').textContent = '휴지통 비우기'; delete $('gEmpty').dataset.sure;
-  $('gHint').textContent = trash ? '휴지통의 작품은 되살릴 수 있어요. 영원히 지우면 다시 볼 수 없어요.' : '작품을 누르면 열려요. ··· 를 누르면 이름 바꾸기·휴지통으로 보내기를 할 수 있어요.';
-  $('gGrid').innerHTML = list.map(w => `<div class="wcard panel" data-wid="${w.id}">${wThumb.get(w.id) ? `<img alt="" src="${wThumb.get(w.id)}">` : '<div class="nothumb">열면 미리보기가 생겨요</div>'}
+  $('gHint').textContent = trash ? '휴지통의 작품은 되살릴 수 있어요. 영원히 지우면 다시 볼 수 없어요.' : gSel ? '작품을 눌러 고른 뒤 PNG나 JPG를 눌러요. 여러 개는 압축 파일(zip) 하나로 받아요.' : '작품을 누르면 열려요. ··· 를 누르면 이름 바꾸기·폴더로 옮기기·사진 저장을 할 수 있어요.';
+  $('gGrid').innerHTML = fl.map(f => `<div class="fcard panel" data-fid="${f.id}"><div class="fico">📁</div><div class="wmeta"><b>${esc(f.name)}</b><small>작품 ${works.filter(w => !w.trash && w.folder === f.id).length}개</small></div><button class="wmore" data-fmore="${f.id}" aria-label="${esc(f.name)} 폴더 메뉴">···</button></div>`).join('')
+    + list.map(w => `<div class="wcard panel${gSel?.has(w.id) ? ' picked' : ''}" data-wid="${w.id}">${wThumb.get(w.id) ? `<img alt="" src="${wThumb.get(w.id)}">` : '<div class="nothumb">열면 미리보기가 생겨요</div>'}
     <div class="wmeta"><b>${esc(w.name)}</b><small>${trash ? '지운 날 ' + dstr(w.trash) : dstr(w.upd)}</small></div>
-    ${trash ? `<div class="g2"><button data-wrest="${w.id}" class="on">되살리기</button><button data-wkill="${w.id}" class="warn">영원히 지우기</button></div>` : `<button class="wmore" data-wmore="${w.id}" aria-label="${esc(w.name)} 메뉴">···</button>`}</div>`).join('')
-    || `<p class="gempty">${trash ? '휴지통이 비어 있어요' : '아직 작품이 없어요. + 새 캔버스를 눌러요'}</p>`;
+    ${trash ? `<div class="g2"><button data-wrest="${w.id}" class="on">되살리기</button><button data-wkill="${w.id}" class="warn">영원히 지우기</button></div>` : gSel ? `<i class="pick">${gSel.has(w.id) ? '✔' : ''}</i>` : `<button class="wmore" data-wmore="${w.id}" aria-label="${esc(w.name)} 메뉴">···</button>`}</div>`).join('')
+    || `<p class="gempty">${trash ? '휴지통이 비어 있어요' : fo ? '폴더가 비어 있어요. + 새 캔버스를 누르거나, 작품의 ··· 에서 이 폴더로 옮겨요' : '아직 작품이 없어요. + 새 캔버스를 눌러요'}</p>`;
 }
 function dialog(title, body, btns) { // 작은 창: 고른 버튼 이름을 돌려줌
   return new Promise(res => {
@@ -2314,25 +2446,81 @@ async function askNew() {
     <div class="grid2"><button data-pick="field" class="on">들판</button><button data-pick="room">상자 방</button></div><span class="dlbl">사진 저장 크기 (픽셀)</span>${sizeHtml(null)}`, [['no', '취소'], ['ok', '만들기', 'on']]);
   if (k !== 'ok') return; await newWork($('dlgName').value.trim(), $('dlg').querySelector('[data-pick].on').dataset.pick, null, readSize($('dlgBody')));
 }
+async function askName(title, val, ok) { const r = await dialog(title, `<label class="dlbl">이름<input id="dlgName" maxlength="20" value="${esc(val)}"></label>`, [['no', '취소'], ['ok', ok, 'on']]); return r === 'ok' ? $('dlgName').value.trim() : ''; }
 async function workMenu(id) {
   const w = works.find(x => x.id === id); if (!w) return;
-  const k = await dialog(w.name, `<p class="hint">만든 날 ${dstr(w.made)} · 고친 날 ${dstr(w.upd)}</p>`, [['open', '열기', 'on'], ['ren', '이름 바꾸기'], ['trash', '휴지통으로 보내기', 'warn'], ['no', '닫기']]);
+  const k = await dialog(w.name, `<p class="hint">만든 날 ${dstr(w.made)} · 고친 날 ${dstr(w.upd)}${w.folder != null ? ' · 📁 ' + esc(folders.find(f => f.id === w.folder)?.name || '') : ''}</p>`, [['open', '열기', 'on'], ['ren', '이름 바꾸기'], ['png', 'PNG로 저장'], ['jpg', 'JPG로 저장'], ['move', '폴더로 옮기기'], ['trash', '휴지통으로 보내기', 'warn'], ['no', '닫기']]);
   if (k === 'open') openWork(id);
-  if (k === 'ren') { const r = await dialog('이름 바꾸기', `<label class="dlbl">새 이름<input id="dlgName" maxlength="20" value="${esc(w.name)}"></label>`, [['no', '취소'], ['ok', '바꾸기', 'on']]); if (r === 'ok' && $('dlgName').value.trim()) { w.name = $('dlgName').value.trim(); await saveWorks(); renderGallery(); } }
+  if (k === 'ren') { const n = await askName('이름 바꾸기', w.name, '바꾸기'); if (n) { w.name = n; await saveWorks(); renderGallery(); } }
+  if (k === 'png' || k === 'jpg') exportWorks([id], k);
+  if (k === 'move') {
+    const r = await dialog('어느 폴더로 옮길까요?', folders.length ? '' : '<p class="hint">아직 폴더가 없어요. 갤러리 위의 [+ 새 폴더]로 만들어요.</p>', [...folders.map(f => ['f' + f.id, '📁 ' + esc(f.name), w.folder === f.id ? 'on' : '']), ['f-', '폴더 밖으로'], ['no', '취소']]);
+    if (r && r !== 'no') { w.folder = r === 'f-' ? null : +r.slice(1); await saveWorks(); renderGallery(); toast('옮겼어요'); }
+  }
   if (k === 'trash') { w.trash = Date.now(); await saveWorks(); renderGallery(); toast('휴지통으로 보냈어요. 휴지통에서 되살릴 수 있어요'); }
 }
+async function folderMenu(id) {
+  const f = folders.find(x => x.id === id); if (!f) return;
+  const k = await dialog('📁 ' + f.name, '', [['open', '열기', 'on'], ['ren', '이름 바꾸기'], ['del', '폴더 지우기 (작품은 밖으로)', 'warn'], ['no', '닫기']]);
+  if (k === 'open') { gFolder = id; renderGallery(); }
+  if (k === 'ren') { const n = await askName('폴더 이름 바꾸기', f.name, '바꾸기'); if (n) { f.name = n; await saveWorks(); renderGallery(); } }
+  if (k === 'del') { works.forEach(w => { if (w.folder === id) w.folder = null; }); folders = folders.filter(x => x !== f); await saveWorks(); renderGallery(); toast('폴더를 지웠어요. 안에 있던 작품은 밖으로 나왔어요'); }
+}
 async function killWorks(ids) { works = works.filter(w => !ids.includes(w.id)); ids.forEach(id => wThumb.delete(id)); if (ids.includes(lastWorkId)) lastWorkId = null; await dbDelK(...ids.flatMap(id => ['w:' + id, 't:' + id])); await saveWorks(); renderGallery(); }
+// 작품을 열지 않고 사진으로: 작품을 잠깐 불러와 마지막으로 보던 화면을 정한 크기로 찍음
+function setView(v) { if (!v) return; Object.assign(P, {x: v.x, y: v.y, z: v.z, vy: 0, yaw: v.yaw, tYaw: v.yaw, pitch: v.pitch, tPitch: v.pitch}); if (v.v) { P.view = v.v; $('bView').textContent = P.view + '인칭'; } const [p, l] = desiredCam(); camPos.copy(p); camLook.copy(l); cam.position.copy(p); cam.up.copy(UPV); cam.lookAt(l); }
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u8 => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function makeZip(files) { // 압축 파일(zip): 사진 여러 장을 한 파일로 묶기 (이미 압축된 사진이라 그대로 담음)
+  const enc = new TextEncoder(), parts = [], cen = [], d = new Date(); let off = 0;
+  const tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dy = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  for (const f of files) {
+    const nm = enc.encode(f.name), crc = crc32(f.data), h = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46));
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [10, tm, 2], [12, dy, 2], [14, crc, 4], [18, f.data.length, 4], [22, f.data.length, 4], [26, nm.length, 2]].forEach(([o, v, z]) => z === 4 ? h.setUint32(o, v, true) : h.setUint16(o, v, true));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [12, tm, 2], [14, dy, 2], [16, crc, 4], [20, f.data.length, 4], [24, f.data.length, 4], [28, nm.length, 2], [42, off, 4]].forEach(([o, v, z]) => z === 4 ? c.setUint32(o, v, true) : c.setUint16(o, v, true));
+    parts.push(h, nm, f.data); cen.push(c, nm); off += 30 + nm.length + f.data.length;
+  }
+  const cs = cen.reduce((s, x) => s + x.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, e], {type: 'application/zip'});
+}
+function downloadBlob(b, name) { const a = document.createElement('a'), url = URL.createObjectURL(b); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 8000); }
+let exporting = false;
+async function exportWorks(ids, type) {
+  if (exporting || !ids.length) return; exporting = true; const ext = type === 'jpg' ? 'jpg' : 'png', out = [], used = new Set(), d = new Date();
+  try {
+    for (let i = 0; i < ids.length; i++) {
+      const w = works.find(x => x.id === ids[i]); if (!w) continue; toast(`사진 만드는 중… ${i + 1} / ${ids.length}`, 60000);
+      const data = await dbGetK('w:' + w.id); clearWorld(); await loadWorkData(data); curWork = w; applyAll(); setView(data?.view); applyFrameVis();
+      const c = snapPhoto(); curWork = null; clearWorld();
+      const blob = await new Promise(r => c.toBlob(r, ext === 'jpg' ? 'image/jpeg' : 'image/png', .92)); if (!blob) continue;
+      let nm = safeName(w.name), k = 2; while (used.has(nm)) nm = `${safeName(w.name)} ${k++}`; used.add(nm);
+      out.push({name: `${nm}.${ext}`, blob});
+    }
+    if (out.length === 1) downloadBlob(out[0].blob, out[0].name);
+    else if (out.length > 1) { const files = []; for (const f of out) files.push({name: f.name, data: new Uint8Array(await f.blob.arrayBuffer())}); downloadBlob(makeZip(files), `그림월드_사진_${d.getMonth() + 1}월${d.getDate()}일_${out.length}장.zip`); }
+    toast(out.length ? `${out.length}장을 저장했어요 ('다운로드' 폴더)` : '저장하지 못했어요', 3000);
+  } finally { exporting = false; curWork = null; }
+}
 $('hmGal').onclick = () => showHome(true, 'gallery');
-$('hmNew').onclick = askNew; $('gNew').onclick = askNew;
-$('hmCont').onclick = () => openWork(lastWorkId);
-$('gBack').onclick = () => showHome(true, gMode === 'trash' ? 'gallery' : 'main');
+$('gNew').onclick = askNew;
+$('gFolderNew').onclick = async () => { const n = await askName('새 폴더', `폴더 ${nextFolderId}`, '만들기'); if (!n) return; folders.push({id: nextFolderId++, name: n}); await saveWorks(); renderGallery(); };
+$('gBack').onclick = () => { if (gMode === 'trash') return showHome(true, 'gallery'); if (gFolder !== null) { gFolder = null; return renderGallery(); } showHome(true, 'main'); };
 $('gTrash').onclick = () => showHome(true, 'trash');
 $('gImport').onclick = () => pickImage('gallery');
+$('gSelOn').onclick = () => { gSel = new Set(); renderGallery(); };
+$('gSelOff').onclick = () => { gSel = null; renderGallery(); };
+$('gSelAll').onclick = () => { const all = works.filter(w => !w.trash && inView(w)).map(w => w.id); gSel = new Set(gSel.size === all.length ? [] : all); renderGallery(); };
+$('gPng').onclick = () => gSel.size ? exportWorks([...gSel], 'png') : toast('작품을 먼저 골라요');
+$('gJpg').onclick = () => gSel.size ? exportWorks([...gSel], 'jpg') : toast('작품을 먼저 골라요');
 $('gEmpty').onclick = async () => { const b = $('gEmpty'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '정말 다 지울까요?'; return; } await killWorks(works.filter(w => w.trash).map(w => w.id)); toast('휴지통을 비웠어요'); };
 $('gGrid').addEventListener('click', async e => {
-  const b = e.target.closest('button'), card = e.target.closest('.wcard'); if (!card) return; const id = +card.dataset.wid;
+  const b = e.target.closest('button'), fc = e.target.closest('.fcard');
+  if (fc) { const fid = +fc.dataset.fid; if (b?.dataset.fmore) return folderMenu(fid); gFolder = fid; return renderGallery(); }
+  const card = e.target.closest('.wcard'); if (!card) return; const id = +card.dataset.wid;
+  if (gSel) { gSel.has(id) ? gSel.delete(id) : gSel.add(id); return renderGallery(); }
   if (b?.dataset.wmore) return workMenu(id);
-  if (b?.dataset.wrest) { works.find(w => w.id === id).trash = null; await saveWorks(); renderGallery(); return toast('작품을 되살렸어요'); }
+  if (b?.dataset.wrest) { const w = works.find(w => w.id === id); w.trash = null; if (w.folder != null && !folders.some(f => f.id === w.folder)) w.folder = null; await saveWorks(); renderGallery(); return toast('작품을 되살렸어요'); }
   if (b?.dataset.wkill) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '정말 지울까요?'; return; } await killWorks([id]); return toast('영원히 지웠어요'); }
   if (gMode !== 'trash') openWork(id);
 });
@@ -2370,7 +2558,7 @@ window.__app = {fit, P, S, rec, pad, B3, ED, SH, SP, undo3, redo3, home: () => (
 <script>
 // 설치형 앱: 오프라인 실행 + 업데이트 안내 (https 주소에서만)
 (() => {
-  const APP_VERSION = '2026-12-24.2';
+  const APP_VERSION = '2026-12-24.3';
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // 그림이 지워지지 않게 저장 공간 유지 요청
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   const btn = document.getElementById('upd');
