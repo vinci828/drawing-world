@@ -243,6 +243,7 @@ body.narrow .qs input{width:70px}body.narrow .qs span{display:none}body.narrow #
       <div class="ov hide" id="recInfo">● 00:00</div>
       <button class="ov hide" id="recStop">■ 녹화 멈추기</button>
       <button class="ov hide" id="zoomBadge"></button>
+      <svg class="ov hide" id="lassoSvg"><polyline points=""/></svg>
       <div class="ov hide" id="placeBar"><b id="plTitle">도장</b><span id="plHint"></span><button data-pl="rot"><svg class="i3" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v5h-5"/></svg>돌리기</button><button data-pl="small"><svg class="i3" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8.5 12h7"/></svg>작게</button><button data-pl="big"><svg class="i3" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8.5 12h7M12 8.5v7"/></svg>크게</button><button data-pl="end" class="on"><svg class="i3" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>끝</button></div>
       <div class="ov hide" id="planeBar"><span>그리는 종이</span><button data-pm="stand"><svg class="i3" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="15" rx="1.5"/><path d="M6 21h12"/></svg><i>세우기</i></button><button data-pm="floor"><svg class="i3" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 17l5-6h14l-5 6z"/></svg><i>눕히기</i></button><button data-pm="screen"><svg class="i3" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5"/></svg><i>자유</i></button><button id="pnNear" data-pn="-1"><svg class="i3" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg><i>가까이</i></button><button id="pnFar" data-pn="1"><svg class="i3" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><i>멀리</i></button></div>
       <div class="ov hide" id="count">3</div>
@@ -274,7 +275,7 @@ body.narrow .qs input{width:70px}body.narrow .qs span{display:none}body.narrow #
       <div class="ov hide" id="animBar">
         <span id="aInfo"></span>
         <div id="animCtl"><button id="aPlay">재생</button><button id="aAdd">새 칸</button><button id="aCopy" class="hide">칸 복제</button><button id="aDel" class="hide">칸 지우기</button><button id="aOnion">앞 칸 비침</button><button id="aFps">1초에 6장</button></div>
-        <div id="animList"></div>
+        <div id="animList"></div><div id="frCursor" aria-hidden="true"></div>
       </div>
       <div class="ov hide" id="frMenu"></div>
       <div class="hide" id="spRing"></div>
@@ -558,8 +559,12 @@ body.anim #joy{transform:scale(calc(var(--z) * .78))!important}body.anim #jump{t
 #planeBar span{color:#fff;font-size:11px;text-align:center;opacity:.85}#planeBar button{min-height:40px;width:64px;padding:0;font-size:12px;border-radius:12px;background:transparent;color:#fff;box-shadow:none}#planeBar button.on{background:rgba(255,255,255,.92);color:#1f2333}#planeBar #pnNear{margin-top:6px}#planeBar button:disabled{opacity:.35}
 #frMenu{z-index:9;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:20px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--sh);min-width:220px}#frMenu b{font-size:14px}#frMenu .lbl{font-size:11px;color:var(--sub)}#frMenu .frrow{display:flex;gap:6px;flex-wrap:wrap}#frMenu .frrow button{flex:1;min-height:42px;padding:2px 10px;font-size:13px;flex-direction:column;gap:0;line-height:1.1}#frMenu small{font-size:10px;opacity:.7;font-weight:600}#frMenu .warn2{color:#e23a4f}
 #flyBtns button{width:72px;height:60px;border-radius:22px;flex-direction:column;gap:2px;font-size:12px}#flyBtns{bottom:calc(var(--bb) + 64px * var(--z))!important}#stage.anim #flyBtns{bottom:calc(var(--bb) + 164px * var(--z))!important}
-#animList{touch-action:none}
+#animList{touch-action:none;scrollbar-width:none;padding:0!important;scroll-behavior:auto}#animList .frsp{flex:none;height:1px;display:block}#animList::-webkit-scrollbar{display:none}
+#frCursor{position:absolute;width:122px;height:82px;border:4px solid #ffb000;border-radius:14px;pointer-events:none;box-shadow:0 0 0 3px rgba(255,176,0,.25),0 6px 18px rgba(0,0,0,.25);z-index:2}
+#wTools{gap:1px!important}#wTools button{min-height:50px!important;padding:1px!important}#stage.anim #wTools button{min-height:42px!important;font-size:10px!important}#stage.anim #wTools svg,#stage.anim #wTools img{width:24px!important;height:24px!important}
+#animList .afr.on{border-color:transparent}#animCtl{grid-template-columns:repeat(2,auto)!important}#animCtl button{height:38px!important}#animBar{position:absolute}
 #ctx{max-height:calc((100% - var(--bb) - var(--st) - 300px * var(--z)) / var(--z))!important;overflow-y:auto}body.anim #ctx{max-height:calc((100% - var(--bb) - var(--st) - 400px * var(--z)) / var(--z))!important}
+#lassoSvg{inset:0;width:100%;height:100%;pointer-events:none;z-index:7;overflow:visible}#lassoSvg polyline{fill:rgba(61,139,255,.08);stroke:#1f2333;stroke-width:2.5;stroke-dasharray:7 6;stroke-linejoin:round}
 #selCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #toolSub .tsub.acts{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px}#toolSub .tsub.acts button{min-height:44px;font-size:12px;padding:2px 4px;white-space:normal;line-height:1.15;word-break:keep-all}.tsub.acts button:disabled{opacity:.4}
 #cpPal span{border:0;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
@@ -1671,6 +1676,7 @@ function pickAt(x, y) { // 가장 가까운 3D 그림 또는 종이
 }
 function toolDown(e) {
   const x = e.clientX, y = e.clientY; brushScreen = [x, y];
+  if (ED.tool === 'lasso') return lassoStart(x, y);
   if (ED.tool === 'brush' && B3.brush === 'friend') return stampFriend(x, y);
   if (ED.tool === 'brush') return startStroke3(x, y, e.pointerType === 'pen', penPr(e.pressure));
   if (ED.tool === 'eraser') { dotErase = null; return eraseAt(x, y); }
@@ -1686,6 +1692,7 @@ function toolMove(e) {
   else if (ED.tool === 'rub') rubMove(e.clientX, e.clientY);
   else if (ED.tool === 'special') spMove(e.clientX, e.clientY);
   else if (ED.tool === 'eraser') { brushScreen = [e.clientX, e.clientY]; eraseAt(e.clientX, e.clientY); }
+  else if (ED.tool === 'lasso') lassoMove(e.clientX, e.clientY);
   else brushScreen = [e.clientX, e.clientY];
 }
 let tap3v = null;
@@ -1764,7 +1771,7 @@ const tEnd = e => {
   if (gest.k === 'two') { if (tp.size === 0) gest = null; return; }
   if (gest.k === 'place') { placeDrop(); gest = null; return; }
   if (gest.k === 'xf' || gest.k === 'xfPinch') { if (tp.size === 0) { xfDone(gest); gest = null; } else if (gest.k === 'xfPinch') { const g = gest; xfDone(g); const [p] = [...tp.values()]; gest = {k: 'xf', t: g.t, x: p[0], y: p[1], moved: 1, before: xfSnap(g.t)}; } return; }
-  if (gest.k === 'tool') { if (stroke3) endStroke3(); spEnd(); rubEnd(); }
+  if (gest.k === 'tool') { if (stroke3) endStroke3(); spEnd(); rubEnd(); lassoEnd(); }
   else if (gest.k === 'actor') { if (gest.moved > 8) scheduleSave(); }
   if (gest.k === 'look' && gest.moved < 10 && tp.size === 0 && tapJump(e.clientX, e.clientY)) { gest = null; return; } // 한 손가락으로 두 번 톡 = 점프
   else if (gest.k === 'look' && !gest.noPick && gest.moved < 10 && !rec.mr && !carry) { // 톡 → 고르기
@@ -1847,15 +1854,15 @@ function renderThumbs(all) { // 칸 그림(작은 그림) 새로 찍기: 앞 칸
   S.anim.cur = cur; helpers.forEach((h, i) => { h.visible = vis[i]; }); applyFrameVis();
 }
 function renderStrip() {
-  const el = $('animList'); el.innerHTML = '';
+  const el = $('animList'); el.innerHTML = '<i class="frsp"></i>';
   S.anim.frames.forEach((id, i) => { const b = document.createElement('button'); b.className = 'afr'; b.dataset.fi = i; b.append(thumbCanvas(id)); const n = document.createElement('b'); const h = S.anim.hold?.[id] || 1; n.textContent = i + 1 + (h > 1 ? ` · ×${h}` : ''); b.append(n); el.append(b); });
-  const add = document.createElement('button'); add.className = 'afr add'; add.dataset.fadd = 1; add.textContent = '+'; add.setAttribute('aria-label', '새 칸'); el.append(add);
+  const add = document.createElement('button'); add.className = 'afr add'; add.dataset.fadd = 1; add.textContent = '+'; add.setAttribute('aria-label', '새 칸'); el.append(add); const sp = document.createElement('i'); sp.className = 'frsp'; el.append(sp);
   markStrip();
 }
-function markStrip() {
-  if (!animOn) return; const L = $('animList'); let on = null;
-  L.querySelectorAll('.afr[data-fi]').forEach(b => { const y = +b.dataset.fi === S.anim.cur; b.classList.toggle('on', y); if (y) on = b; });
-  if (on) { if (on.offsetLeft < L.scrollLeft) L.scrollLeft = on.offsetLeft - 8; else if (on.offsetLeft + on.offsetWidth > L.scrollLeft + L.clientWidth) L.scrollLeft = on.offsetLeft + on.offsetWidth - L.clientWidth + 8; }
+function markStrip(dragging) {
+  if (!animOn) return; const L = $('animList');
+  L.querySelectorAll('.afr[data-fi]').forEach(b => b.classList.toggle('on', +b.dataset.fi === S.anim.cur));
+  placeFrCursor(); if (!dragging && !scrub) stripTo(S.anim.cur, true); // 지금 칸이 늘 가운데 노란 칸에 오게
   $('aInfo').textContent = `${S.anim.cur + 1} / ${S.anim.frames.length} 칸`;
 }
 function toggleAnim() {
@@ -1869,22 +1876,26 @@ function followOp(u) { // 다른 칸의 그림을 되돌리면 그 칸으로 가
   if (a && a.fr != null && a.fr !== curFid() && S.anim.frames.includes(a.fr)) { if (animPlay) setPlay(false); selectFrame(S.anim.frames.indexOf(a.fr)); toast(`${S.anim.cur + 1}번 칸이에요`); }
 }
 $('bAnim').onclick = toggleAnim;
-// 칸 줄을 손가락으로 스르륵 밀면 칸이 휙휙 넘어가며 보임 (왼쪽으로 밀면 다음 칸)
+// 칸 줄: 노란 칸은 가운데에 가만히 있고, 칸 줄을 손가락으로 밀면 그 밑으로 칸들이 지나감 (오른쪽으로 밀면 앞 칸, 왼쪽은 다음 칸)
+const FR_PITCH = 124; // 칸 너비 118 + 사이 6
 let scrub = null, scrubClick = false;
-$('animList').addEventListener('pointerdown', e => { const b = e.target.closest('.afr[data-fi]'); if (b) scrub = {x: e.clientX, i0: +b.dataset.fi, on: false, id: e.pointerId}; });
+function stripTo(i, smooth) { const L = $('animList'); L.scrollTo({left: i * FR_PITCH, behavior: smooth ? 'smooth' : 'auto'}); }
+$('animList').addEventListener('pointerdown', e => { if (e.target.closest('.afr.add')) return; scrub = {x: e.clientX, s0: $('animList').scrollLeft, on: false, id: e.pointerId, b: e.target.closest('.afr[data-fi]')}; });
 $('animList').addEventListener('pointermove', e => {
-  if (!scrub || e.pointerId !== scrub.id) return; const dx = e.clientX - scrub.x;
-  if (!scrub.on && Math.abs(dx) > 14) { scrub.on = true; hideFrMenu(); if (animPlay) setPlay(false); try { $('animList').setPointerCapture(e.pointerId); } catch {} }
-  if (!scrub.on) return; const i = clamp(scrub.i0 + Math.round(-dx / 34), 0, S.anim.frames.length - 1);
-  if (i !== S.anim.cur) { S.anim.cur = i; applyFrameVis(true); markStrip(); }
+  if (!scrub || e.pointerId !== scrub.id) return; const dx = e.clientX - scrub.x, L = $('animList');
+  if (!scrub.on && Math.abs(dx) > 8) { scrub.on = true; hideFrMenu(); if (animPlay) setPlay(false); try { L.setPointerCapture(e.pointerId); } catch {} }
+  if (!scrub.on) return; L.scrollLeft = scrub.s0 - dx; const i = clamp(Math.round(L.scrollLeft / FR_PITCH), 0, S.anim.frames.length - 1);
+  if (i !== S.anim.cur) { S.anim.cur = i; applyFrameVis(true); markStrip(true); }
 });
-const scrubEnd = () => { if (!scrub) return; if (scrub.on) { scrubClick = true; selectFrame(S.anim.cur); setTimeout(() => { scrubClick = false; }, 60); } scrub = null; };
+const scrubEnd = () => { if (!scrub) return; const s0 = scrub; scrub = null; if (s0.on) { scrubClick = true; selectFrame(S.anim.cur); stripTo(S.anim.cur, true); setTimeout(() => { scrubClick = false; }, 60); } };
 $('animList').addEventListener('pointerup', scrubEnd); $('animList').addEventListener('pointercancel', scrubEnd);
+addEventListener('resize', () => { if (animOn) { placeFrCursor(); stripTo(S.anim.cur); } });
+function placeFrCursor() { const L = $('animList'), c = $('frCursor'), w = Math.max(0, L.clientWidth / 2 - 59 - 6) + 'px'; L.querySelectorAll('.frsp').forEach(x => { x.style.width = w; }); c.style.left = (L.offsetLeft + L.clientWidth / 2 - 61) + 'px'; c.style.top = (L.offsetTop + L.clientHeight / 2 - 41) + 'px'; }
 $('animBar').addEventListener('click', e => {
   if (scrubClick) return;
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (b.id !== 'aDel' && $('aDel').dataset.sure) { delete $('aDel').dataset.sure; $('aDel').textContent = '칸 지우기'; }
-  if (d.fi !== undefined) { if (animPlay) setPlay(false); selectFrame(+d.fi); frameMenu(b); return; }
+  if (d.fi !== undefined) { if (animPlay) setPlay(false); if (+d.fi !== S.anim.cur) { selectFrame(+d.fi); hideFrMenu(); return; } frameMenu($('frCursor')); return; } // 옆 칸을 누르면 가운데로, 가운데 칸을 누르면 복제·삭제 메뉴
   else if (d.fadd || b.id === 'aAdd') { if (animPlay) setPlay(false); addFrame(false); }
   else if (b.id === 'aCopy') { if (animPlay) setPlay(false); addFrame(true); }
   else if (b.id === 'aDel') { if (animPlay) setPlay(false); delFrame(b); }
@@ -1937,6 +1948,39 @@ function placeDrop() {
 }
 function placeTweak(k) { if (!place) return; const t = place.tpl, g = place.ghost; if (k === 'rot') t.yaw = (t.yaw || 0) + Math.PI / 4; if (k === 'small') t.size = (t.size || 1) * .8; if (k === 'big') t.size = (t.size || 1) * 1.25; g.yaw = t.yaw; g.size = t.size; placeOff(); placeMove(...(place.last || centerScreen())); }
 function endPlace() { if (!place) return; artGroup.remove(place.ghost.group); disposeObj(place.ghost.group); const n = place.n, k = place.kind; place = null; $('placeBar').classList.add('hide'); if (k === 'stamp' && n) toast(`도장 ${n}개를 찍었어요`); if (k === 'cut' && !n) { undoStroke3(); toast('잘라내기를 취소했어요'); } }
+
+// ===== 3D 올가미: 화면에서 선들을 둘러싸면 그 선들만 하나로 묶어 고름 (옮기기·크기·복사·반전·지우기) =====
+let lasso3 = null;
+function lassoStart(x, y) { const r = stage.getBoundingClientRect(); lasso3 = {pts: [[x, y]], r}; $('lassoSvg').classList.remove('hide'); lassoDraw(); }
+function lassoMove(x, y) { if (!lasso3) return; const q = lasso3.pts[lasso3.pts.length - 1]; if (Math.hypot(x - q[0], y - q[1]) > 3) { lasso3.pts.push([x, y]); lassoDraw(); } }
+function lassoDraw() { const {pts, r} = lasso3; $('lassoSvg').firstElementChild.setAttribute('points', pts.map(([x, y]) => `${(x - r.left).toFixed(1)},${(y - r.top).toFixed(1)}`).join(' ')); }
+const inPoly = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+function lassoEnd() {
+  if (!lasso3) return; const {pts} = lasso3; lasso3 = null; $('lassoSvg').classList.add('hide'); $('lassoSvg').firstElementChild.setAttribute('points', '');
+  let area = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; area += a[0] * b[1] - b[0] * a[1]; }
+  if (pts.length < 4 || Math.abs(area) < 400) { activeArt = null; ctxSig = ''; return toast('선들을 손가락으로 빙 둘러싸요'); }
+  const rect = cv3.getBoundingClientRect(), v = V(0, 0, 0), picked = [];
+  for (const a of S.arts) { if (!artOn(a) || !a.strokes.length) continue; a.group.updateMatrixWorld(); const W = a.group.matrixWorld;
+    a.strokes.forEach((st, i) => { const n = st.p.length / 4, step = Math.max(1, Math.floor(n / 40)); let tot = 0, ins = 0;
+      for (let j = 0; j < n; j += step) { v.set(st.p[j * 4], st.p[j * 4 + 1], st.p[j * 4 + 2]).applyMatrix4(W).project(cam); if (v.z > 1) continue; tot++; if (inPoly(rect.left + (v.x + 1) / 2 * rect.width, rect.top + (1 - v.y) / 2 * rect.height, pts)) ins++; }
+      if (tot && ins / tot >= .6) picked.push({a, i, st}); }); }
+  if (!picked.length) { activeArt = null; ctxSig = ''; return toast('둘러싼 곳에 선이 없어요'); }
+  const arts = [...new Set(picked.map(p => p.a))];
+  if (arts.length === 1 && picked.length === arts[0].strokes.length) { setTool3('transform'); activeArt = arts[0]; ctxSig = ''; return toast('그림 하나를 통째로 골랐어요'); }
+  const box = new THREE.Box3(); picked.forEach(({a, st}) => { for (let j = 0; j < st.p.length; j += 4) box.expandByPoint(V(st.p[j], st.p[j + 1], st.p[j + 2]).applyMatrix4(a.group.matrixWorld)); });
+  const c = box.getCenter(V(0, 0, 0)), na = makeArt({id: nextArtId++, x: c.x, y: c.y, z: c.z, yaw: 0, tilt: 0, roll: 0, size: 1, strokes: [], ...(S.anim.frames.length ? {fr: curFid()} : {})}); S.arts.push(na);
+  na.group.updateMatrixWorld(true); const inv = na.group.matrixWorld.clone().invert();
+  for (const {a, st} of picked) { // 원래 자리 그대로 새 묶음의 좌표로 옮겨 담음
+    const W = a.group.matrixWorld, k = (a.size || 1), p = st.p.slice(), rq = a.group.getWorldQuaternion(new THREE.Quaternion());
+    for (let j = 0; j < p.length; j += 4) { const w = V(p[j], p[j + 1], p[j + 2]).applyMatrix4(W).applyMatrix4(inv); p[j] = w.x; p[j + 1] = w.y; p[j + 2] = w.z; p[j + 3] *= k; }
+    const n = st.n ? V(...st.n).transformDirection(W) : null, q = st.q ? rq.clone().multiply(new THREE.Quaternion(...st.q)) : null;
+    const ns = {...JSON.parse(JSON.stringify(st)), p, ...(n ? {n: [n.x, n.y, n.z]} : {}), ...(q ? {q: [q.x, q.y, q.z, q.w], w: (st.w || 0) * k} : {}), ...(st.b === 'paint' ? {pw: st.pw * k, ph: st.ph * k} : {}), ...(st.cs ? {cs: st.cs * k} : {})};
+    if (st.b === 'paint') paintCv.set(ns, copyCanvas(paintCanvas(st))); na.strokes.push(ns); na.objs.push(null); rebuildStroke(na, na.strokes.length - 1); }
+  const dels = arts.map(a => ({op: 'del', a, items: picked.filter(p => p.a === a).map(p => ({st: p.st, i: p.i}))})); dels.forEach(u => applyOp(u, false));
+  undo3.push({op: 'batch', a: na, list: [...dels, {op: 'add', a: na, items: na.strokes.map((st, i) => ({st, i}))}]}); redo3.length = 0;
+  setTool3('transform'); activeArt = na; ctxSig = ''; applyFrameVis(); renderLayers(); scheduleSave();
+  toast(`선 ${picked.length}개를 골랐어요 · 끌어서 옮기고, 메뉴에서 복사·반전·지우기`);
+}
 // ===== 변형: 고른 그림을 손으로 끌면 그 방향으로, 두 손가락을 벌리면 크게 =====
 const xfSnap = t => ({x: t.x, y: t.y, z: t.z, size: t.size, yaw: t.yaw});
 function xfMove(t, dx, dy) {
@@ -2669,11 +2713,11 @@ const B3ICON = {
 };
 const moveIco = ico(g => { PL(g, '#fff', 7, 1, 2, 14); PL(g, '#fff', 1, 7, 14, 2); for (let i = 0; i < 3; i++) { PL(g, '#fff', 6 - i, 2 + i, 4 + i * 2, 1); PL(g, '#fff', 6 - i, 13 - i, 4 + i * 2, 1); PL(g, '#fff', 2 + i, 6 - i, 1, 4 + i * 2); PL(g, '#fff', 13 - i, 6 - i, 1, 4 + i * 2); } });
 // 왼쪽 도구 막대 (이비스페인트 도구 순서 중 3D에서 작동하는 것)
-const WTOOLS = [['transform', '변형'], ['brush', '브러시'], ['eraser', '지우개'], ['special', '특수 도구'], ['rub', '문지르기'], ['fill', '채우기'], ['shape', '도형'], ['eyedrop', '스포이드']];
+const WTOOLS = [['transform', '변형'], ['lasso', '올가미'], ['brush', '브러시'], ['eraser', '지우개'], ['special', '특수 도구'], ['rub', '문지르기'], ['fill', '채우기'], ['shape', '도형'], ['eyedrop', '스포이드']];
 const spIco = ico(g => { for (let i = 0; i < 9; i++) PL(g, '#fff', 3 + i, 12 - i, 2, 2); PL(g, '#ffd84d', 11, 1, 1, 5); PL(g, '#ffd84d', 9, 3, 5, 1); PL(g, '#ff7ab8', 2, 3, 2, 2); PL(g, '#8fd0ff', 13, 9, 2, 2); });
 const shIco = ico(g => { PL(g, '#fff', 2, 5, 9, 1); PL(g, '#fff', 2, 5, 1, 9); PL(g, '#fff', 2, 13, 9, 1); PL(g, '#fff', 10, 5, 1, 9); for (let i = 0; i < 4; i++) { PL(g, '#fff', 3 + i, 4 - i, 1, 1); PL(g, '#fff', 11 + i, 4 - i, 1, 1); PL(g, '#fff', 11 + i, 12 - i, 1, 1); } PL(g, '#fff', 6, 1, 9, 1); PL(g, '#fff', 14, 1, 1, 9); });
 const rubIco = ico(g => { for (let i = 0; i < 5; i++) PL(g, '#ffd7b0', 5 + i, 2 + i, 4, 3); PL(g, '#3b2a4a', 4, 1, 1, 4); PL(g, '#3b2a4a', 9, 6, 4, 1); for (let x = 2; x < 15; x++) PL(g, x % 3 ? '#8fd3ff' : '#fff', x, 12 + Math.round(Math.sin(x / 1.5)), 1, 2); });
-const toolIcon = t => t === 'rub' ? `<img alt="" src="${rubIco}">` : t === 'special' ? `<img alt="" src="${spIco}">` : t === 'shape' ? `<img alt="" src="${shIco}">` : t === 'transform' ? `<img alt="" src="${moveIco}">` : iconSvg({brush: 'pen', eraser: 'eraser', fill: 'fill', eyedrop: 'eyedrop'}[t]);
+const toolIcon = t => t === 'lasso' ? iconSvg('lasso') : t === 'rub' ? `<img alt="" src="${rubIco}">` : t === 'special' ? `<img alt="" src="${spIco}">` : t === 'shape' ? `<img alt="" src="${shIco}">` : t === 'transform' ? `<img alt="" src="${moveIco}">` : iconSvg({brush: 'pen', eraser: 'eraser', fill: 'fill', eyedrop: 'eyedrop'}[t]);
 $('wTools').innerHTML = WTOOLS.map(([k, n]) => `<button data-wt="${k}">${toolIcon(k)}${n}</button>`).join('');
 $('wTools').addEventListener('click', e => { const b = e.target.closest('[data-wt]'); if (b) setTool3(b.dataset.wt); });
 let drawTipShown = false;
@@ -3207,7 +3251,7 @@ window.__app = {get place() { return place; }, startPlace: (a, k) => startPlace(
 <script>
 // 설치형 앱: 오프라인 실행 + 업데이트 안내 (https 주소에서만)
 (() => {
-  const APP_VERSION = '2026-12-24.9';
+  const APP_VERSION = '2026-12-24.10';
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // 그림이 지워지지 않게 저장 공간 유지 요청
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   const btn = document.getElementById('upd');
