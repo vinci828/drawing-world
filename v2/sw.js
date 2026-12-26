@@ -1,6 +1,6 @@
 // 그림 월드 2 오프라인·업데이트 담당 (원본과 다른 캐시 이름 gw2-)
 // 와이파이가 있으면 항상 새 파일을 먼저 받고, 없으면 마지막으로 받아둔 파일로 실행한다.
-const VERSION = 'v2-2026-12-27.1';
+const VERSION = 'v2-2026-12-27.2';
 const CACHE = 'gw2-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png'];
 

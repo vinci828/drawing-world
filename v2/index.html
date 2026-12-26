@@ -3569,6 +3569,7 @@ const PROPS = {
   planet: {n: '행성', mk: () => [G.ball(.6, 0, 2.6, 0, '#ffb26b'), G.ring(1, .06, 0, 2.6, 0, '#ffe0a3', {rx: 1.2})]},
   star: {n: '별', mk: () => [G.star(.9, 0, 2.2, 0, '#ffd84d')]},
   panel: {n: '조종판', mk: () => [G.box(1.4, .8, .6, 0, .4, 0, '#5d6b7a'), G.box(1.4, .08, .7, 0, .86, -.04, '#3b4652', {rx: -.35}), G.box(.6, .36, .04, 0, 1.2, .26, '#62e0ff'), ...[['#ff5a6e', -.45], ['#5dc65a', -.2], ['#ffd84d', .2], ['#3fa9f5', .45]].map(([c, x]) => G.box(.12, .06, .12, x, .93, -.08, c, {rx: -.35}))]},
+  door: {n: '문', mk: () => [G.box(1.2, 2.25, .12, 0, 1.125, 0, '#f2e7c9'), G.box(.96, 2.05, .08, 0, 1.03, -.04, '#b5733a'), G.box(.8, .8, .02, 0, 1.45, -.085, '#a0642d'), G.box(.8, .7, .02, 0, .55, -.085, '#a0642d'), G.ball(.06, .36, 1.05, -.12, '#ffd84d')]},
   crate: {n: '나무 상자', mk: () => [G.box(.8, .8, .8, 0, .4, 0, '#c8955a'), ...[[.38, .38], [-.38, .38], [.38, -.38], [-.38, -.38]].map(([x, z]) => G.box(.07, .82, .07, x, .41, z, '#8a5a32'))]},
 };
 // 인물: 블록 캐릭터. me = 내가 꾸민 캐릭터
@@ -3603,7 +3604,7 @@ function room(g, W, D, H, o) { // 실내: 바닥·네 벽·천장
 }
 const SETS = {
   forest: {n: '숲', sky: '#9fd6ff', fog: [26, 110], view: {x: 0, y: 1, z: 7.5, yaw: 0, pitch: -.26},
-    kit: ['tree', 'pine', 'bush', 'rock', 'flower', 'mushroom', 'log', 'chest', 'house', 'cloud'],
+    kit: ['tree', 'pine', 'bush', 'rock', 'flower', 'mushroom', 'log', 'chest', 'house', 'door', 'cloud'],
     props: [['tree', -3.6, -3], ['tree', 3.9, -4.6, .5], ['pine', -5.6, -6.2], ['pine', 5.6, -1.4], ['bush', -2.1, -.8], ['bush', 2.8, .6], ['rock', 1, -3.4, .4], ['flower', -1, 1.2], ['flower', .4, 1.8], ['flower', -1.7, 2.1], ['mushroom', 2.1, -1.3], ['log', -3.2, 1.6, .4]],
     build(g) {
       outdoorGround(g, 4, (c, w, h) => { speckle(c, w, h, '#6cb24a', ['#5fa13f', '#79bd55', '#64a845', '#86c95f'], 420, 3, 12, 7); const r = srnd(3); for (let i = 0; i < 26; i++) { c.fillStyle = ['#fff7a8', '#ffffff', '#ffb3d1'][i % 3]; c.fillRect(r() * w, r() * h, 3, 3); } });
@@ -3613,7 +3614,7 @@ const SETS = {
       const hm = lam({color: '#5aa845'}); for (let i = 0; i < 7; i++) { const h = new THREE.Mesh(new THREE.SphereGeometry(18 + i * 2, 16, 8), hm); const a = i / 7 * PI * 2 + .3; h.position.set(Math.cos(a) * 70, -10, Math.sin(a) * 70); g.add(h); }
     }},
   class: {n: '교실', sky: '#cfe8ff', half: [6.6, 5.6], h: 4, view: {x: 0, y: 1.1, z: 4.8, yaw: 0, pitch: -.3},
-    kit: ['desk', 'chair', 'tdesk', 'board', 'ball', 'crate', 'flower', 'star', 'chest', 'planet'],
+    kit: ['desk', 'chair', 'tdesk', 'board', 'door', 'ball', 'crate', 'flower', 'star', 'chest', 'planet'],
     props: [['tdesk', 0, -3.7, PI], ...[-2.6, 0, 2.6].flatMap(x => [[-0.6, 'desk'], [1.8, 'desk']].map(([z, k]) => [k, x, z, 0])), ...[-2.6, 0, 2.6].flatMap(x => [[-.05, 'chair'], [2.35, 'chair']].map(([z, k]) => [k, x, z, 0])), ['ball', 4.6, 3.6]],
     build(g) {
       const W = 14, D = 12, H = 4;
@@ -3628,7 +3629,7 @@ const SETS = {
       const lm = new THREE.MeshBasicMaterial({color: '#ffffff'}); for (const x of [-3.5, 3.5]) for (const z of [-2.5, 2.5]) plane(g, 2.4, .5, lm, x, H - .02, z, 0, PI / 2, false);
     }},
   ship: {n: '우주선', sky: '#05081a', half: [6.6, 5.6], h: 4.2, view: {x: 0, y: 1.1, z: 4.8, yaw: 0, pitch: -.28},
-    kit: ['panel', 'chair', 'crate', 'star', 'planet', 'rocket', 'ball', 'flag', 'chest', 'moonrock'],
+    kit: ['panel', 'chair', 'door', 'crate', 'star', 'planet', 'rocket', 'ball', 'flag', 'chest', 'moonrock'],
     props: [['panel', -1.7, -4.3], ['panel', 1.7, -4.3], ['chair', -1.7, -3.3], ['chair', 1.7, -3.3], ['crate', 5, 3.4], ['crate', 5.7, 2.4, .4], ['crate', -5.4, 3.6, .2]],
     build(g) {
       const W = 14, D = 12, H = 4.2, space = (c, w, h, planet) => { c.fillStyle = '#060a1e'; c.fillRect(0, 0, w, h); const r = srnd(9); for (let i = 0; i < 140; i++) { c.fillStyle = `rgba(255,255,255,${.4 + r() * .6})`; c.fillRect(r() * w, r() * h, 2, 2); } if (planet) { const gr = c.createRadialGradient(w * .7, h * .5, 10, w * .7, h * .5, h * .42); gr.addColorStop(0, '#ffcf7a'); gr.addColorStop(1, '#e5704a'); c.fillStyle = gr; c.beginPath(); c.arc(w * .7, h * .5, h * .38, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,230,180,.8)'; c.lineWidth = 8; c.beginPath(); c.ellipse(w * .7, h * .5, h * .62, h * .14, -.3, 0, 7); c.stroke(); } };
@@ -4422,7 +4423,7 @@ window.__app = {get place() { return place; }, startPlace: (a, k) => startPlace(
 <script>
 // 설치형 앱: 오프라인 실행 + 업데이트 안내 (https 주소에서만)
 (() => {
-  const APP_VERSION = 'v2-2026-12-27.1';
+  const APP_VERSION = 'v2-2026-12-27.2';
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // 그림이 지워지지 않게 저장 공간 유지 요청
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   const btn = document.getElementById('upd');
