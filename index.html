@@ -293,6 +293,7 @@ body.narrow .qs input{width:70px}body.narrow .qs span{display:none}body.narrow #
       <div id="fzLeft"><div class="fz" id="fzL1"></div><div class="fz" id="fzL2"></div></div>
       <div class="panel hide" id="fzTools"></div>
       <div class="panel hide" id="fzDial"></div>
+      <div class="panel hide" id="fzColor" role="dialog" aria-label="색 고르기"></div>
       <div class="ov hide" id="vwPop" role="toolbar" aria-label="보는 방향"><button data-vw="f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7.7L12 12v8.5l-7.5-4.2z" fill="currentColor" fill-opacity=".55" stroke="none"/><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z"/><path d="M4.5 7.7L12 12l7.5-4.3M12 12v8.5"/></svg><span>앞</span></button><button data-vw="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 7.7L12 12v8.5l7.5-4.2z" fill="currentColor" fill-opacity=".55" stroke="none"/><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z"/><path d="M4.5 7.7L12 12l7.5-4.3M12 12v8.5"/></svg><span>옆</span></button><button data-vw="t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7.5 4.2L12 12 4.5 7.7z" fill="currentColor" fill-opacity=".55" stroke="none"/><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z"/><path d="M4.5 7.7L12 12l7.5-4.3M12 12v8.5"/></svg><span>위</span></button><button data-vw="a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8V3.5H8M16 3.5h4.5V8M20.5 16v4.5H16M8 20.5H3.5V16"/><path d="M12 7l4.2 2.4v4.8L12 16.6l-4.2-2.4V9.4z"/><path d="M7.8 9.4L12 11.8l4.2-2.4M12 11.8v4.8"/></svg><span>전체</span></button><button data-vw="x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5L4.5 11 9 15.5"/><path d="M4.5 11H14a5.5 5.5 0 010 11h-2.5" transform="translate(0 -2)"/></svg><span>원래대로</span></button><button class="vwX" id="vwX" aria-label="보는 방향 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="ov panel hide" id="plotTip"><b>한 칸에 건물 하나!</b><p>주황 칸 안에 건물 하나를 그려 보세요. 다 그리면 세트장에서 [불러오기]로 가져와 마을을 꾸밀 수 있어요.</p><button id="plotTipX" class="on">알겠어요</button></div>
       <div id="edPop" class="panel hide"></div>
@@ -884,6 +885,51 @@ body:not(.adult) .fempty{color:#5a4a7a;font-weight:700}
 #hmGallery .wcard.picked img{box-shadow:0 0 0 4px #0a84ff!important}
 .gempty{grid-column:1/-1;text-align:center;padding:40px 10px;font-size:15px}body.adult .gempty{color:#8e8e93}
 @media (max-width:700px){#gTitle{font-size:24px!important}.gPill button{padding:0 10px;font-size:14px}}
+
+/* ===== 색 고르기 창 ===== */
+#fzColor{position:absolute;z-index:14;width:244px;transform:scale(var(--z));transform-origin:0 0;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
+#fzColor .fcTop{display:flex;align-items:center;gap:6px}
+#fcNow{width:26px;height:26px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.2)}
+.fcHexL{flex:1;display:flex;align-items:center;gap:2px;font-size:13px;font-weight:700;padding:0 8px;height:34px;border-radius:10px}
+#fcHex{width:100%;min-width:0;border:0;background:none;font:inherit;font-size:13px;letter-spacing:.04em;color:inherit;outline:0;text-transform:uppercase}
+#fzColor .fcTop button{width:36px;min-height:36px!important;height:36px;padding:0;border-radius:10px;flex:none}
+#fzColor .fcTop svg,.fcTex svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#fcWheel{width:220px;height:220px;touch-action:none;align-self:center;cursor:crosshair}
+.fcSw{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.fcSw button{aspect-ratio:1;min-height:0!important;height:auto;padding:0;border-radius:50%!important;background:var(--c)!important;box-shadow:0 0 0 1.5px rgba(0,0,0,.18)!important}
+.fcSw button.on{box-shadow:0 0 0 2.5px #fff,0 0 0 4.5px #0a84ff!important}
+#fcRecent{grid-template-columns:repeat(6,1fr);padding-bottom:6px;margin-bottom:2px}
+.fcTex{min-height:38px!important;gap:8px;font-size:12px;border-radius:12px}
+body.adult #fzColor{background:rgba(28,28,30,.95)!important;color:#f2f2f7}body.adult .fcHexL{background:#2c2c2e;color:#f2f2f7}body.adult #fcRecent{border-bottom:1px solid rgba(255,255,255,.08)}
+body:not(.adult) .fcHexL{background:#fff6cf;color:#3b2a6b}body:not(.adult) #fcRecent{border-bottom:2px dashed #ffe27a}body:not(.adult) .fcSw button.on{box-shadow:0 0 0 2.5px #fff,0 0 0 5px #7048e8!important}
+body.adult #fzColor:not(.hide){animation:pcIn .34s cubic-bezier(.2,.9,.25,1.12) both}
+/* ===== 창 색: 어른은 어둡게, 어린이는 밝은 키즈 색 ===== */
+body.adult .panel{--card:#3a3a3c;--ink:#f2f2f7;--cline:rgba(255,255,255,.06);--ok:#0a84ff;--sub:#a1a1a6;background:rgba(28,28,30,.95)!important;color:#f2f2f7;box-shadow:0 10px 30px rgba(0,0,0,.4)!important}
+body.adult .panel button.on{box-shadow:0 4px 14px rgba(10,132,255,.35)!important}
+body.adult .panel .hint{color:#a1a1a6;opacity:1}body.adult .panel .lbl{color:#c7c7cc}
+body.adult .panel h2,body.adult .panel h3,body.adult .panel>b{color:#f2f2f7}
+body.adult .lrow{background:#2c2c2e!important;color:#f2f2f7}body.adult .lrow.on{box-shadow:inset 0 0 0 2.5px #0a84ff!important}
+body.adult .panel input[type=range]{accent-color:#0a84ff}
+body.adult .panel input:not([type=range]):not([type=color]):not(#fcHex){background:#2c2c2e;color:#f2f2f7;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+body.adult .win{background:rgba(0,0,0,.45)}
+body.adult #ctx.xfp{background:rgba(28,28,30,.95)!important}body.adult #ctx.xfp .xfTop{background:rgba(28,28,30,.98)}body.adult #ctx.xfp .xfTabs{background:#000}
+body.adult #ctx.xfp .xfTabs button.on{color:#0a84ff;background:rgba(10,132,255,.14)}body.adult #ctx.xfp .xfSlRow input{accent-color:#0a84ff}
+body:not(.adult) .panel{--card:#ffffff;--ink:#3b2a6b;--cline:rgba(242,201,76,.8);--ok:#7048e8;--sub:#7a6a9a;background:#fffdf5!important;color:#3b2a6b;box-shadow:0 0 0 3px #ffd84d,0 6px 0 #f2c94c,0 12px 26px rgba(80,60,0,.18)!important}
+body:not(.adult) .panel button{box-shadow:inset 0 0 0 2px var(--cline)}
+body:not(.adult) .panel button.on{box-shadow:0 3px 0 #4b2bb8!important}body:not(.adult) .panel button.warn{box-shadow:0 3px 0 #c22f4a!important}
+body:not(.adult) .panel .hint{color:#7a6a9a;opacity:1}body:not(.adult) .panel .lbl{color:#5a4a7a}
+body:not(.adult) .lrow{background:#fff6cf!important}body:not(.adult) .lrow.on{box-shadow:inset 0 0 0 3px #7048e8!important}
+body:not(.adult) .panel input[type=range]{accent-color:#7048e8}
+body:not(.adult) #ctx.xfp{background:#fffdf5!important;color:#3b2a6b}body:not(.adult) #ctx.xfp .xfTop{background:#fffdf5}body:not(.adult) #ctx.xfp .xfTabs{background:#fff1c2}
+body:not(.adult) #ctx.xfp .xfTabs button,body:not(.adult) #ctx.xfp .xfSide button{color:#3b2a6b}body:not(.adult) #ctx.xfp .xfTabs button.on{color:#7048e8;background:#fff}
+body:not(.adult) #ctx.xfp .hint{color:#7a6a9a}body:not(.adult) #ctx.xfp .lbl{color:#5a4a7a}
+body:not(.adult) #ctx.xfp .xfRow button,body:not(.adult) #ctx.xfp .xfIcons button{background:#fff;color:#3b2a6b;box-shadow:inset 0 0 0 2px #ffe27a}
+body:not(.adult) #ctx.xfp .xfIcons button.warn{background:#ff4d63;color:#fff;box-shadow:none}
+body:not(.adult) #ctx.xfp .xfSlTop output{color:#3b2a6b}body:not(.adult) #ctx.xfp .xfSlRow button{background:#ffd84d;color:#3b2a6b}body:not(.adult) #ctx.xfp .xfSlRow input{accent-color:#7048e8}
+body:not(.adult) .fzRec.on svg{color:#ff4d6d}
+
+body.ctxOpen #edLayers{right:calc(8px + 352px * var(--z))!important}
+@media (max-width:760px){body.ctxOpen #edLayers{right:8px!important;top:calc(var(--st) + 10px + var(--fzh) * 2 * var(--z) + 240px * var(--z))!important}}
 </style>
 <div id="modal" class="hide">
   <div id="modalBox" class="panel">
@@ -3478,7 +3524,7 @@ function setTool3(t) {
 $('tbToggle').onclick = () => setTool3(ED.tool === 'eraser' ? 'brush' : 'eraser');
 $('tbBrush').onclick = () => pop(ED.tool === 'shape' ? 'shape' : ED.tool === 'special' ? 'special' : 'prop');
 $('tbColor').onclick = () => { closePop(); $('curColor').onclick(); };
-$('tbLayer').onclick = () => { closePop(); const el = $('edLayers'); el.classList.contains('hide') ? animShow(el) : animHide(el); renderLayers(); if (pcReady) pcSync(); };
+$('tbLayer').onclick = () => { closePop(); const el = $('edLayers'); isOpen(el) ? animHide(el) : animShow(el); renderLayers(); if (pcReady) pcSync(); };
 $('eUndo').onclick = undoStroke3; $('eRedo').onclick = redoStroke3;
 $('eUndo').querySelector('img').src = ARW.left; $('eRedo').querySelector('img').src = ARW.right;
 $('bHomeScr').querySelector('img').src = ico(g => { for (let i = 0; i < 7; i++) PL(g, '#ff5a6e', 7 - i, 1 + i, 2 + i * 2, 1); PL(g, '#fff', 3, 8, 10, 7); PL(g, '#3b2a4a', 7, 10, 3, 5); PL(g, '#8fd3ff', 4, 9, 2, 2); PL(g, '#8fd3ff', 11, 9, 1, 2); });
@@ -4124,7 +4170,7 @@ function placeAt(el, btn) { // 누른 아이콘 바로 아래로 펼침
   el.style.left = clamp(r.left + r.width / 2 - s.left - w / 2, 8, s.width - w - 8) + 'px'; el.style.top = (r.bottom - s.top + 8) + 'px';
 }
 function openImp(btn) {
-  const el = $('impPop'); if (!el.classList.contains('hide') && impAnchor === btn) return closeImp();
+  const el = $('impPop'); if (isOpen(el) && impAnchor === btn) return closeImp();
   closePop(); closePc(); impAnchor = btn; renderImp(); animShow(el); placeAt(el, btn);
 }
 function closeImp() { animHide($('impPop')); }
@@ -4232,7 +4278,7 @@ document.querySelectorAll('#pcSide .vsl').forEach(v => { // 세로 막대: 위�
 // 메뉴 (동작 · 조정): 누른 아이콘 아래로 펼침
 const PC_ACT = [['photo', '사진 저장'], ['rec', '영상 찍기'], ['anim', '애니메이션'], ['char', '내 캐릭터'], ['sheet', '종이 그림'], ['opt', '설정']];
 function openPc(kind, btn) {
-  const el = $('pcMenu'); if (!el.classList.contains('hide') && el.dataset.k === kind) return closePc();
+  const el = $('pcMenu'); if (isOpen(el) && el.dataset.k === kind) return closePc();
   closePop(); closeImp(); el.dataset.k = kind;
   const items = kind === 'act' ? PC_ACT : [...SPECIAL.map(([k, n]) => ['sp:' + k, n.replace(' (밀기)', '')]), ['light', '조명 · 화면 효과']];
   el.innerHTML = `<b>${kind === 'act' ? '메뉴' : '조정'}</b><div class="pcList">${items.map(([k, n], i) => `<button data-pm2="${k}" style="--i:${i}" class="${k === 'sp:' + SP.mode && ED.tool === 'special' ? 'on' : ''}">${pcIcon(k.startsWith('sp:') ? k.slice(3) : k)}<span>${n}</span></button>`).join('')}</div>`;
@@ -4266,6 +4312,7 @@ function hideTip() { $('pcTip').classList.add('hide'); }
 for (const id of ['pcBar', 'pcSide', 'wTop']) $(id).addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b || !document.body.classList.contains('adult')) return; tipShown = false; clearTimeout(tipT); tipT = setTimeout(() => { tipShown = true; showTip(b, b.getAttribute('aria-label') || b.textContent.trim()); }, 450); });
 addEventListener('pointerup', () => { clearTimeout(tipT); if (tipShown) setTimeout(() => { hideTip(); tipShown = false; }, 700); }, true);
 // 창 열고 닫을 때 부드럽게 (어른 모드)
+const isOpen = el => !el.classList.contains('hide') && !el.classList.contains('closing'); // 닫히는 중이면 닫힌 것으로
 function animShow(el) { clearTimeout(el._ct); el.classList.remove('closing', 'hide'); }
 function animHide(el) {
   if (!el || el.classList.contains('hide')) return; if (!document.body.classList.contains('adult')) return el.classList.add('hide');
@@ -4404,13 +4451,13 @@ function fzSync() {
   const on = (k, v) => document.querySelector(`.fz [data-fz=${k}]`)?.classList.toggle('on', !!v);
   on('eyedrop', t === 'eyedrop'); on('layer', !$('edLayers').classList.contains('hide')); on('view', VW.on || !$('vwPop').classList.contains('hide')); on('anim', typeof animOn !== 'undefined' && animOn); on('rec', !!rec.mr);
   const pv = document.querySelector('.fz [data-fz=pov]'); if (pv) pv.lastChild.textContent = P.view + '인칭';
-  on('tool', !$('fzTools').classList.contains('hide'));
+  on('tool', isOpen($('fzTools')));
 }
 setInterval(() => { if (!homeOpen) fzSync(); }, 400); // 애니·영상·1인칭처럼 다른 곳에서 바뀌는 상태도 맞춤
 // 도구 고르기: 왼쪽 막대 맨 위 버튼 → 옆으로 펼침
 function openTools(btn) {
-  const el = $('fzTools'); if (!el.classList.contains('hide')) return animHide(el);
-  closePop(); closeImp(); closePc(); closeDial();
+  const el = $('fzTools'); if (isOpen(el)) return animHide(el);
+  closePop(); closeImp(); closePc(); closeDial(); closeColor();
   el.innerHTML = FZT.map(([k, n], i) => `<button data-fzt="${k}" class="${ED.tool === k ? 'on' : ''}" style="--i:${i};--tc:${FZC[k]}"><b>${pcIcon(FZI[k] || k)}</b><span>${n}</span></button>`).join('')
     + (ED.tool === 'brush' ? `<button data-fzt="pickBrush" class="wide" style="--i:9"><span>브러시 종류 고르기</span></button>` : '');
   animShow(el); placeSide(el, btn);
@@ -4437,7 +4484,7 @@ $('fzDial').addEventListener('click', e => { const b = e.target.closest('button'
 document.querySelectorAll('#fzL1 .fzDial').forEach(b => {
   b.addEventListener('pointerdown', e => { e.stopPropagation(); b.setPointerCapture(e.pointerId); dialDrag = {k: b.dataset.fz, y: e.clientY, v: +$(FZD[b.dataset.fz]).value, moved: false}; });
   b.addEventListener('pointermove', e => { const d = dialDrag; if (!d || !b.hasPointerCapture(e.pointerId)) return; const dy = d.y - e.clientY; if (Math.abs(dy) > 6) d.moved = true; if (!d.moved) return; const q = $(FZD[d.k]), span = +q.max - +q.min; setDial(d.k, Math.round((d.v + dy / 180 * span) / +q.step) * +q.step); showTip(b, d.k === 'size' ? `굵기 ${B3.size}` : `불투명도 ${Math.round(B3.op * 100)}%`); });
-  b.addEventListener('pointerup', () => { const d = dialDrag; dialDrag = null; hideTip(); if (d && !d.moved) { const el = $('fzDial'); if (!el.classList.contains('hide') && el.dataset.k === d.k) closeDial(); else openDial(d.k, b); } });
+  b.addEventListener('pointerup', () => { const d = dialDrag; dialDrag = null; hideTip(); if (d && !d.moved) { const el = $('fzDial'); if (isOpen(el) && el.dataset.k === d.k) closeDial(); else openDial(d.k, b); } });
   b.addEventListener('pointercancel', () => { dialDrag = null; hideTip(); });
 });
 // 메뉴 (위 왼쪽 ≡)
@@ -4447,7 +4494,7 @@ function fzClick(e) {
   if (k === 'size' || k === 'op') return;
   if (k !== 'tool') animHide($('fzTools'));
   ({home: () => $('bHomeScr').click(), menu: () => openPc('act', b), view: () => $('bVw').click(), layer: () => $('tbLayer').click(), imp: () => openImp(b), anim: () => $('bAnim').click(), rec: () => $('rec').click(),
-    pov: () => $('bView').click(), tool: () => openTools(b), color: () => $('tbColor').click(), eyedrop: () => setTool3('eyedrop'), undo: () => $('eUndo').click(), redo: () => $('eRedo').click()})[k]?.();
+    pov: () => $('bView').click(), tool: () => openTools(b), color: () => openColor(b), eyedrop: () => setTool3('eyedrop'), undo: () => $('eUndo').click(), redo: () => $('eRedo').click()})[k]?.();
   setTimeout(fzSync, 30);
 }
 for (const id of ['fzTL', 'fzTR', 'fzTR2', 'fzLeft']) {
@@ -4455,6 +4502,51 @@ for (const id of ['fzTL', 'fzTR', 'fzTR2', 'fzLeft']) {
   $(id).addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b || !document.body.classList.contains('adult') || b.classList.contains('fzDial')) return; tipShown = false; clearTimeout(tipT); tipT = setTimeout(() => { tipShown = true; showTip(b, b.getAttribute('aria-label')); }, 450); });
 }
 stage.addEventListener('pointerdown', e => { if (!e.target.closest('#fzTools,[data-fz=tool]')) animHide($('fzTools')); if (!e.target.closest('#fzDial,.fzDial')) closeDial(); }, true);
+
+// ===================== 색 고르기 창 (Feather처럼 왼쪽 막대 옆에 뜸): 색 고리 + 네모, 색 코드, 스포이드, 최근 색 =====================
+const FC = {W: 220, RO: 108, RI: 86, h: 0, s: 1, v: 1, drag: null, ring: null, before: null};
+FC.SQ = 112; FC.SQ0 = (FC.W - FC.SQ) / 2;
+let recentCols = []; try { recentCols = JSON.parse(localStorage.getItem('gw.recent') || '[]').filter(c => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 6); } catch {}
+function pushRecent(c) { recentCols = [c, ...recentCols.filter(x => x !== c)].slice(0, 6); try { localStorage.setItem('gw.recent', JSON.stringify(recentCols)); } catch {} }
+function fcDraw() {
+  const cv = $('fcWheel'); if (!cv) return; const g = cv.getContext('2d'), k = cv.width / FC.W, c = FC.W / 2; g.setTransform(k, 0, 0, k, 0, 0);
+  if (!FC.ring) { const n = cv.width, img = g.createImageData(n, n), d = img.data, ck = n / 2; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const dx = x - ck, dy = y - ck, r = Math.hypot(dx, dy) / k; if (r < FC.RI || r > FC.RO) continue; const hx = hsv2hex((Math.atan2(dy, dx) * 180 / Math.PI + 450) % 360, 1, 1), i = (y * n + x) * 4, aa = Math.min(1, FC.RO - r, r - FC.RI) ; d[i] = parseInt(hx.slice(1, 3), 16); d[i + 1] = parseInt(hx.slice(3, 5), 16); d[i + 2] = parseInt(hx.slice(5, 7), 16); d[i + 3] = 255 * Math.max(0, Math.min(1, aa + .5)); } FC.ring = img; }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.putImageData(FC.ring, 0, 0); g.setTransform(k, 0, 0, k, 0, 0);
+  const s0 = FC.SQ0, S = FC.SQ; g.save(); g.beginPath(); g.roundRect(s0, s0, S, S, 10); g.clip();
+  g.fillStyle = hsv2hex(FC.h, 1, 1); g.fillRect(s0, s0, S, S);
+  let gr = g.createLinearGradient(s0, 0, s0 + S, 0); gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#fff0'); g.fillStyle = gr; g.fillRect(s0, s0, S, S);
+  gr = g.createLinearGradient(0, s0, 0, s0 + S); gr.addColorStop(0, '#0000'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(s0, s0, S, S); g.restore();
+  const a = (FC.h - 90) * Math.PI / 180, rm = (FC.RO + FC.RI) / 2;
+  g.lineWidth = 3.5; g.strokeStyle = '#fff'; g.beginPath(); g.arc(c + Math.cos(a) * rm, c + Math.sin(a) * rm, 10, 0, 7); g.stroke(); g.lineWidth = 1.2; g.strokeStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(c + Math.cos(a) * rm, c + Math.sin(a) * rm, 12, 0, 7); g.stroke();
+  const px = s0 + FC.s * S, py = s0 + (1 - FC.v) * S; g.fillStyle = hsv2hex(FC.h, FC.s, FC.v); g.beginPath(); g.arc(px, py, 11, 0, 7); g.fill(); g.lineWidth = 3.5; g.strokeStyle = '#fff'; g.stroke(); g.lineWidth = 1.2; g.strokeStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(px, py, 13, 0, 7); g.stroke();
+}
+function fcSet(hex, live) { setColor(hex); const h = $('fcHex'); if (h && document.activeElement !== h) h.value = hex.slice(1).toUpperCase(); const sw = $('fcNow'); if (sw) sw.style.background = hex; fzSync(); if (!live) { pushRecent(hex); fcSwatches(); } }
+function fcSwatches() { const el = $('fcRecent'); if (el) el.innerHTML = (recentCols.length ? recentCols : PAL.slice(0, 6)).map(c => `<button data-fcc="${c}" style="--c:${c}" aria-label="색 ${c}" class="${c === pad.color ? 'on' : ''}"></button>`).join(''); }
+function openColor(btn) {
+  const el = $('fzColor'); if (isOpen(el)) return animHide(el);
+  closePop(); closeImp(); closePc(); closeDial(); animHide($('fzTools')); Object.assign(FC, hex2hsv(pad.color));
+  el.innerHTML = `<div class="fcTop"><i id="fcNow" style="background:${pad.color}"></i><label class="fcHexL">#<input id="fcHex" maxlength="6" value="${pad.color.slice(1).toUpperCase()}" aria-label="색 코드" autocomplete="off" spellcheck="false"></label><button data-fca="drop" aria-label="스포이드 (그림에서 색 가져오기)" title="스포이드">${pcIcon('pipette')}</button><button data-fca="x" class="fcX" aria-label="닫기">X</button></div>
+    <canvas id="fcWheel" width="${FC.W * 2}" height="${FC.W * 2}"></canvas>
+    <div class="fcSw" id="fcRecent"></div><div class="fcSw fcPal">${PAL.map(c => `<button data-fcc="${c}" style="--c:${c}" aria-label="색 ${c}"></button>`).join('')}</div>
+    <button data-fca="tex" class="fcTex">${pcIcon('fill')}<span>무늬 · 음영 (브러시 창)</span></button>`;
+  fcSwatches(); animShow(el); placeSide(el, btn); fcDraw();
+  const cv = $('fcWheel'), at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * FC.W / r.width, (e.clientY - r.top) * FC.W / r.height]; };
+  const apply = ([x, y]) => { if (FC.drag === 'ring') FC.h = (Math.atan2(y - FC.W / 2, x - FC.W / 2) * 180 / Math.PI + 450) % 360; else { FC.s = clamp((x - FC.SQ0) / FC.SQ, 0, 1); FC.v = 1 - clamp((y - FC.SQ0) / FC.SQ, 0, 1); } fcDraw(); fcSet(hsv2hex(FC.h, FC.s, FC.v), true); };
+  cv.onpointerdown = e => { e.stopPropagation(); const p = at(e), r = Math.hypot(p[0] - FC.W / 2, p[1] - FC.W / 2); if (r > FC.RO + 8) return; FC.drag = r >= FC.RI - 8 ? 'ring' : 'sq'; cv.setPointerCapture(e.pointerId); apply(p); };
+  cv.onpointermove = e => { if (FC.drag) apply(at(e)); };
+  cv.onpointerup = cv.onpointercancel = () => { if (FC.drag) { FC.drag = null; pushRecent(pad.color); fcSwatches(); } };
+  $('fcHex').oninput = e => { const v = e.target.value.replace(/[^0-9a-f]/gi, '').slice(0, 6); e.target.value = v.toUpperCase(); if (v.length === 6) { const hx = '#' + v.toLowerCase(); Object.assign(FC, hex2hsv(hx)); fcDraw(); fcSet(hx); } };
+}
+function closeColor() { animHide($('fzColor')); }
+$('fzColor').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.fcc) { Object.assign(FC, hex2hsv(b.dataset.fcc)); fcDraw(); return fcSet(b.dataset.fcc); }
+  const a = b.dataset.fca; if (a === 'x') return closeColor();
+  if (a === 'drop') { closeColor(); setTool3('eyedrop'); return toast('그림의 선을 누르면 그 색을 가져와요'); }
+  if (a === 'tex') { closeColor(); if (ED.tool !== 'brush') setTool3('brush'); return pop('prop'); }
+});
+stage.addEventListener('pointerdown', e => { if (!e.target.closest('#fzColor,[data-fz=color]')) closeColor(); }, true);
+new MutationObserver(() => document.body.classList.toggle('ctxOpen', !$('ctx').classList.contains('hide'))).observe($('ctx'), {attributes: true, attributeFilter: ['class']}); // 변형 창이 열려 있으면 그룹 창은 그 왼쪽에
 
 pcReady = true;
 (async () => {
@@ -4479,7 +4571,7 @@ window.__app = {get place() { return place; }, startPlace: (a, k) => startPlace(
 <script>
 // 설치형 앱: 오프라인 실행 + 업데이트 안내 (https 주소에서만)
 (() => {
-  const APP_VERSION = '2026-12-27.9';
+  const APP_VERSION = '2026-12-27.10';
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // 그림이 지워지지 않게 저장 공간 유지 요청
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   const btn = document.getElementById('upd');
