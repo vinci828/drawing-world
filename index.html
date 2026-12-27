@@ -728,6 +728,11 @@ body.noblur{--glass:rgba(24,27,40,.66)}
 #acctScr .acMain{min-height:56px;border-radius:16px;background:#3355ff!important;color:#fff!important;font-size:17px;font-weight:800;border:0!important;outline:0!important;box-shadow:none!important}
 #acctScr .acLink{min-height:44px;background:none!important;border:0!important;outline:0!important;box-shadow:none!important;color:#3355ff!important;font-size:14px;font-weight:700}
 #acctScr .acMain:active,#acctScr .acLink:active{scale:.97}
+/* 폴더 안 '내 스킨' 칸 */
+#hmGallery .skcard .skPrev{aspect-ratio:4/3;width:100%;border-radius:14px;display:grid;place-items:center;background:#e8ecff;box-shadow:inset 0 0 0 1px var(--cline);overflow:hidden}
+#hmGallery .skcard .skPrev img{width:100%;height:100%;aspect-ratio:auto;object-fit:contain;box-shadow:none!important;background:none!important;border-radius:0}
+body.adult #hmGallery .skcard .skPrev{background:#2c2c2e}
+body.skinHome #wChar{z-index:56}body.skinHome #pad{z-index:57}
 /* 잠긴 폴더 */
 #hmGallery .fcard.locked .fstack{display:grid;place-items:center;background:#eef0f5;border-radius:14px;color:#1f2333}#hmGallery .fcard.locked .fstack .lu{width:40px;height:40px;opacity:.7}
 body.adult #hmGallery .fcard.locked .fstack{background:#2c2c2e;color:#f2f2f7}
@@ -3937,13 +3942,14 @@ function snapView(maxW) { return cleanRender(cv => { const k = Math.min(1, maxW 
 function save(quick) { // quick: 저절로 하는 저장 (미리보기 사진은 15초에 한 번만 새로 찍음)
   clearTimeout(saveT); saveWait = 0; if (!curWork) return Promise.resolve();
   curWork.upd = Date.now(); const id = curWork.id, now = Date.now(), th = !quick || !wThumb.has(id) || now - (thumbT.get(id) || 0) > 15000 ? snapView(360).toDataURL('image/jpeg', .8) : null; if (th) { wThumb.set(id, th); thumbT.set(id, now); }
-  const cfg = JSON.stringify(S.charCfg), fu = uc(S.skin.front), bu = uc(S.skin.back), meNew = !meLast || meLast[0] !== cfg || meLast[1] !== fu || meLast[2] !== bu; if (meNew) meLast = [cfg, fu, bu];
+  const sfid = curWork.folder != null && fById(curWork.folder) ? curWork.folder : null, sKey = sfid != null ? 'sk:' + sfid : 'me';
+  const cfg = JSON.stringify(S.charCfg), fu = uc(S.skin.front), bu = uc(S.skin.back), meNew = !meLast || meLast[0] !== cfg || meLast[1] !== fu || meLast[2] !== bu || meLast[3] !== sKey; if (meNew) meLast = [cfg, fu, bu, sKey];
   return Promise.all([
     dbSetK('w:' + curWork.id, {v: 4, wv: 2, kind: S.kind || undefined, view: {x: P.x, y: P.y, z: P.z, yaw: P.yaw, pitch: P.pitch, v: P.view}, world: S.world, light: S.light, faces: Object.fromEntries(Object.entries(S.faces).map(([k, c]) => [k, uc(c)])),
       actors: S.actors.map(a => ({frames: a.frames.map(u), x: a.x, z: a.z})),
       arts: S.arts.filter(a => a.strokes.length || a.keep).map(serializeArt), anim: S.anim.frames.length ? {frames: S.anim.frames, cur: S.anim.cur, fps: S.anim.fps, onion: S.anim.onion, hold: S.anim.hold || {}} : null,
       sheets: S.sheets.map(s => ({frames: s.frames.map(u), size: s.size, lay: s.lay, tilt: s.tilt, yaw: s.yaw, x: s.x, y: s.y, z: s.z, hidden: s.hidden}))}),
-    meNew ? dbSetK('me', {charCfg: S.charCfg, skin: {front: fu, back: bu}}) : null, th ? dbSetK('t:' + id, th) : null, saveWorks()]);
+    meNew ? (sfid != null ? saveFolderSkin(sfid) : (ME = {charCfg: {...S.charCfg}, front: S.skin.front, back: S.skin.back}, dbSetK('me', {charCfg: S.charCfg, skin: {front: fu, back: bu}}))) : null, th ? dbSetK('t:' + id, th) : null, saveWorks()]);
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && curWork) save(); }); // 앱을 내려도 바로 저장
 const loadImg = src => new Promise(r => { if (!src) return r(null); const i = new Image(); i.onload = () => r(copyCanvas(i)); i.onerror = () => r(null); i.src = src; });
@@ -3985,7 +3991,7 @@ function clearWorld() {
 async function openWork(id) {
   const w = works.find(x => x.id === id); if (!w || w.trash) return;
   if (curWork) await save();
-  clearWorld(); const data = await dbGetK('w:' + id); await loadWorkData(data);
+  clearWorld(); const data = await dbGetK('w:' + id); await loadWorkData(data); useSkin(await folderSkin(w.folder), w.folder != null && fById(w.folder) ? 'sk:' + w.folder : 'me');
   curWork = w; lastWorkId = id; saveWorks();
   applyAll(); setView(data?.view); setTool3('transform'); showHome(false);
   toast(`'${w.name}' — 왼쪽에서 브러시를 고르고 허공에 그려 보세요!`, 3000);
@@ -4498,7 +4504,7 @@ async function trashFolders(ids) { // 폴더를 휴지통으로: 안의 작품�
   if (ids.includes(gFolder)) gFolder = null; await saveWorks(); renderGallery(); if (n) toast(`폴더 ${n}개를 휴지통으로 보냈어요. ${TRASH_DAYS}일 안에 되살릴 수 있어요`);
 }
 async function restoreFolder(id) { const f = folders.find(x => x.id === id); if (!f) return; f.trash = null; works.forEach(w => { if (w.tf === id) { w.trash = null; delete w.tf; } }); await saveWorks(); renderGallery(); toast(`'${f.name}' 폴더를 되살렸어요`); }
-async function killFolder(id) { const ids = works.filter(w => w.trash && (w.tf === id || w.folder === id)).map(w => w.id); folders = folders.filter(f => f.id !== id); if (ids.length) await killWorks(ids); else { await saveWorks(); renderGallery(); } }
+async function killFolder(id) { dbDelK('sk:' + id); fSkin.delete(id); const ids = works.filter(w => w.trash && (w.tf === id || w.folder === id)).map(w => w.id); folders = folders.filter(f => f.id !== id); if (ids.length) await killWorks(ids); else { await saveWorks(); renderGallery(); } }
 function defaultFolderId() { let f = folders.find(x => x.name === '내 작품' && !x.trash); if (!f) { f = {id: nextFolderId++, name: '내 작품'}; folders.push(f); } return f.id; }
 function ensureFolders() { // 폴더 밖 캔버스는 '내 작품' 폴더로
   const loose = works.filter(w => !w.trash && (w.folder == null || !liveFolders().some(f => f.id === w.folder))); if (!loose.length) return false;
@@ -4533,7 +4539,8 @@ function renderGallery() {
   $('gGrid').innerHTML = top ? lf.map((f, i) => folderCard(f, i)).join('') + loose.map(w => workCard(w)).join('') + (gSelF ? '' : `<div class="fcard tcard" data-trash="1"><div class="fstack"><div class="fempty">🗑</div></div><div class="wmeta"><b>휴지통</b><small>${nT ? `${nT}개 · ${TRASH_DAYS}일 동안 보관` : '비어 있어요'}</small></div></div>`)
       + (lf.length ? '' : '<p class="gempty">아직 폴더가 없어요. 오른쪽 위 + 를 눌러 첫 폴더를 만들어요.</p>')
     : trash ? (tf.map((f, i) => folderCard(f, i, true)).join('') + list.map(w => workCard(w, true)).join('') || '<p class="gempty">휴지통이 비어 있어요</p>')
-    : list.map(w => workCard(w)).join('') || '<p class="gempty">폴더가 비어 있어요. 오른쪽 위 + 를 눌러 새 캔버스를 만들어요.</p>';
+    : (gSel ? '' : `<div class="wcard skcard" data-skin="${fo.id}"><div class="skPrev"><img alt="" data-skth="${fo.id}"></div><div class="wmeta"><b>내 스킨</b><small>${fo.skin ? '이 폴더만의 캐릭터 · 눌러서 바꾸기' : '눌러서 이 폴더의 캐릭터 꾸미기'}</small></div></div>`) + (list.map(w => workCard(w)).join('') || '<p class="gempty">아직 캔버스가 없어요. 오른쪽 위 + 를 눌러 새 캔버스를 만들어요.</p>');
+  if (!top && !trash) fillSkinThumbs();
 }
 // 맨 위에서 폴더 고르기 · 휴지통의 폴더 되살리기/지우기 (기존 작품 처리보다 먼저)
 $('gGrid').addEventListener('click', async e => {
@@ -4868,12 +4875,45 @@ document.addEventListener('pointerdown', e => { const p = $('pfPop'); if (isOpen
 $('pfLockBtn').onclick = async () => { await $('lkToggle').onclick(); profSync(); };
 $('pfPin').onclick = () => $('acPinChg').onclick();
 $('pfOut').onclick = () => { animHide($('pfPop')); $('acOut').onclick(); };
+// ===================== 폴더마다 내 스킨 (캐릭터 모습) =====================
+// 'sk:폴더번호'에 저장. 없으면 기본 스킨(ME). 갤러리 폴더 안 맨 앞의 '내 스킨' 칸에서 꾸미고, 그 폴더의 캔버스를 열면 그 스킨으로 걸어 다녀요.
+let ME = null, skinFolder = null, skinBefore = null; const fSkin = new Map();
+async function folderSkin(fid) {
+  if (fid == null || !fById(fid)) return ME; if (fSkin.has(fid)) return fSkin.get(fid);
+  const d = await dbGetK('sk:' + fid); if (!d) return ME;
+  const ok = c => c && c.width === SKIN_W && c.height === SKIN_H ? c : null, front = ok(await loadImg(d.skin?.front)), back = ok(await loadImg(d.skin?.back));
+  if (!front || !back) return ME; urlC.set(front, d.skin.front); urlC.set(back, d.skin.back);
+  const r = {charCfg: {...CHAR_DEF, ...(d.charCfg || {})}, front, back}; fSkin.set(fid, r); return r;
+}
+function useSkin(sk, key) { if (!sk) return; S.charCfg = {...sk.charCfg}; S.skin = {front: sk.front, back: sk.back}; buildSkin(); meLast = [JSON.stringify(S.charCfg), uc(S.skin.front), uc(S.skin.back), key]; }
+function saveFolderSkin(fid) {
+  const f = fById(fid); fSkin.set(fid, {charCfg: {...S.charCfg}, front: S.skin.front, back: S.skin.back}); if (f && !f.skin) { f.skin = 1; saveWorks(); }
+  return dbSetK('sk:' + fid, {charCfg: S.charCfg, skin: {front: uc(S.skin.front), back: uc(S.skin.back)}});
+}
+let skSid = 0; const sid = c => c.__sid || (c.__sid = ++skSid);
+const skinThumb = sk => thumbRender(`skin:${sid(sk.front)}:${sid(sk.back)}`, () => { const keep = S.skin; S.skin = {front: sk.front, back: sk.back}; try { return buildBlockChar().grp; } finally { S.skin = keep; } }, {w: 240, h: 180}); // 캐릭터를 비스듬히 본 작은 그림
+async function fillSkinThumbs() { for (const img of document.querySelectorAll('img[data-skth]')) { const sk = await folderSkin(+img.dataset.skth); if (sk && img.isConnected) img.src = skinThumb(sk); } }
+async function openSkinFor(fid) {
+  const f = fById(fid); if (!f) return; skinFolder = fid; const sk = await folderSkin(fid); useSkin(sk, 'sk:' + fid); skinBefore = [JSON.stringify(S.charCfg), S.skin.front, S.skin.back];
+  document.body.classList.add('skinHome'); $('wChar').querySelector('h2').firstChild.textContent = `'${f.name}' 폴더의 내 스킨 `; openWin('wChar');
+}
+const skinWatch = () => setTimeout(async () => { // 갤러리에서 연 '내 스킨' 창이 닫히면 (그리기 화면으로 간 동안은 기다림) 폴더에 저장
+  if (skinFolder == null || padOpen || !$('wChar').classList.contains('hide')) return;
+  const fid = skinFolder, changed = !skinBefore || skinBefore[0] !== JSON.stringify(S.charCfg) || skinBefore[1] !== S.skin.front || skinBefore[2] !== S.skin.back;
+  skinFolder = null; skinBefore = null; document.body.classList.remove('skinHome'); $('wChar').querySelector('h2').firstChild.textContent = '내 캐릭터 꾸미기 ';
+  if (changed) { await saveFolderSkin(fid); toast('이 폴더의 내 스킨을 저장했어요. 이 폴더의 캔버스에서 이 모습으로 다녀요', 3500); }
+  if (homeOpen) renderGallery();
+}, 80);
+new MutationObserver(skinWatch).observe($('wChar'), {attributes: true, attributeFilter: ['class']});
+new MutationObserver(skinWatch).observe($('pad'), {attributes: true, attributeFilter: ['class']});
+$('hmGallery').addEventListener('click', e => { const c = e.target.closest('.skcard'); if (!c) return; e.stopPropagation(); if (!gSel) openSkinFor(+c.dataset.skin); }, true);
+
 pcReady = true;
 (async () => {
   fit();
   try { await Promise.all([document.fonts.load('600 40px Px'), document.fonts.load('700 40px Px')]); } catch {}
   S.sheets = [];
-  await initStore();
+  await initStore(); ME = {charCfg: {...S.charCfg}, front: S.skin.front, back: S.skin.back}; // 기본 스킨
   buildWorld(); buildSkin(); activeSheet = null;
   setWorld('white'); renderActorList(); resetPlayer(); setColor('#000000'); setTool('pen'); renderPlaneBar();
   requestAnimationFrame(loop);
@@ -4891,7 +4931,7 @@ window.__app = {get ED() { return ED; }, get HERO() { return HERO; }, get ACCT()
 <script>
 // 설치형 앱: 오프라인 실행 + 업데이트 안내 (https 주소에서만)
 (() => {
-  const APP_VERSION = '2026-12-27.16';
+  const APP_VERSION = '2026-12-27.17';
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // 그림이 지워지지 않게 저장 공간 유지 요청
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   const btn = document.getElementById('upd');
