@@ -731,11 +731,11 @@ body.noblur{--glass:rgba(24,27,40,.66)}
 /* 폴더 안 '내 스킨' 칸 */
 #hmGallery .skcard .skPrev{aspect-ratio:4/3;width:100%;border-radius:14px;display:grid;place-items:center;background:#e8ecff;box-shadow:inset 0 0 0 1px var(--cline);overflow:hidden}
 #hmGallery .skcard .skPrev img{width:100%;height:100%;aspect-ratio:auto;object-fit:contain;box-shadow:none!important;background:none!important;border-radius:0}
-body.adult #hmGallery .skcard .skPrev{background:#2c2c2e}
+body.adult #hmGallery .skcard .skPrev{background:#f0f1f4}
 body.skinHome #wChar{z-index:56}body.skinHome #pad{z-index:57}
 /* 잠긴 폴더 */
 #hmGallery .fcard.locked .fstack{display:grid;place-items:center;background:#eef0f5;border-radius:14px;color:#1f2333}#hmGallery .fcard.locked .fstack .lu{width:40px;height:40px;opacity:.7}
-body.adult #hmGallery .fcard.locked .fstack{background:#2c2c2e;color:#f2f2f7}
+body.adult #hmGallery .fcard.locked .fstack{background:#f0f1f4;color:#1f2333}
 /* ===== 첫 화면 (1단계): 월드 장면 위에 이름 · 계정, 아래에 작은 모드 토글 ===== */
 #home.hero{background:#eef5f9}
 #hmMain{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:calc(var(--st) + 24px) 24px calc(var(--sb) + 24px);align-items:stretch}
@@ -842,9 +842,9 @@ body.adult #wQS .qs:not(:last-child){display:none}body.adult #wQS:not(:has(.qs:l
 /* 위 보기 버튼은 막대 가운데로, 아이콘만 */
 body.adult #wTop{left:50%!important;right:auto!important;top:calc(var(--st) + 4px * var(--z))!important;transform:translateX(-50%) scale(var(--z))!important;transform-origin:50% 0!important;max-width:none!important;gap:2px!important;z-index:8}
 body.adult #wTop>*:not(#vwGrp):not(.tgView){display:none!important}
-body.adult #wTop button{width:44px!important;height:44px!important;background:transparent!important;box-shadow:none!important;color:#f2f2f7!important;border-radius:12px!important}
+body.adult #wTop button{width:44px!important;height:44px!important;background:transparent!important;box-shadow:none!important;color:#1f2333!important;border-radius:12px!important}
 body.adult #wTop button span{display:none}body.adult #wTop .tgrp{background:transparent!important;box-shadow:none!important;padding:0!important;gap:0!important}
-body.adult #wTop button.on{color:#ff9f0a!important;background:rgba(255,255,255,.1)!important}
+body.adult #wTop button.on{color:#ff9f0a!important;background:rgba(31,35,51,.08)!important}
 @media (max-aspect-ratio:1/1){body.adult #wTop{top:calc(var(--st) + 58px * var(--z))!important}body.adult #wTop .tgrp{background:rgba(24,24,28,.8)!important;border-radius:14px!important;padding:2px!important}}
 body.adult #flyBtns button{font-size:0!important;width:56px;height:52px}body.adult #flyBtns svg{width:24px;height:24px}
 body.adult #planeBar>span,body.adult #planeBar i{display:none}
@@ -874,7 +874,7 @@ body.furOpen #ctx{display:none!important}
 #vwPop .vwX{width:44px;margin-left:4px;background:rgba(255,255,255,.18)}#vwPop .vwX svg{width:20px;height:20px}
 #vwPop:not(.hide)~#plotTip{margin-top:calc(66px * var(--z))}
 body.adult #vwPop{top:calc(var(--st) + 60px * var(--z));background:rgba(24,24,28,.82);box-shadow:0 4px 14px rgba(0,0,0,.25)}
-body.adult #vwPop button{color:#f2f2f7}body.adult #vwPop button.on{background:rgba(255,255,255,.14);color:#ff9f0a}
+body.adult #vwPop button{color:#1f2333}body.adult #vwPop button.on{background:rgba(31,35,51,.08);color:#ff9f0a}
 @media (max-aspect-ratio:1/1){body.adult #vwPop{top:calc(var(--st) + 112px * var(--z))}
   body.vwOpen #ctx,body.vwOpen #edLayers,body.vwOpen #edPop[data-at=top]{margin-top:calc(64px * var(--z))}body.adult.vwOpen #edPop{margin-top:calc(64px * var(--z))}}
 
@@ -897,21 +897,21 @@ body{--bb:calc(10px + var(--sb));--fzh:70px}body:not(.adult){--fzh:88px}
 .fzDial{touch-action:none;cursor:ns-resize}
 [data-fz=op] i b{width:18px!important;height:18px!important}
 /* 어른: 어둡게, 아이콘만 */
-body.adult .fz,body.adult #fzL1,body.adult #fzL2{background:rgba(28,28,30,.88);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 4px 16px rgba(0,0,0,.28)}
-body.adult .fz button{color:#f2f2f7}body.adult .fz span{display:none}body.adult .fz .fzDial span{display:block;font-size:10px;color:#c7c7cc;font-weight:600}
-body.adult .fz button.on{color:#0a84ff;background:rgba(255,255,255,.1)}body.adult .fzTool .fzTI{background:rgba(255,255,255,.12)}body.adult .fzTool.on .fzTI{color:#0a84ff}
-body.adult .fzDial i{box-shadow:inset 0 0 0 1.6px #8e8e93}body.adult .fzDot{box-shadow:0 0 0 2px #f2f2f7}
+body.adult .fz,body.adult #fzL1,body.adult #fzL2{background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 4px 16px rgba(0,0,0,.28)}
+body.adult .fz button{color:#1f2333}body.adult .fz span{display:none}body.adult .fz .fzDial span{display:block;font-size:10px;color:rgba(31,35,51,.62);font-weight:600}
+body.adult .fz button.on{color:#3355ff;background:rgba(31,35,51,.08)}body.adult .fzTool .fzTI{background:rgba(31,35,51,.08)}body.adult .fzTool.on .fzTI{color:#3355ff}
+body.adult .fzDial i{box-shadow:inset 0 0 0 1.6px rgba(31,35,51,.62)}body.adult .fzDot{box-shadow:0 0 0 2px #1f2333}
 body.adult .fzRec.on{color:#ff453a}
 /* 어린이: 밝은 키즈 색, 이름표 */
-body:not(.adult) .fz,body:not(.adult) #fzL1,body:not(.adult) #fzL2{background:#fffdf5;border:3px solid #ffd84d;box-shadow:0 4px 0 #f2c94c,0 8px 20px rgba(80,60,0,.16)}
-body:not(.adult) .fz button{width:58px;height:60px;color:#3b2a6b;border-radius:16px}
-body:not(.adult) .fz button.on{background:#fff1a8}
+body:not(.adult) .fz,body:not(.adult) #fzL1,body:not(.adult) #fzL2{background:#ffffff;border:3px solid rgba(31,35,51,.08);box-shadow:0 4px 0 rgba(31,35,51,.08),0 8px 20px rgba(31,35,51,.12)}
+body:not(.adult) .fz button{width:58px;height:60px;color:#1f2333;border-radius:16px}
+body:not(.adult) .fz button.on{background:#e8ecff}
 body:not(.adult) .fzTool .fzTI{background:var(--tc,#ffb347);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.12)}
-body:not(.adult) #fzTL [data-fz=home] svg{color:#ff6b8b}body:not(.adult) #fzTL [data-fz=menu] svg{color:#7c5cff}
+body:not(.adult) #fzTL [data-fz=home] svg{color:#ff6b8b}body:not(.adult) #fzTL [data-fz=menu] svg{color:#3355ff}
 body:not(.adult) #fzTR [data-fz=view] svg{color:#ff9f1c}body:not(.adult) #fzTR [data-fz=layer] svg{color:#2ec4b6}body:not(.adult) #fzTR [data-fz=imp] svg{color:#3a86ff}body:not(.adult) #fzTR [data-fz=anim] svg{color:#8338ec}
 body:not(.adult) .fzRec svg{color:#ff4d6d}body:not(.adult) .fzRec.on{background:#ffd6de}body:not(.adult) [data-fz=pov] svg{color:#06a77d}
 body:not(.adult) [data-fz=eyedrop] svg{color:#9b5de5}body:not(.adult) [data-fz=undo] svg,body:not(.adult) [data-fz=redo] svg{color:#3a86ff}
-body:not(.adult) .fzDial i{background:#fff;box-shadow:inset 0 0 0 2.5px #ffd84d}body:not(.adult) .fzDial i b{color:#ff6b8b}body:not(.adult) .fzDot{box-shadow:0 0 0 3px #fff,0 0 0 5px #ffd84d}
+body:not(.adult) .fzDial i{background:#fff;box-shadow:inset 0 0 0 2.5px rgba(31,35,51,.08)}body:not(.adult) .fzDial i b{color:#ff6b8b}body:not(.adult) .fzDot{box-shadow:0 0 0 3px #fff,0 0 0 5px rgba(31,35,51,.08)}
 /* 도구 펼침 · 굵기 막대 */
 #fzTools,#fzDial{position:absolute;z-index:14;transform:scale(var(--z));transform-origin:0 0;padding:8px;display:grid;gap:6px}
 #fzTools{grid-template-columns:repeat(3,72px)}
@@ -921,7 +921,7 @@ body:not(.adult) .fzDial i{background:#fff;box-shadow:inset 0 0 0 2.5px #ffd84d}
 #fzTools button.wide{grid-column:1/-1;height:44px}
 #fzTools:not(.hide) button{animation:impIn .3s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:calc(var(--i) * 18ms)}
 #fzDial{width:300px;grid-template-columns:1fr auto;align-items:center}#fzDial>b{font-size:14px}#fzDial .fzRow{grid-column:1/-1;display:flex;align-items:center;gap:8px}#fzDial .fzRow input{flex:1}#fzDial .fzRow button{width:44px;min-height:44px;font-size:22px}#fzDial .x{min-height:36px;width:40px;grid-row:1;grid-column:2}
-body.adult #fzTools,body.adult #fzDial{background:rgba(28,28,30,.94);color:#f2f2f7}body.adult #fzTools button{background:transparent;color:#f2f2f7}body.adult #fzTools button.on{background:rgba(255,255,255,.12)}body.adult #fzTools button b{background:rgba(255,255,255,.14)}
+body.adult #fzTools,body.adult #fzDial{background:rgba(255,255,255,.96);color:#1f2333}body.adult #fzTools button{background:transparent;color:#1f2333}body.adult #fzTools button.on{background:rgba(31,35,51,.08)}body.adult #fzTools button b{background:rgba(31,35,51,.08)}
 body.adult #fzTools:not(.hide),body.adult #fzDial:not(.hide){animation:pcIn .34s cubic-bezier(.2,.9,.25,1.12) both}
 /* 다른 창 자리: 위 오른쪽 막대 아래로 */
 #ctx,#edLayers,#edPop[data-at=top],body.adult #ctx,body.adult #edLayers{top:calc(var(--st) + 10px + var(--fzh) * 2 * var(--z))!important}
@@ -935,12 +935,12 @@ body.adult #edPop,body.adult #edPop[data-at=top]{top:calc(var(--st) + 10px + var
 #planeBar{right:auto!important;left:50%!important;top:auto!important;bottom:calc(var(--bb) + 10px * var(--z))!important;transform:translateX(-50%) scale(var(--z))!important;transform-origin:50% 100%!important;flex-direction:row!important;align-items:center;padding:4px 8px!important;gap:2px!important}
 #planeBar>span{padding:0 6px;font-size:11px}#planeBar #pnNear{margin-top:0!important;margin-left:6px}
 #stage.anim #planeBar{bottom:calc(var(--bb) + 200px * var(--z))!important}
-body:not(.adult) #planeBar{background:#fffdf5!important;border:3px solid #ffd84d;box-shadow:0 4px 0 #f2c94c}body:not(.adult) #planeBar span,body:not(.adult) #planeBar button{color:#3b2a6b!important}body:not(.adult) #planeBar button.on{background:#fff1a8!important}
-body.adult #planeBar{background:rgba(28,28,30,.88)!important}
+body:not(.adult) #planeBar{background:#ffffff!important;border:3px solid rgba(31,35,51,.08);box-shadow:0 4px 0 rgba(31,35,51,.08)}body:not(.adult) #planeBar span,body:not(.adult) #planeBar button{color:#1f2333!important}body:not(.adult) #planeBar button.on{background:#e8ecff!important}
+body.adult #planeBar{background:rgba(255,255,255,.96)!important}
 #toast{bottom:calc(var(--bb) + 96px * var(--z))!important}
 /* ===== 갤러리 (프로크리에이트처럼) ===== */
 #hmGallery{position:absolute;inset:0;padding:calc(var(--st) + 14px) 22px 0;gap:4px;background:linear-gradient(#fff8e1,#ffeef5)}
-body.adult #hmGallery{background:#1c1c1e}
+body.adult #hmGallery{background:#ffffff}
 #hmGallery .gtop{background:none!important;box-shadow:none!important;padding:4px 0;gap:10px;flex-wrap:nowrap}
 .gBack{width:48px;min-height:48px!important;padding:0;font-size:38px;line-height:1;background:none!important;box-shadow:none!important;border:0}
 #gTitle{font-size:30px!important;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -948,29 +948,29 @@ body.adult #hmGallery{background:#1c1c1e}
 .gPill button{min-height:44px!important;padding:0 16px;border-radius:999px;background:none!important;box-shadow:none!important;border:0;font-size:16px;font-weight:600}
 .gPlus{width:52px;min-height:52px!important;height:52px;border-radius:50%!important;padding:0;font-size:32px;line-height:1;border:0}
 #gSelN{font-size:14px;padding:0 10px;font-weight:700}
-body.adult #hmGallery,body.adult #gTitle,body.adult .gBack{color:#f2f2f7}
-body.adult .gPill,body.adult .gPlus{background:rgba(72,72,76,.9)!important;color:#d1d1d6}body.adult .gPill button{color:#d1d1d6}body.adult #gSelN{color:#f2f2f7}
-body:not(.adult) #gTitle,body:not(.adult) .gBack{color:#3b2a6b}
-body:not(.adult) .gPill{background:#fff;border:3px solid #ffd84d;box-shadow:0 3px 0 #f2c94c}body:not(.adult) .gPill button{color:#3b2a6b}
+body.adult #hmGallery,body.adult #gTitle,body.adult .gBack{color:#1f2333}
+body.adult .gPill,body.adult .gPlus{background:rgba(72,72,76,.9)!important;color:#d1d1d6}body.adult .gPill button{color:#d1d1d6}body.adult #gSelN{color:#1f2333}
+body:not(.adult) #gTitle,body:not(.adult) .gBack{color:#1f2333}
+body:not(.adult) .gPill{background:#fff;border:3px solid rgba(31,35,51,.08);box-shadow:0 3px 0 rgba(31,35,51,.08)}body:not(.adult) .gPill button{color:#1f2333}
 body:not(.adult) .gPlus{background:#ff6b8b!important;color:#fff;box-shadow:0 4px 0 #d94a6a}
-#gHint{margin:0 2px 6px;font-size:13px;background:none!important;padding:0!important;border-radius:0}body.adult #gHint{color:#8e8e93}body:not(.adult) #gHint{color:#7a6a9a}
+#gHint{margin:0 2px 6px;font-size:13px;background:none!important;padding:0!important;border-radius:0}body.adult #gHint{color:rgba(31,35,51,.62)}body:not(.adult) #gHint{color:#7a6a9a}
 #gGrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important;gap:30px 26px!important;padding:10px 4px 40px!important}
 #hmGallery .wcard,#hmGallery .fcard{background:none!important;box-shadow:none!important;padding:0!important;align-items:center;text-align:center;border-radius:0}
 #hmGallery .wcard img,#hmGallery .wcard .nothumb{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
 #hmGallery .wmeta{align-items:center;text-align:center;width:100%}#hmGallery .wmeta b{font-size:15px}#hmGallery .wmeta small{font-size:12px}
 #hmGallery .wmore{position:absolute;right:6px;top:6px;bottom:auto;height:34px;min-height:34px!important;width:40px;padding:0;border-radius:12px;background:rgba(255,255,255,.85)!important;box-shadow:0 1px 4px rgba(0,0,0,.15)!important;color:#3b2a6b}
-body.adult #hmGallery .wcard img,body.adult #hmGallery .wcard .nothumb{box-shadow:0 0 0 2px #3a3a3c}body.adult #hmGallery .wmeta b{color:#c7c7cc}body.adult #hmGallery .wmeta small{color:#8e8e93}
-body.adult #hmGallery .wmore{background:rgba(28,28,30,.7)!important;color:#fff}
-body:not(.adult) #hmGallery .wcard img,body:not(.adult) #hmGallery .wcard .nothumb{box-shadow:0 0 0 4px #fff,0 6px 16px rgba(80,40,80,.16)}body:not(.adult) #hmGallery .wmeta b{color:#3b2a6b}body:not(.adult) #hmGallery .wmeta small{color:#8a7aa8}
+body.adult #hmGallery .wcard img,body.adult #hmGallery .wcard .nothumb{box-shadow:0 0 0 2px #e8eaef}body.adult #hmGallery .wmeta b{color:rgba(31,35,51,.62)}body.adult #hmGallery .wmeta small{color:rgba(31,35,51,.62)}
+body.adult #hmGallery .wmore{background:rgba(255,255,255,.96)!important;color:#fff}
+body:not(.adult) #hmGallery .wcard img,body:not(.adult) #hmGallery .wcard .nothumb{box-shadow:0 0 0 4px #fff,0 6px 16px rgba(80,40,80,.16)}body:not(.adult) #hmGallery .wmeta b{color:#1f2333}body:not(.adult) #hmGallery .wmeta small{color:#8a7aa8}
 .fstack{position:relative;width:100%;aspect-ratio:4/3}
 .fstack img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:10px;transform:translate(calc(var(--j) * 6px),calc(var(--j) * -6px)) rotate(calc(var(--j) * 2.5deg));z-index:calc(3 - var(--j))}
 .fempty{position:absolute;inset:0;display:grid;place-items:center;border-radius:12px;font-size:13px}
-body.adult .fstack img{box-shadow:0 0 0 2px #3a3a3c,0 4px 12px rgba(0,0,0,.4)}body.adult .fempty{background:#2c2c2e;color:#8e8e93}
+body.adult .fstack img{box-shadow:0 0 0 2px #e8eaef,0 4px 12px rgba(31,35,51,.16)}body.adult .fempty{background:#f0f1f4;color:rgba(31,35,51,.62)}
 body:not(.adult) .fstack{background:var(--fc);border-radius:16px;box-shadow:0 5px 0 rgba(0,0,0,.08)}body:not(.adult) .fstack img{inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);box-shadow:0 0 0 3px #fff}
 body:not(.adult) .fempty{color:#5a4a7a;font-weight:700}
 #hmGallery .tcard .fempty{font-size:46px}
 #hmGallery .wcard.picked img{box-shadow:0 0 0 4px #0a84ff!important}
-.gempty{grid-column:1/-1;text-align:center;padding:40px 10px;font-size:15px}body.adult .gempty{color:#8e8e93}
+.gempty{grid-column:1/-1;text-align:center;padding:40px 10px;font-size:15px}body.adult .gempty{color:rgba(31,35,51,.62)}
 @media (max-width:700px){#gTitle{font-size:24px!important}.gPill button{padding:0 10px;font-size:14px}}
 
 /* ===== 색 고르기 창 ===== */
@@ -987,38 +987,38 @@ body:not(.adult) .fempty{color:#5a4a7a;font-weight:700}
 .fcSw button.on{box-shadow:0 0 0 2.5px #fff,0 0 0 4.5px #0a84ff!important}
 #fcRecent{grid-template-columns:repeat(6,1fr);padding-bottom:6px;margin-bottom:2px}
 .fcTex{min-height:38px!important;gap:8px;font-size:12px;border-radius:12px}
-body.adult #fzColor{background:rgba(28,28,30,.95)!important;color:#f2f2f7}body.adult .fcHexL{background:#2c2c2e;color:#f2f2f7}body.adult #fcRecent{border-bottom:1px solid rgba(255,255,255,.08)}
-body:not(.adult) .fcHexL{background:#fff6cf;color:#3b2a6b}body:not(.adult) #fcRecent{border-bottom:2px dashed #ffe27a}body:not(.adult) .fcSw button.on{box-shadow:0 0 0 2.5px #fff,0 0 0 5px #7048e8!important}
+body.adult #fzColor{background:rgba(255,255,255,.96)!important;color:#1f2333}body.adult .fcHexL{background:#f0f1f4;color:#1f2333}body.adult #fcRecent{border-bottom:1px solid rgba(31,35,51,.08)}
+body:not(.adult) .fcHexL{background:#ffffff;color:#1f2333}body:not(.adult) #fcRecent{border-bottom:2px dashed rgba(31,35,51,.08)}body:not(.adult) .fcSw button.on{box-shadow:0 0 0 2.5px #fff,0 0 0 5px #3355ff!important}
 body.adult #fzColor:not(.hide){animation:pcIn .34s cubic-bezier(.2,.9,.25,1.12) both}
 /* ===== 창 색: 어른은 어둡게, 어린이는 밝은 키즈 색 ===== */
-body.adult .panel{--card:#3a3a3c;--ink:#f2f2f7;--cline:rgba(255,255,255,.06);--ok:#0a84ff;--sub:#a1a1a6;background:rgba(28,28,30,.95)!important;color:#f2f2f7;box-shadow:0 10px 30px rgba(0,0,0,.4)!important}
-body.adult .panel button.on{box-shadow:0 4px 14px rgba(10,132,255,.35)!important}
-body.adult .panel .hint{color:#a1a1a6;opacity:1}body.adult .panel .lbl{color:#c7c7cc}
-body.adult .panel h2,body.adult .panel h3,body.adult .panel>b{color:#f2f2f7}
-body.adult .lrow{background:#2c2c2e!important;color:#f2f2f7}body.adult .lrow.on{box-shadow:inset 0 0 0 2.5px #0a84ff!important}
-body.adult .panel input[type=range]{accent-color:#0a84ff}
-body.adult .panel input:not([type=range]):not([type=color]):not(#fcHex){background:#2c2c2e;color:#f2f2f7;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
-body.adult .win{background:rgba(0,0,0,.45)}
-body.adult #ctx.xfp{background:rgba(28,28,30,.95)!important}body.adult #ctx.xfp .xfTop{background:rgba(28,28,30,.98)}body.adult #ctx.xfp .xfTabs{background:#000}
-body.adult #ctx.xfp .xfTabs button.on{color:#0a84ff;background:rgba(10,132,255,.14)}body.adult #ctx.xfp .xfSlRow input{accent-color:#0a84ff}
-body:not(.adult) .panel{--card:#ffffff;--ink:#3b2a6b;--cline:rgba(242,201,76,.8);--ok:#7048e8;--sub:#7a6a9a;background:#fffdf5!important;color:#3b2a6b;box-shadow:0 0 0 3px #ffd84d,0 6px 0 #f2c94c,0 12px 26px rgba(80,60,0,.18)!important}
+body.adult .panel{--card:#e8eaef;--ink:#1f2333;--cline:rgba(31,35,51,.08);--ok:#3355ff;--sub:rgba(31,35,51,.62);background:rgba(255,255,255,.96)!important;color:#1f2333;box-shadow:0 10px 30px rgba(31,35,51,.16)!important}
+body.adult .panel button.on{box-shadow:0 4px 14px rgba(51,85,255,.35)!important}
+body.adult .panel .hint{color:rgba(31,35,51,.62);opacity:1}body.adult .panel .lbl{color:rgba(31,35,51,.62)}
+body.adult .panel h2,body.adult .panel h3,body.adult .panel>b{color:#1f2333}
+body.adult .lrow{background:#f0f1f4!important;color:#1f2333}body.adult .lrow.on{box-shadow:inset 0 0 0 2.5px #3355ff!important}
+body.adult .panel input[type=range]{accent-color:#3355ff}
+body.adult .panel input:not([type=range]):not([type=color]):not(#fcHex){background:#f0f1f4;color:#1f2333;box-shadow:inset 0 0 0 1px rgba(31,35,51,.08)}
+body.adult .win{background:rgba(31,35,51,.16)}
+body.adult #ctx.xfp{background:rgba(255,255,255,.96)!important}body.adult #ctx.xfp .xfTop{background:rgba(255,255,255,.96)}body.adult #ctx.xfp .xfTabs{background:#000}
+body.adult #ctx.xfp .xfTabs button.on{color:#3355ff;background:rgba(51,85,255,.14)}body.adult #ctx.xfp .xfSlRow input{accent-color:#3355ff}
+body:not(.adult) .panel{--card:#ffffff;--ink:#1f2333;--cline:rgba(242,201,76,.8);--ok:#3355ff;--sub:#7a6a9a;background:#ffffff!important;color:#1f2333;box-shadow:0 0 0 3px rgba(31,35,51,.08),0 6px 0 rgba(31,35,51,.08),0 12px 26px rgba(31,35,51,.12)!important}
 body:not(.adult) .panel button{box-shadow:inset 0 0 0 2px var(--cline)}
 body:not(.adult) .panel button.on{box-shadow:0 3px 0 #4b2bb8!important}body:not(.adult) .panel button.warn{box-shadow:0 3px 0 #c22f4a!important}
 body:not(.adult) .panel .hint{color:#7a6a9a;opacity:1}body:not(.adult) .panel .lbl{color:#5a4a7a}
-body:not(.adult) .lrow{background:#fff6cf!important}body:not(.adult) .lrow.on{box-shadow:inset 0 0 0 3px #7048e8!important}
-body:not(.adult) .panel input[type=range]{accent-color:#7048e8}
-body:not(.adult) #ctx.xfp{background:#fffdf5!important;color:#3b2a6b}body:not(.adult) #ctx.xfp .xfTop{background:#fffdf5}body:not(.adult) #ctx.xfp .xfTabs{background:#fff1c2}
-body:not(.adult) #ctx.xfp .xfTabs button,body:not(.adult) #ctx.xfp .xfSide button{color:#3b2a6b}body:not(.adult) #ctx.xfp .xfTabs button.on{color:#7048e8;background:#fff}
+body:not(.adult) .lrow{background:#ffffff!important}body:not(.adult) .lrow.on{box-shadow:inset 0 0 0 3px #3355ff!important}
+body:not(.adult) .panel input[type=range]{accent-color:#3355ff}
+body:not(.adult) #ctx.xfp{background:#ffffff!important;color:#1f2333}body:not(.adult) #ctx.xfp .xfTop{background:#ffffff}body:not(.adult) #ctx.xfp .xfTabs{background:#fff1c2}
+body:not(.adult) #ctx.xfp .xfTabs button,body:not(.adult) #ctx.xfp .xfSide button{color:#1f2333}body:not(.adult) #ctx.xfp .xfTabs button.on{color:#3355ff;background:#fff}
 body:not(.adult) #ctx.xfp .hint{color:#7a6a9a}body:not(.adult) #ctx.xfp .lbl{color:#5a4a7a}
-body:not(.adult) #ctx.xfp .xfRow button,body:not(.adult) #ctx.xfp .xfIcons button{background:#fff;color:#3b2a6b;box-shadow:inset 0 0 0 2px #ffe27a}
+body:not(.adult) #ctx.xfp .xfRow button,body:not(.adult) #ctx.xfp .xfIcons button{background:#fff;color:#1f2333;box-shadow:inset 0 0 0 2px rgba(31,35,51,.08)}
 body:not(.adult) #ctx.xfp .xfIcons button.warn{background:#ff4d63;color:#fff;box-shadow:none}
-body:not(.adult) #ctx.xfp .xfSlTop output{color:#3b2a6b}body:not(.adult) #ctx.xfp .xfSlRow button{background:#ffd84d;color:#3b2a6b}body:not(.adult) #ctx.xfp .xfSlRow input{accent-color:#7048e8}
+body:not(.adult) #ctx.xfp .xfSlTop output{color:#1f2333}body:not(.adult) #ctx.xfp .xfSlRow button{background:rgba(31,35,51,.08);color:#1f2333}body:not(.adult) #ctx.xfp .xfSlRow input{accent-color:#3355ff}
 body:not(.adult) .fzRec.on svg{color:#ff4d6d}
 
 body.ctxOpen #edLayers{right:calc(8px + 352px * var(--z))!important}
 @media (max-width:760px){body.ctxOpen #edLayers{right:8px!important;top:calc(var(--st) + 10px + var(--fzh) * 2 * var(--z) + 240px * var(--z))!important}}
 
-body.adult .fzTool.on .fzTI{background:rgba(10,132,255,.22)}body:not(.adult) .fz .fzTool.on{background:#fff1a8}body:not(.adult) .fzTool:not(.on) .fzTI{opacity:.85}
+body.adult .fzTool.on .fzTI{background:rgba(51,85,255,.22)}body:not(.adult) .fz .fzTool.on{background:#e8ecff}body:not(.adult) .fzTool:not(.on) .fzTI{opacity:.85}
 
 /* 왼쪽 막대가 길어져서: 어린이 버튼 조금 낮게, 조이스틱은 맨 아래로 */
 body:not(.adult) .fz button{height:54px}body:not(.adult) #fzL1 .fzCol{height:46px}body:not(.adult) #fzL1 .fzDial{height:50px}body:not(.adult) #fzL2 button{height:48px}
@@ -1026,6 +1026,75 @@ body:not(.adult) .fz button{height:54px}body:not(.adult) #fzL1 .fzCol{height:46p
 
 #hmGallery .fcard.picked .fstack{box-shadow:0 0 0 4px #0a84ff;border-radius:14px}#hmGallery .fcard .pick{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:#fff;color:#0a84ff;font-weight:800;box-shadow:0 0 0 2px #0a84ff;z-index:4}
 #hmGallery .fcard .g2,#hmGallery .wcard .g2{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+
+/* ===== 3단계: 하나의 색·모양 (배경 #f5f6f8·흰 판, 글자 #1f2333, 강조 #3355ff) — 두 모드는 도구 밀도만 다름 ===== */
+:root{--ink:#1f2333;--card:#ffffff;--cline:rgba(31,35,51,.10);--sub:rgba(31,35,51,.62);--ok:#3355ff;--sel:#3355ff;--ac:#3355ff;--acT:#e8ecff;--bg:#f5f6f8;--fs-s:14px;--fs-m:17px;--fs-l:24px}
+html body:is(.adult,:not(.adult)){color:#1f2333}
+/* 막대 · 떠 있는 창 */
+html body:is(.adult,:not(.adult)) .fz,html body:is(.adult,:not(.adult)) #fzL1,html body:is(.adult,:not(.adult)) #fzL2,html body:is(.adult,:not(.adult)) #planeBar,html body:is(.adult,:not(.adult)) #vwPop{background:rgba(255,255,255,.96)!important;border:0!important;box-shadow:0 2px 12px rgba(31,35,51,.12)!important;color:#1f2333!important}
+html body:is(.adult,:not(.adult)) #fzTools,html body:is(.adult,:not(.adult)) #fzDial,html body:is(.adult,:not(.adult)) #fzColor,html body:is(.adult,:not(.adult)) #edPop,html body:is(.adult,:not(.adult)) #impPop,html body:is(.adult,:not(.adult)) #edLayers,html body:is(.adult,:not(.adult)) #pfPop,html body:is(.adult,:not(.adult)) .panel{background:#ffffff!important;border:0!important;outline:0!important;box-shadow:0 8px 32px rgba(31,35,51,.16)!important;color:#1f2333!important}
+html body:is(.adult,:not(.adult)) .panel{border-radius:24px!important}
+html body:is(.adult,:not(.adult)) .win{background:rgba(31,35,51,.32)!important}
+/* 도구 단추: 아이콘은 글자색, 고른 것만 강조색 */
+html body:is(.adult,:not(.adult)) .fz button,html body:is(.adult,:not(.adult)) #planeBar button,html body:is(.adult,:not(.adult)) #planeBar span{color:#1f2333!important}
+html body:is(.adult,:not(.adult)) .fz button.on,html body:is(.adult,:not(.adult)) .fz .fzTool.on,html body:is(.adult,:not(.adult)) #planeBar button.on{background:#e8ecff!important;color:#3355ff!important}
+html body:is(.adult,:not(.adult)) .fzTool .fzTI,html body:is(.adult,:not(.adult)) #fzTools button b{background:transparent!important;box-shadow:none!important;color:inherit!important;opacity:1!important}
+html body:is(.adult,:not(.adult)) .fz svg,html body:is(.adult,:not(.adult)) #fzTools svg,html body:is(.adult,:not(.adult)) #fzDial svg,html body:is(.adult,:not(.adult)) .lu{stroke-width:2!important}
+html body:is(.adult,:not(.adult)) .fz [data-fz] svg{color:inherit!important}
+html body:is(.adult,:not(.adult)) #fzTools button{background:#ffffff!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(31,35,51,.10)!important;color:#1f2333!important}
+html body:is(.adult,:not(.adult)) #fzTools button.on{background:#e8ecff!important;box-shadow:inset 0 0 0 2px #3355ff!important;color:#3355ff!important}
+/* 창 속 단추 */
+html body:is(.adult,:not(.adult)) .panel h2,html body:is(.adult,:not(.adult)) .panel h3,html body:is(.adult,:not(.adult)) .panel>b{color:#1f2333!important}
+html body:is(.adult,:not(.adult)) .panel .hint,html body:is(.adult,:not(.adult)) .panel .lbl{color:rgba(31,35,51,.62)!important;opacity:1!important}
+html body:is(.adult,:not(.adult)) .panel input:not([type=range]):not([type=color]):not(#fcHex){background:#fff!important;color:#1f2333!important;border:0!important;outline:0!important;box-shadow:inset 0 0 0 1.5px #d7dae3!important;border-radius:16px!important}
+html body:is(.adult,:not(.adult)) .panel input:not([type=range]):not([type=color]):not(#fcHex):focus{box-shadow:inset 0 0 0 2px #3355ff!important}
+html body:is(.adult,:not(.adult)) .panel input[type=range]{accent-color:#3355ff}
+/* 갤러리 */
+html body:is(.adult,:not(.adult)) #hmGallery{background:#f5f6f8!important;color:#1f2333!important}
+html body:is(.adult,:not(.adult)) #hmGallery .fstack{background:#ffffff!important;box-shadow:inset 0 0 0 1px rgba(31,35,51,.10)!important;border-radius:16px!important}
+html body:is(.adult,:not(.adult)) #hmGallery .fstack img{box-shadow:0 0 0 2px #ffffff,0 2px 8px rgba(31,35,51,.16)!important}
+html body:is(.adult,:not(.adult)) #hmGallery .fempty{background:transparent!important;color:rgba(31,35,51,.62)!important;font-weight:700}
+html body:is(.adult,:not(.adult)) #hmGallery .tcard .fempty .lu{width:40px;height:40px}
+html body:is(.adult,:not(.adult)) .gPill{background:#ffffff!important;border:0!important;box-shadow:0 2px 12px rgba(31,35,51,.10)!important}html body:is(.adult,:not(.adult)) .gPill button{color:#1f2333!important}
+html body:is(.adult,:not(.adult)) .gPlus{background:#3355ff!important;color:#ffffff!important;box-shadow:none!important;border:0!important}
+html body:is(.adult,:not(.adult)) .gBack,html body:is(.adult,:not(.adult)) #gTitle{color:#1f2333!important}
+html body:is(.adult,:not(.adult)) #hmGallery .fcard.picked .fstack,html body:is(.adult,:not(.adult)) #hmGallery .wcard.picked img{box-shadow:0 0 0 4px #3355ff!important}
+html body:is(.adult,:not(.adult)) #hmGallery .pick{background:#3355ff!important;color:#fff!important}
+.gBack .lu,.gPlus .lu,.wmore .lu{width:24px;height:24px}.pick .lu{width:16px;height:16px}
+/* 그림 불러오기 칸 · 그룹 · 고른 그림 메뉴 */
+html body:is(.adult,:not(.adult)) .impChips button.on,html body:is(.adult,:not(.adult)) .impTabs button.on{background:#3355ff!important;color:#fff!important}
+html body:is(.adult,:not(.adult)) .lrow{background:#f5f6f8!important;color:#1f2333!important;border:0!important}html body:is(.adult,:not(.adult)) .lrow.on{box-shadow:inset 0 0 0 2px #3355ff!important}
+html body:is(.adult,:not(.adult)) #ctx,html body:is(.adult,:not(.adult)) #ctx.xfp{background:rgba(255,255,255,.96)!important;color:#1f2333!important;border:0!important;box-shadow:0 8px 32px rgba(31,35,51,.16)!important}
+html body:is(.adult,:not(.adult)) #ctx button{color:#1f2333!important}
+/* 알림 */
+html body:is(.adult,:not(.adult)) #toast{background:rgba(31,35,51,.88)!important;color:#ffffff!important;outline:0!important;border:0!important;border-radius:16px!important;box-shadow:0 4px 16px rgba(31,35,51,.2)!important}
+
+html body:is(.adult,:not(.adult)) .fzDial i b{color:#1f2333!important}html body:is(.adult,:not(.adult)) .fzDial i{background:#fff!important;box-shadow:inset 0 0 0 1.5px rgba(31,35,51,.62)!important}
+/* 첫 화면 글자 3단계 (56 · 17 · 14) · 여백 8/16/24 · 제목 그림자는 연하고 넓게 */
+#hmMain .hmLogo h1{text-shadow:0 2px 24px rgba(255,255,255,.6),0 8px 40px rgba(31,35,51,.12)}
+#hmMain .hmProf{padding:8px 16px 8px 8px;gap:8px}#hmMain .hmProf .pfAv{width:32px;height:32px}#hmMain .hmProf .pfAv .lu{width:20px;height:20px}
+#hmMain #hmStart{min-height:56px;padding:0 24px;border-radius:16px;font-size:17px}#hmMain #hmStart .lu{width:24px;height:24px}
+#hmMain .hmSeg button{width:256px;min-height:72px}
+#hmMain .hmSeg button small{font-size:17px!important;color:rgba(31,35,51,.8)!important;font-weight:600}
+
+/* ===== 불러오는 중 · 오류 · 빈 화면 (같은 톤: 배경 #f5f6f8, 글자 #1f2333, 강조 #3355ff) ===== */
+#boot,#errScr{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:24px;background:#f5f6f8;color:#1f2333;font-family:Px,system-ui,sans-serif}
+#boot.hide,#errScr.hide,#busy.hide{display:none}
+.bBox{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;max-width:400px}
+.bBox>b{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.bBox small,.bBox p{margin:0;font-size:14px;line-height:1.5;color:rgba(31,35,51,.62);word-break:keep-all}
+#errScr .bBox p{font-size:17px;color:rgba(31,35,51,.8)}
+.bIco{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:#e8ecff;color:#3355ff}.bIco .lu{width:24px;height:24px}
+#errRe,.emBtn{min-height:48px;padding:0 24px;border-radius:16px;border:0;outline:0;background:#3355ff!important;color:#fff!important;font:inherit;font-size:17px;font-weight:700;box-shadow:none!important;cursor:pointer}
+.bDots{display:flex;gap:8px}.bDots i{width:8px;height:8px;border-radius:50%;background:#3355ff;opacity:.35;animation:bDot 1s ease-in-out infinite}
+.bDots i:nth-child(2){animation-delay:.15s}.bDots i:nth-child(3){animation-delay:.3s}
+@keyframes bDot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+#busy{position:fixed;inset:0;z-index:58;display:flex;align-items:center;justify-content:center;background:rgba(245,246,248,.6)}
+#busy .bPill{display:flex;align-items:center;gap:16px;padding:16px 24px;border-radius:24px;background:#fff;box-shadow:0 8px 32px rgba(31,35,51,.16);font-size:17px;font-weight:700;color:#1f2333}
+html body:is(.adult,:not(.adult)) #hmGallery .gempty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px;margin-top:16px;border-radius:24px;background:#fff!important;box-shadow:inset 0 0 0 1px rgba(31,35,51,.08);color:#1f2333}
+#hmGallery .gempty .bIco{margin-bottom:8px}#hmGallery .gempty b{font-size:17px}#hmGallery .gempty small{font-size:14px;color:rgba(31,35,51,.62)}#hmGallery .gempty .emBtn{margin-top:8px}
+@media (prefers-reduced-motion: reduce){.bDots i{animation:none;opacity:.6}}
+html body:is(.adult,:not(.adult)) #gHint{color:rgba(31,35,51,.62)!important}
 </style>
 <div id="modal" class="hide">
   <div id="modalBox" class="panel">
@@ -1037,6 +1106,15 @@ body:not(.adult) .fz button{height:54px}body:not(.adult) #fzL1 .fzCol{height:46p
   </div>
 </div>
 
+<div id="boot" role="status" aria-live="polite"><div class="bBox"><b>그림 월드</b><span class="bDots" aria-hidden="true"><i></i><i></i><i></i></span><small>불러오는 중</small></div></div>
+<div id="errScr" class="hide" role="alert"><div class="bBox"><span class="bIco"><svg class="lu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/> <path d="M12 9v4"/> <path d="M12 17h.01"/></svg></span><b>그림 월드를 열지 못했어요</b><p id="errM"></p><button id="errRe" type="button">다시 시도</button></div></div>
+<div id="busy" class="hide" role="status" aria-live="polite"><div class="bPill"><span class="bDots" aria-hidden="true"><i></i><i></i><i></i></span><span id="busyMsg">여는 중</span></div></div>
+<script>
+window.__gwReady = false;
+function gwFail(m) { if (window.__gwReady) return; var b = document.getElementById('boot'); if (b) b.classList.add('hide'); var e = document.getElementById('errScr'); if (!e) return; document.getElementById('errM').textContent = m; e.classList.remove('hide'); }
+addEventListener('error', function (e) { gwFail(/webgl|context/i.test(String(e.message)) ? '이 기기에서 3D 화면을 켤 수 없어요. 크롬이나 사파리로 열거나, 기기를 껐다 켠 뒤 다시 열어 보세요.' : '여는 중에 문제가 생겼어요. 다시 시도해 보세요. 그려 둔 작품은 그대로 있어요.'); });
+document.getElementById('errRe').onclick = function () { location.reload(); };
+</script>
 <script>/**
  * @license
  * Copyright 2010-2023 Three.js Authors
@@ -3996,7 +4074,9 @@ function clearWorld() {
   S.actors = []; S.sheets = []; S.arts = []; thumbs.clear(); undo3.length = 0; redo3.length = 0;
   activeArt = activeSheet = drawTarget = mergeFrom = null; carry = null; stroke3 = null; ctxSig = '';
 }
-async function openWork(id) {
+function busy(on, msg) { $('busyMsg').textContent = msg || '여는 중'; $('busy').classList.toggle('hide', !on); }
+async function openWork(id) { const t = setTimeout(() => busy(true, '캔버스를 여는 중'), 200); try { return await openWork0(id); } finally { clearTimeout(t); busy(false); } }
+async function openWork0(id) {
   const w = works.find(x => x.id === id); if (!w || w.trash) return;
   if (curWork) await save();
   const sk = await folderSkin(w.folder); // 스킨은 먼저 읽어 둠 (불러오는 중간에 기다리면 그림이 반쯤 만들어진 채로 화면이 돌아감)
@@ -4082,20 +4162,20 @@ function dialog(title, body, btns) { // 작은 창: 고른 버튼 이름을 돌�
 async function askName(title, val, ok) { const r = await dialog(title, `<label class="dlbl">이름<input id="dlgName" maxlength="20" value="${esc(val)}"></label>`, [['no', '취소'], ['ok', ok, 'on']]); return r === 'ok' ? $('dlgName').value.trim() : ''; }
 async function workMenu(id) {
   const w = works.find(x => x.id === id); if (!w) return;
-  const k = await dialog(w.name, `<p class="hint">만든 날 ${dstr(w.made)} · 고친 날 ${dstr(w.upd)}${w.folder != null ? ' · 📁 ' + esc(folders.find(f => f.id === w.folder)?.name || '') : ''}</p>`, [['open', '열기', 'on'], ['ren', '이름 바꾸기'], ['png', 'PNG로 저장'], ['jpg', 'JPG로 저장'], ['move', '다른 폴더로 옮기기'], ['file', '작품 파일로 저장'], ['trash', '휴지통으로 보내기', 'warn'], ['no', '닫기']]);
+  const k = await dialog(w.name, `<p class="hint">만든 날 ${dstr(w.made)} · 고친 날 ${dstr(w.upd)}${w.folder != null ? ' · 폴더 ' + esc(folders.find(f => f.id === w.folder)?.name || '') : ''}</p>`, [['open', '열기', 'on'], ['ren', '이름 바꾸기'], ['png', 'PNG로 저장'], ['jpg', 'JPG로 저장'], ['move', '다른 폴더로 옮기기'], ['file', '작품 파일로 저장'], ['trash', '휴지통으로 보내기', 'warn'], ['no', '닫기']]);
   if (k === 'open') openWork(id);
   if (k === 'ren') { const n = await askName('이름 바꾸기', w.name, '바꾸기'); if (n) { w.name = n; await saveWorks(); renderGallery(); } }
   if (k === 'png' || k === 'jpg') exportWorks([id], k);
   if (k === 'file') exportWorkFile(id);
   if (k === 'move') {
-    const r = await dialog('어느 폴더로 옮길까요?', folders.length ? '' : '<p class="hint">아직 폴더가 없어요. 갤러리 위의 [+ 새 폴더]로 만들어요.</p>', [...liveFolders().filter(f => !isLocked(f)).map(f => ['f' + f.id, '📁 ' + esc(f.name), w.folder === f.id ? 'on' : '']), ['no', '취소']]);
+    const r = await dialog('어느 폴더로 옮길까요?', folders.length ? '' : '<p class="hint">아직 폴더가 없어요. 갤러리 위의 [+ 새 폴더]로 만들어요.</p>', [...liveFolders().filter(f => !isLocked(f)).map(f => ['f' + f.id, esc(f.name), w.folder === f.id ? 'on' : '']), ['no', '취소']]);
     if (r && r !== 'no') { w.folder = r === 'f-' ? null : +r.slice(1); await saveWorks(); renderGallery(); toast('옮겼어요'); }
   }
   if (k === 'trash') { w.trash = Date.now(); await saveWorks(); renderGallery(); toast('휴지통으로 보냈어요. 휴지통에서 되살릴 수 있어요'); }
 }
 async function folderMenu(id) {
   const f = folders.find(x => x.id === id); if (!f) return;
-  const k = await dialog('📁 ' + f.name, '', [['open', '열기', 'on'], ['ren', '이름 바꾸기'], ...(lockOn() ? (f.lock ? [['lkchg', '잠금 암호 바꾸기'], ['lkoff', '잠금 풀기']] : [['lkon', '잠그기 (한글 이름 암호)']]) : []), ['del', '휴지통으로 보내기 (30일 안에 되살릴 수 있어요)', 'warn'], ['no', '닫기']]);
+  const k = await dialog(f.name, '', [['open', '열기', 'on'], ['ren', '이름 바꾸기'], ...(lockOn() ? (f.lock ? [['lkchg', '잠금 암호 바꾸기'], ['lkoff', '잠금 풀기']] : [['lkon', '잠그기 (한글 이름 암호)']]) : []), ['del', '휴지통으로 보내기 (30일 안에 되살릴 수 있어요)', 'warn'], ['no', '닫기']]);
   if (k === 'open') { gFolder = id; renderGallery(); }
   if (k === 'ren') { const n = await askName('폴더 이름 바꾸기', f.name, '바꾸기'); if (n) { f.name = n; await saveWorks(); renderGallery(); } }
   if (k === 'del') await trashFolders([id]);
@@ -4321,7 +4401,7 @@ function closeImp() { animHide($('impPop')); }
 function renderImp() {
   const el = $('impPop'), list = works.filter(w => !w.trash && w.id !== curWork?.id && !isLocked(fById(w.folder)) && (impFolder === 'all' || (w.folder ?? null) === (impFolder === 'none' ? null : +impFolder))).sort((a, b) => b.upd - a.upd);
   const kit = SETS[S.world]?.kit || Object.keys(PROPS), props = [...kit, ...Object.keys(PROPS).filter(k => !kit.includes(k))];
-  const chips = liveFolders().length ? `<div class="impChips"><button data-impf="all" class="${impFolder === 'all' ? 'on' : ''}">전체</button>${liveFolders().filter(f => !isLocked(f)).map(f => `<button data-impf="${f.id}" class="${impFolder === String(f.id) ? 'on' : ''}">📁 ${esc(f.name)}</button>`).join('')}<button data-impf="none" class="${impFolder === 'none' ? 'on' : ''}">폴더 밖</button></div>` : '';
+  const chips = liveFolders().length ? `<div class="impChips"><button data-impf="all" class="${impFolder === 'all' ? 'on' : ''}">전체</button>${liveFolders().filter(f => !isLocked(f)).map(f => `<button data-impf="${f.id}" class="${impFolder === String(f.id) ? 'on' : ''}">${esc(f.name)}</button>`).join('')}<button data-impf="none" class="${impFolder === 'none' ? 'on' : ''}">폴더 밖</button></div>` : '';
   el.innerHTML = `<div class="impHead"><b>그림 불러오기</b><button class="x" data-impx aria-label="닫기">X</button></div><div class="impTabs"><button data-impt="works" class="${impTab === 'works' ? 'on' : ''}">내 작품</button><button data-impt="props" class="${impTab === 'props' ? 'on' : ''}">소품</button></div>`
     + (impTab === 'works' ? chips + `<div class="impList">${list.map((w, i) => `<button class="impRow" data-imp="${w.id}" style="--i:${Math.min(i, 14)}">${wThumb.get(w.id) ? `<img alt="" src="${wThumb.get(w.id)}">` : '<span class="impNo">미리보기 없음</span>'}<span><b>${esc(w.name)}</b><small>${kindLabel(w)} · ${dstr(w.upd)}</small></span></button>`).join('') || '<p class="hint">불러올 다른 작품이 없어요. 갤러리에서 새 캔버스를 만들어 그려 보세요</p>'}</div><p class="hint">고른 작품의 그림을 복사해서 내 앞에 놓아요. 원래 작품은 그대로예요</p>`
       : `<div class="impProps">${props.map((k, i) => `<button data-prop="${k}" style="--i:${Math.min(i, 14)}"><img alt="" data-th="p:${k}"><span>${PROPS[k].n}</span></button>`).join('')}</div>`);
@@ -4522,18 +4602,20 @@ function ensureFolders() { // 폴더 밖 캔버스는 '내 작품' 폴더로
 }
 const FCOL = ['#ffd84d', '#ff9fc0', '#8fd3ff', '#9be7a6', '#c9b6ff', '#ffbe8a']; // 어린이 모드 폴더 색
 function folderCard(f, i, inTrash) {
-  if (isLocked(f)) return `<div class="fcard locked" data-fid="${f.id}"><div class="fstack"><svg class="lu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div class="wmeta"><b>${esc(f.name)}</b><small>${inTrash ? `잠긴 폴더 · ${daysLeft(f.trash)}일 뒤 영원히 지워져요` : '잠긴 폴더 · 눌러서 이름 쓰기'}</small></div>${gSelF || inTrash ? '' : `<button class="wmore" data-fmore="${f.id}" aria-label="${esc(f.name)} 폴더 메뉴">···</button>`}</div>`;
+  if (isLocked(f)) return `<div class="fcard locked" data-fid="${f.id}"><div class="fstack"><svg class="lu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div class="wmeta"><b>${esc(f.name)}</b><small>${inTrash ? `잠긴 폴더 · ${daysLeft(f.trash)}일 뒤 영원히 지워져요` : '잠긴 폴더 · 눌러서 이름 쓰기'}</small></div>${gSelF || inTrash ? '' : `<button class="wmore" data-fmore="${f.id}" aria-label="${esc(f.name)} 폴더 메뉴">${LUI.more}</button>`}</div>`;
   const inside = works.filter(w => inTrash ? w.trash && w.tf === f.id : !w.trash && w.folder === f.id).sort((a, b) => b.upd - a.upd), th = inside.map(w => wThumb.get(w.id)).filter(Boolean).slice(0, 3), picked = gSelF?.has(f.id);
   return `<div class="fcard${picked ? ' picked' : ''}" data-fid="${f.id}" style="--fc:${FCOL[i % FCOL.length]}"><div class="fstack">${th.length ? th.map((t, j) => `<img alt="" src="${t}" style="--j:${j}">`).join('') : '<div class="fempty">비어 있어요</div>'}</div>
     <div class="wmeta"><b>${esc(f.name)}</b><small>${inTrash ? `폴더 · 캔버스 ${inside.length}개 · ${daysLeft(f.trash)}일 뒤 영원히 지워져요` : `캔버스 ${inside.length}개`}</small></div>
-    ${inTrash ? `<div class="g2"><button data-frest="${f.id}" class="on">되살리기</button><button data-fkill="${f.id}" class="warn">영원히 지우기</button></div>` : gSelF ? `<i class="pick">${picked ? '✔' : ''}</i>` : `<button class="wmore" data-fmore="${f.id}" aria-label="${esc(f.name)} 폴더 메뉴">···</button>`}</div>`;
+    ${inTrash ? `<div class="g2"><button data-frest="${f.id}" class="on">되살리기</button><button data-fkill="${f.id}" class="warn">영원히 지우기</button></div>` : gSelF ? `<i class="pick">${picked ? LUI.check : ''}</i>` : `<button class="wmore" data-fmore="${f.id}" aria-label="${esc(f.name)} 폴더 메뉴">${LUI.more}</button>`}</div>`;
 }
 function workCard(w, trash) {
   if (trash && isLocked(fById(w.folder))) return `<div class="wcard" data-wid="${w.id}"><div class="nothumb">잠긴 폴더의 작품</div><div class="wmeta"><b>${esc(w.name)}</b><small>눌러서 폴더 이름을 쓰면 보여요</small></div></div>`;
   return `<div class="wcard${gSel?.has(w.id) ? ' picked' : ''}" data-wid="${w.id}">${wThumb.get(w.id) ? `<img alt="" src="${wThumb.get(w.id)}">` : '<div class="nothumb">열면 미리보기가 생겨요</div>'}
     <div class="wmeta"><b>${esc(w.name)}</b><small>${trash ? `${daysLeft(w.trash)}일 뒤 영원히 지워져요` : `${kindLabel(w)} · ${dstr(w.upd)}`}</small></div>
-    ${trash ? `<div class="g2"><button data-wrest="${w.id}" class="on">되살리기</button><button data-wkill="${w.id}" class="warn">영원히 지우기</button></div>` : gSel ? `<i class="pick">${gSel.has(w.id) ? '✔' : ''}</i>` : `<button class="wmore" data-wmore="${w.id}" aria-label="${esc(w.name)} 메뉴">···</button>`}</div>`;
+    ${trash ? `<div class="g2"><button data-wrest="${w.id}" class="on">되살리기</button><button data-wkill="${w.id}" class="warn">영원히 지우기</button></div>` : gSel ? `<i class="pick">${gSel.has(w.id) ? LUI.check : ''}</i>` : `<button class="wmore" data-wmore="${w.id}" aria-label="${esc(w.name)} 메뉴">${LUI.more}</button>`}</div>`;
 }
+const emptyCard = (ico, t, d, act, label) => `<div class="gempty"><span class="bIco">${ico}</span><b>${t}</b><small>${d}</small>${act ? `<button class="emBtn" data-empty="${act}">${label}</button>` : ''}</div>`;
+const EMI = {folder: '<svg class="lu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10v6"/> <path d="M9 13h6"/> <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>', canvas: '<svg class="lu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 5h6"/> <path d="M19 2v6"/> <path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/> <circle cx="9" cy="9" r="2"/></svg>', trash: '<svg class="lu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6"/> <path d="M14 11v6"/> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/> <path d="M3 6h18"/> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>'};
 function renderGallery() {
   const trash = gMode === 'trash', fo = liveFolders().find(f => f.id === gFolder); if (gFolder !== null && !fo) gFolder = null;
   const top = !trash && gFolder === null; if (top) ACCT.open.clear(); if (top || trash) gSel = null; /* 맨 위로 나오면 연 폴더를 다시 잠금 */ if (!top) gSelF = null; const sel = gSel || gSelF;
@@ -4546,10 +4628,10 @@ function renderGallery() {
   $('gEmpty').classList.toggle('hide', !trash || !nT); $('gEmpty').textContent = '휴지통 비우기'; delete $('gEmpty').dataset.sure;
   $('gHint').textContent = trash ? `휴지통에 넣은 작품과 폴더는 ${TRASH_DAYS}일 동안 보관돼요. 그 안에 되살릴 수 있고, 지나면 영원히 지워져요.` : gSelF ? '지울 폴더를 눌러 고른 뒤 [휴지통]을 눌러요. 폴더 안 캔버스도 함께 휴지통으로 가요.' : top ? '폴더를 눌러 들어가요. 오른쪽 위 + 로 새 폴더를 만들어요.' : gSel ? '작품을 눌러 고른 뒤 할 일을 골라요.' : '+ 로 새 캔버스를 만들어요. ··· 로 이름 바꾸기, 다른 폴더로 옮기기를 해요.';
   $('gGrid').classList.toggle('gTop', top);
-  $('gGrid').innerHTML = top ? lf.map((f, i) => folderCard(f, i)).join('') + loose.map(w => workCard(w)).join('') + (gSelF ? '' : `<div class="fcard tcard" data-trash="1"><div class="fstack"><div class="fempty">🗑</div></div><div class="wmeta"><b>휴지통</b><small>${nT ? `${nT}개 · ${TRASH_DAYS}일 동안 보관` : '비어 있어요'}</small></div></div>`)
-      + (lf.length ? '' : '<p class="gempty">아직 폴더가 없어요. 오른쪽 위 + 를 눌러 첫 폴더를 만들어요.</p>')
-    : trash ? (tf.map((f, i) => folderCard(f, i, true)).join('') + list.map(w => workCard(w, true)).join('') || '<p class="gempty">휴지통이 비어 있어요</p>')
-    : (gSel ? '' : `<div class="wcard skcard" data-skin="${fo.id}"><div class="skPrev"><img alt="" data-skth="${fo.id}"></div><div class="wmeta"><b>내 스킨</b><small>${fo.skin ? '이 폴더만의 캐릭터 · 눌러서 바꾸기' : '눌러서 이 폴더의 캐릭터 꾸미기'}</small></div></div>`) + (list.map(w => workCard(w)).join('') || '<p class="gempty">아직 캔버스가 없어요. 오른쪽 위 + 를 눌러 새 캔버스를 만들어요.</p>');
+  $('gGrid').innerHTML = top ? lf.map((f, i) => folderCard(f, i)).join('') + loose.map(w => workCard(w)).join('') + (gSelF ? '' : `<div class="fcard tcard" data-trash="1"><div class="fstack"><div class="fempty">${LUI.trash}</div></div><div class="wmeta"><b>휴지통</b><small>${nT ? `${nT}개 · ${TRASH_DAYS}일 동안 보관` : '비어 있어요'}</small></div></div>`)
+      + (lf.length ? '' : emptyCard(EMI.folder, '아직 폴더가 없어요', '폴더를 만들고 그 안에 캔버스를 만들어요', 'folder', '새 폴더 만들기'))
+    : trash ? (tf.map((f, i) => folderCard(f, i, true)).join('') + list.map(w => workCard(w, true)).join('') || emptyCard(EMI.trash, '휴지통이 비어 있어요', `지운 작품과 폴더는 ${TRASH_DAYS}일 동안 여기에 있어요`))
+    : (gSel ? '' : `<div class="wcard skcard" data-skin="${fo.id}"><div class="skPrev"><img alt="" data-skth="${fo.id}"></div><div class="wmeta"><b>내 스킨</b><small>${fo.skin ? '이 폴더만의 캐릭터 · 눌러서 바꾸기' : '눌러서 이 폴더의 캐릭터 꾸미기'}</small></div></div>`) + (list.map(w => workCard(w)).join('') || emptyCard(EMI.canvas, '아직 캔버스가 없어요', '새 캔버스를 만들어 그려 보세요', 'canvas', '새 캔버스 만들기'));
   if (!top && !trash) fillSkinThumbs();
 }
 // 맨 위에서 폴더 고르기 · 휴지통의 폴더 되살리기/지우기 (기존 작품 처리보다 먼저)
@@ -4561,9 +4643,10 @@ $('gGrid').addEventListener('click', async e => {
   if (gSelF) { e.stopPropagation(); if (fc.dataset.fid) { const id = +fc.dataset.fid; gSelF.has(id) ? gSelF.delete(id) : gSelF.add(id); renderGallery(); } }
 }, true);
 $('gPlus').onclick = () => gFolder === null ? $('gFolderNew').click() : askNew();
+$('gGrid').addEventListener('click', e => { const b = e.target.closest('[data-empty]'); if (b) $('gPlus').click(); });
 $('gMove').onclick = async () => {
   if (!gSel?.size) return toast('작품을 먼저 골라요');
-  const r = await dialog(`${gSel.size}개를 어느 폴더로 옮길까요?`, '', [...liveFolders().filter(f => f.id !== gFolder && !isLocked(f)).map(f => ['f' + f.id, '📁 ' + esc(f.name)]), ['new', '+ 새 폴더 만들어 옮기기'], ['no', '취소']]);
+  const r = await dialog(`${gSel.size}개를 어느 폴더로 옮길까요?`, '', [...liveFolders().filter(f => f.id !== gFolder && !isLocked(f)).map(f => ['f' + f.id, esc(f.name)]), ['new', '+ 새 폴더 만들어 옮기기'], ['no', '취소']]);
   if (!r || r === 'no') return; let to;
   if (r === 'new') { const n = await askName('새 폴더', `폴더 ${nextFolderId}`, '만들기'); if (!n) return; folders.push({id: nextFolderId, name: n}); to = nextFolderId++; } else to = +r.slice(1);
   works.forEach(w => { if (gSel.has(w.id)) w.folder = to; }); const n = gSel.size; gSel = null; await saveWorks(); renderGallery(); toast(`${n}개를 옮겼어요`);
@@ -4603,6 +4686,10 @@ Object.assign(PCI, {
   view: '<g transform="translate(-2.6 -2.4) scale(1.22)"><path d="M12 5.5l5.2 2.9v6L12 17.3l-5.2-2.9v-6z"/><path d="M6.8 8.4L12 11.3l5.2-2.9M12 11.3v6"/><path d="M3 13.5c.6 2.6 4.4 4.7 9 4.7 2.4 0 4.6-.6 6.2-1.5"/><path d="M16.6 14.9l1.8 1.8-2.3 1"/></g>',
   pov: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 });
+Object.assign(PCI, {home: '<rect width="7" height="7" x="3" y="3" rx="1"/> <rect width="7" height="7" x="14" y="3" rx="1"/> <rect width="7" height="7" x="14" y="14" rx="1"/> <rect width="7" height="7" x="3" y="14" rx="1"/>', house: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', act: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/>', adj: '<path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/> <path d="m14 7 3 3"/> <path d="M5 6v4"/> <path d="M19 14v4"/> <path d="M10 2v2"/> <path d="M7 8H3"/> <path d="M21 16h-4"/> <path d="M11 3H9"/>', lasso: '<path d="M3.704 14.467a10 8 0 1 1 3.115 2.375"/> <path d="M7 22a5 5 0 0 1-2-3.994"/> <circle cx="5" cy="16" r="2"/>', transform: '<path d="M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z"/>', imp: '<path d="M12 15V3"/> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/> <path d="m7 10 5 5 5-5"/>', brush: '<path d="m11 10 3 3"/> <path d="M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z"/> <path d="M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031"/>', rub: '<path d="M22 14a8 8 0 0 1-8 8"/> <path d="M18 11v-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/> <path d="M14 10V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1"/> <path d="M10 9.5V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v10"/> <path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>', eraser: '<path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"/> <path d="m5.082 11.09 8.828 8.828"/>', fill: '<path d="M11 7 6 2"/> <path d="M18.992 12H2.041"/> <path d="M21.145 18.38A3.34 3.34 0 0 1 20 16.5a3.3 3.3 0 0 1-1.145 1.88c-.575.46-.855 1.02-.855 1.595A2 2 0 0 0 20 22a2 2 0 0 0 2-2.025c0-.58-.285-1.13-.855-1.595"/> <path d="m8.5 4.5 2.148-2.148a1.205 1.205 0 0 1 1.704 0l7.296 7.296a1.205 1.205 0 0 1 0 1.704l-7.592 7.592a3.615 3.615 0 0 1-5.112 0l-3.888-3.888a3.615 3.615 0 0 1 0-5.112L5.67 7.33"/>', shape: '<path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/> <rect x="3" y="14" width="7" height="7" rx="1"/> <circle cx="17.5" cy="17.5" r="3.5"/>', layer: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>', undo: '<path d="M9 14 4 9l5-5"/> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/>', redo: '<path d="m15 14 5-5-5-5"/> <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13"/>', eyedrop: '<path d="m12 9-8.414 8.414A2 2 0 0 0 3 18.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 3.828 21h1.344a2 2 0 0 0 1.414-.586L15 12"/> <path d="m18 9 .4.4a1 1 0 1 1-3 3l-3.8-3.8a1 1 0 1 1 3-3l.4.4 3.4-3.4a1 1 0 1 1 3 3z"/> <path d="m2 22 .414-.414"/>', pipette: '<path d="m12 9-8.414 8.414A2 2 0 0 0 3 18.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 3.828 21h1.344a2 2 0 0 0 1.414-.586L15 12"/> <path d="m18 9 .4.4a1 1 0 1 1-3 3l-3.8-3.8a1 1 0 1 1 3-3l.4.4 3.4-3.4a1 1 0 1 1 3 3z"/> <path d="m2 22 .414-.414"/>', photo: '<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/> <circle cx="12" cy="13" r="3"/>', rec: '<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/> <rect x="2" y="6" width="14" height="12" rx="2"/>', anim: '<rect width="18" height="18" x="3" y="3" rx="2"/> <path d="M7 3v18"/> <path d="M3 7.5h4"/> <path d="M3 12h18"/> <path d="M3 16.5h4"/> <path d="M17 3v18"/> <path d="M17 7.5h4"/> <path d="M17 16.5h4"/>', char: '<circle cx="12" cy="8" r="5"/> <path d="M20 21a8 8 0 0 0-16 0"/>', sheet: '<path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/> <path d="M15 3v5a1 1 0 0 0 1 1h5"/>', opt: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/> <circle cx="12" cy="12" r="3"/>', light: '<circle cx="12" cy="12" r="4"/> <path d="M12 2v2"/> <path d="M12 20v2"/> <path d="m4.93 4.93 1.41 1.41"/> <path d="m17.66 17.66 1.41 1.41"/> <path d="M2 12h2"/> <path d="M20 12h2"/> <path d="m6.34 17.66-1.41 1.41"/> <path d="m19.07 4.93-1.41 1.41"/>', push: '<path d="M12 2v20"/> <path d="m15 19-3 3-3-3"/> <path d="m19 9 3 3-3 3"/> <path d="M2 12h20"/> <path d="m5 9-3 3 3 3"/> <path d="m9 5 3-3 3 3"/>', bloat: '<circle cx="12" cy="12" r="10"/> <path d="M8 12h8"/> <path d="M12 8v8"/>', pinch: '<circle cx="12" cy="12" r="10"/> <path d="M8 12h8"/>', twirl: '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/> <path d="M21 3v5h-5"/>', smooth: '<path d="M2 12q2.5 2 5 0t5 0 5 0 5 0"/> <path d="M2 19q2.5 2 5 0t5 0 5 0 5 0"/> <path d="M2 5q2.5 2 5 0t5 0 5 0 5 0"/>', menu: '<path d="M4 5h16"/> <path d="M4 12h16"/> <path d="M4 19h16"/>', view: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/> <path d="M17 3h2a2 2 0 0 1 2 2v2"/> <path d="M21 17v2a2 2 0 0 1-2 2h-2"/> <path d="M7 21H5a2 2 0 0 1-2-2v-2"/> <circle cx="12" cy="12" r="1"/> <path d="M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0"/>', pov: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/> <circle cx="12" cy="12" r="3"/>', more: '<path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/> <rect x="3" y="14" width="7" height="7" rx="1"/> <circle cx="17.5" cy="17.5" r="3.5"/>'}); // 아이콘은 Lucide 한 벌 (선 굵기 2)
+const LUI = {folder: '<svg class="lu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>', trash: '<svg class="lu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6"/> <path d="M14 11v6"/> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/> <path d="M3 6h18"/> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>', check: '<svg class="lu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>', back: '<svg class="lu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>', plus: '<svg class="lu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/> <path d="M12 5v14"/></svg>', more: '<svg class="lu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/> <circle cx="19" cy="12" r="1"/> <circle cx="5" cy="12" r="1"/></svg>'};
+$('gBack').innerHTML = LUI.back; $('gPlus').innerHTML = LUI.plus;
+
 const FZT = [['transform', '변형'], ['lasso', '올가미'], ['rub', '문지르기'], ['fill', '채우기'], ['shape', '도형'], ['special', '특수 도구']]; // 브러시·지우개 말고 다른 도구 묶음
 const FZI = {special: 'adj', eyedrop: 'pipette'};
 PCI.more = '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><circle cx="16.8" cy="7.3" r="3.3"/><path d="M7.3 13.3l3.6 6.4H3.7z"/><rect x="13.6" y="13.6" width="6.4" height="6.4" rx="3.2" transform="rotate(45 16.8 16.8)"/>';
@@ -4928,7 +5015,8 @@ pcReady = true;
   setWorld('white'); renderActorList(); resetPlayer(); setColor('#000000'); setTool('pen'); renderPlaneBar();
   requestAnimationFrame(loop);
   setTool3('transform'); activeArt = null; setMode(uiMode || 'kid'); showHome(true, 'main'); acctSync(); acctGate();
-})();
+  window.__gwReady = true; $('boot').classList.add('hide');
+})().catch(e => gwFail('여는 중에 문제가 생겼어요. 다시 시도해 보세요. 그려 둔 작품은 그대로 있어요.'));
 $('bImp').onclick = () => openImp($('bImp')); $('plotTipX').onclick = () => { plotTipOff = true; plotVis(); };
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = async () => { if (b.dataset.mode === 'adult' && uiMode !== 'adult' && ACCT.a?.lockOn && !await askPin('폴더 잠금을 켜 두었어요. 크리에이터 모드에서는 잠긴 폴더도 다 보여서 선생님 번호가 필요해요.')) return; setMode(b.dataset.mode); if (homeOpen && gMode !== 'main') renderGallery(); if (homeOpen && gMode === 'main') profSync(); if (b.closest('#hmModeScr')) showHome(true, 'main'); });
 $('hmModeBtn').onclick = () => showHome(true, 'main');
@@ -4941,7 +5029,7 @@ window.__app = {get ED() { return ED; }, get HERO() { return HERO; }, get ACCT()
 <script>
 // 설치형 앱: 오프라인 실행 + 업데이트 안내 (https 주소에서만)
 (() => {
-  const APP_VERSION = '2026-12-27.19';
+  const APP_VERSION = '2026-12-27.20';
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // 그림이 지워지지 않게 저장 공간 유지 요청
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   const btn = document.getElementById('upd');
