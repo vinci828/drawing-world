@@ -1239,14 +1239,14 @@ function strokeObject(st) { // st: {b 붓, c 색, o 투명도, p [x,y,z,r,...], 
     let pos = [], idx = []; if (N.length() > 1e-9) { N.normalize(); const u = (Math.abs(N.y) < .9 ? V(0, 1, 0) : V(1, 0, 0)).cross(N).normalize(), v = N.clone().cross(u); P.forEach(p => pos.push(p.x, p.y, p.z)); idx = THREE.ShapeUtils.triangulateShape(P.map(p => new THREE.Vector2(p.dot(u), p.dot(v))), []).flat(); }
     if (!idx.length) { const c = P.reduce((s, p) => s.add(p.clone()), V(0, 0, 0)).divideScalar(n); pos = [c.x, c.y, c.z]; idx = []; P.forEach(p => pos.push(p.x, p.y, p.z)); for (let i = 1; i <= n; i++) idx.push(0, i, i % n + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-    return new THREE.Mesh(g, new THREE.MeshLambertMaterial({color: st.c, side: THREE.DoubleSide, transparent: st.o < 1, opacity: st.o, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2}));
+    return new THREE.Mesh(g, new THREE.MeshBasicMaterial({color: st.c, side: THREE.DoubleSide, transparent: st.o < 1, opacity: st.o, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2}));
   }
   const tr = st.o < 1 || st.b === 'marker', op = st.b === 'marker' ? Math.min(st.o, .45) : st.o;
-  const lam = () => new THREE.MeshLambertMaterial({color: st.c, transparent: tr, opacity: op, depthWrite: !tr});
+  const lam = () => new THREE.MeshLambertMaterial({color: st.c, transparent: tr, opacity: op, depthWrite: !tr}), flatM = (o = {}) => new THREE.MeshBasicMaterial({color: st.c, transparent: tr, opacity: op, depthWrite: !tr, ...o}); // 선은 입체 음영 없이 평평한 색
   if (P.length === 1 || st.b === 'bead') { // 구슬: 선을 따라 공을 늘어놓음
     const pts = [P[0]], rs = [R[0]]; let acc = 0;
     for (let i = 1; i < P.length; i++) { acc += P[i].distanceTo(P[i - 1]); if (acc >= R[i] * 2.4) { pts.push(P[i]); rs.push(R[i]); acc = 0; } }
-    const m = new THREE.InstancedMesh(beadGeo, lam(), pts.length), mx = new THREE.Matrix4();
+    const m = new THREE.InstancedMesh(beadGeo, st.b === 'bead' ? lam() : flatM(), pts.length), mx = new THREE.Matrix4();
     pts.forEach((p, i) => m.setMatrixAt(i, mx.makeScale(rs[i] * 1.2, rs[i] * 1.2, rs[i] * 1.2).setPosition(p))); m.frustumCulled = false; return m;
   }
   if (st.b === 'air') { // 에어브러시: 선 둘레에 부드러운 점을 뿌림
@@ -1269,12 +1269,12 @@ function strokeObject(st) { // st: {b 붓, c 색, o 투명도, p [x,y,z,r,...], 
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     const m = new THREE.Points(g, new THREE.PointsMaterial({vertexColors: true, map: grainDot, size: rs / P.length * .55, transparent: true, alphaTest: .4, opacity: st.o, sizeAttenuation: true})); m.frustumCulled = false; return m;
   }
-  if (st.b === 'flat') return new THREE.Mesh(ribbonGeo(P, R, st.n || [0, 0, 1]), new THREE.MeshLambertMaterial({color: st.c, side: THREE.DoubleSide, transparent: tr, opacity: op}));
+  if (st.b === 'flat') return new THREE.Mesh(ribbonGeo(P, R, st.n || [0, 0, 1]), flatM({side: THREE.DoubleSide}));
   if (st.b === 'neon') {
     const g = new THREE.Group(); g.add(new THREE.Mesh(tubeGeo(P, R.map(r => r * .7), 8), new THREE.MeshBasicMaterial({color: '#ffffff'})));
     g.add(new THREE.Mesh(tubeGeo(P, R.map(r => r * 1.6), 8), new THREE.MeshBasicMaterial({color: st.c, transparent: true, opacity: .55 * st.o, depthWrite: false, blending: THREE.AdditiveBlending}))); return g;
   }
-  return new THREE.Mesh(tubeGeo(P, R, st.b === 'square' ? 4 : 12), st.b === 'round' ? new THREE.MeshPhongMaterial({color: st.c, shininess: 38, specular: 0x2a2a2a, transparent: tr, opacity: op, depthWrite: !tr}) : lam());
+  return new THREE.Mesh(tubeGeo(P, R, st.b === 'square' ? 4 : 12), flatM());
 }
 const disposeObj = o => o.traverse(x => { if (x.isMesh || x.isPoints) { if (x.material.map?.isCanvasTexture && x.material.map !== softDot && x.material.map !== grainDot) x.material.map.dispose(); if (x.geometry !== beadGeo) x.geometry.dispose(); x.material.dispose(); } });
 
@@ -1450,6 +1450,7 @@ function applyOp(u, inverse) { // add/del 기록을 되돌리거나 다시 함
   if (u.op === 'v2') return v2ApplyOp(u, inverse);
   if (u.op === 'xf') { Object.assign(u.t, inverse ? u.before : u.after); applyT(u.t); scheduleSave(); return; }
   if (u.op === 'batch') { (inverse ? [...u.list].reverse() : u.list).forEach(x => applyOp(x, inverse)); return; }
+  if (u.op === 'arr') return setStrokes(u.a, inverse ? u.before : u.after);
   if (u.op === 'pix') { const c = paintCanvas(u.st), g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.drawImage(inverse ? u.before : u.after, 0, 0); paintTouch(u.st); scheduleSave(); return; }
   if (u.op === 'actor') { const a = u.actor; if (inverse) { removeActorMesh(a); S.actors = S.actors.filter(x => x !== a); } else { S.actors.push(a); makeActorMesh(a); } renderActorList(); scheduleSave(); return; }
   if (u.op === 'edit') { for (const it of u.items) { const v = inverse ? it.before : it.after; if (v.full) { for (const k of Object.keys(it.st)) delete it.st[k]; const {full, ...rest} = JSON.parse(JSON.stringify(v)); Object.assign(it.st, rest); } else { it.st.p = v.p.slice(); it.st.c = v.c; } const i = it.a.strokes.indexOf(it.st); if (i >= 0) rebuildStroke(it.a, i); } renderLayers(); scheduleSave(); return; }
@@ -1470,7 +1471,47 @@ function strokeAt(x, y) {
   for (const h of hits) for (const a of arts) { const i = a.objs.findIndex(o => o && (o === h.object || o === h.object.parent)); if (i >= 0) return {a, i, pt: h.point}; }
   return null;
 }
-function eraseAt(x, y) { const h = strokeAt(x, y); if (!h) return; const st = h.a.strokes[h.i]; if (st.b === 'dot') return eraseDot(h, h.pt); delStroke(h.a, h.i); undo3.push({op: 'del', a: h.a, items: [{st, i: h.i}]}); redo3.length = 0; if (!h.a.strokes.length) { artGroup.remove(h.a.group); S.arts = S.arts.filter(x => x !== h.a); } renderLayers(); scheduleSave(); }
+const ER_LINES = new Set(['round', 'square', 'flat', 'marker', 'neon', 'bead', 'pencil', 'air']), ER_SMOOTH = new Set(['round', 'square', 'flat', 'marker', 'neon']);
+let erSess = null; // 지우개 한 번 문지르기 = 되돌리기 한 번
+function erTouch(a) { if (!erSess) erSess = {before: new Map()}; if (!erSess.before.has(a)) erSess.before.set(a, a.strokes.slice()); }
+function erDense(st) { // 지우기 전에 선을 촘촘하게 (보이는 곡선 그대로)
+  let P = [], Rr = []; for (let i = 0; i < st.p.length; i += 4) { P.push(V(st.p[i], st.p[i + 1], st.p[i + 2])); Rr.push(st.p[i + 3]); }
+  if (ER_SMOOTH.has(st.b) && P.length > 3 && !st.dz) [P, Rr] = smoothPath(P, Rr);
+  else { const Q = [P[0]], S2 = [Rr[0]]; for (let i = 1; i < P.length; i++) { const d = P[i].distanceTo(P[i - 1]), k = Math.min(40, Math.ceil(d / Math.max(.004, Math.min(Rr[i], Rr[i - 1]) * .6))); for (let j = 1; j <= k; j++) { Q.push(P[i - 1].clone().lerp(P[i], j / k)); S2.push(Rr[i - 1] + (Rr[i] - Rr[i - 1]) * j / k); } } P = Q; Rr = S2; }
+  const p = []; P.forEach((q, i) => p.push(q.x, q.y, q.z, Rr[i])); return p;
+}
+function eraseAt(x, y) {
+  const rect = cv3.getBoundingClientRect(), rw = radOf(B3.size), fw = cam.getWorldDirection(V(0, 0, 0)), fpx = rect.height / 2 / Math.tan(cam.fov * Math.PI / 360), v = V(0, 0, 0), cands = []; let dmin = Infinity;
+  const scr = (W, p, j, sc) => { v.set(p[j], p[j + 1], p[j + 2]).applyMatrix4(W); const d = v.clone().sub(cam.position).dot(fw); if (d <= .05) return null; v.project(cam); return [rect.left + (v.x + 1) / 2 * rect.width, rect.top + (1 - v.y) / 2 * rect.height, d, Math.max(7, (rw + p[j + 3] * sc) * fpx / d)]; };
+  for (const a of S.arts) { if (!artOn(a)) continue; a.group.updateMatrixWorld(); const W = a.group.matrixWorld, sc = a.size || 1;
+    a.strokes.forEach((st, i) => { if (!ER_LINES.has(st.b)) return; const n = st.p.length / 4; let prev = null, touched = false, dm = Infinity;
+      for (let j = 0; j < n; j++) { const q = scr(W, st.p, j * 4, sc); if (q) { const dd = Math.hypot(q[0] - x, q[1] - y); if (dd <= q[3]) { touched = true; dm = Math.min(dm, q[2]); }
+          else if (prev) { const ax = prev[0], ay = prev[1], bx = q[0] - ax, by = q[1] - ay, L2 = bx * bx + by * by, t = L2 ? Math.max(0, Math.min(1, ((x - ax) * bx + (y - ay) * by) / L2)) : 0; if (Math.hypot(ax + bx * t - x, ay + by * t - y) <= Math.min(prev[3], q[3])) { touched = true; dm = Math.min(dm, prev[2], q[2]); } } }
+        prev = q; }
+      if (touched) { cands.push({a, i, st, W, sc}); dmin = Math.min(dmin, dm); } }); }
+  const gate = dmin + Math.max(.8, dmin * .3), work = [];
+  for (const c of cands) { // 앞쪽(보이는 쪽) 선만, 지우개 안에 든 점을 빼고 남은 조각으로 나눔
+    const p = erDense(c.st), n = p.length / 4, gone = new Uint8Array(n); let k = 0;
+    for (let j = 0; j < n; j++) { const q = scr(c.W, p, j * 4, c.sc); if (q && q[2] <= gate && Math.hypot(q[0] - x, q[1] - y) <= q[3]) { gone[j] = 1; k++; } }
+    if (!k) continue; const pieces = []; let j0 = -1;
+    for (let j = 0; j <= n; j++) { if (j < n && !gone[j]) { if (j0 < 0) j0 = j; continue; } if (j0 >= 0) { if (j - j0 >= 2 || (j - j0 === 1 && ['bead', 'air', 'pencil'].includes(c.st.b))) { const o = {...JSON.parse(JSON.stringify(c.st)), p: p.slice(j0 * 4, j * 4), dz: 1}; if (j0 > 0) o.ts = 1; if (j < n) o.te = 1; pieces.push(o); } j0 = -1; } }
+    work.push({...c, pieces}); }
+  for (const w of work.sort((A, B) => B.i - A.i)) { erTouch(w.a); delStroke(w.a, w.i); w.pieces.forEach((pc, k) => insStroke(w.a, w.i + k, pc)); }
+  if (!work.length) { // 선이 아닌 것(면·도형·도트 등)은 누른 곳의 것을 지움
+    const h = strokeAt(x, y); if (!h) return; const st = h.a.strokes[h.i]; if (ER_LINES.has(st.b)) return; if (st.b === 'dot') return eraseDot(h, h.pt); erTouch(h.a); delStroke(h.a, h.i); }
+  for (const a of [...(erSess?.before.keys() || [])]) if (!a.strokes.length && S.arts.includes(a)) { artGroup.remove(a.group); S.arts = S.arts.filter(q => q !== a); if (activeArt === a) activeArt = null; if (drawTarget === a) drawTarget = null; }
+  renderLayers(); scheduleSave();
+}
+function erEnd() { // 문지르기가 끝나면 바뀐 그림들을 한 번에 되돌릴 수 있게 기록
+  const ses = erSess; erSess = null; if (!ses?.before.size) return; const list = [];
+  for (const [a, before] of ses.before) list.push({op: 'arr', a, before, after: a.strokes.slice()});
+  undo3.push(list.length === 1 ? list[0] : {op: 'batch', list}); redo3.length = 0;
+}
+function setStrokes(a, list) { // 그림의 선 목록을 통째로 바꿈 (되돌리기용)
+  a.objs.forEach(o => { if (o) { a.group.remove(o); disposeObj(o); } }); a.strokes = list.slice(); a.objs = a.strokes.map(st => { const o = strokeObject(st); if (o) a.group.add(o); return o; }); a.box = null;
+  if (a.strokes.length && !S.arts.includes(a)) { S.arts.push(a); artGroup.add(a.group); } if (!a.strokes.length && S.arts.includes(a)) { artGroup.remove(a.group); S.arts = S.arts.filter(q => q !== a); if (activeArt === a) activeArt = null; }
+  renderLayers(); scheduleSave();
+}
 // 닫힌 모양 안쪽 채우기: 같은 판에 있는 선들을 평면 그림으로 옮겨 그린 뒤, 누른 곳부터 물감을 부어 테두리를 따라 면을 만듦
 function strokeFlat(a, st) { // 선이 판 하나 위에 있으면 그 판(월드)을 돌려줌
   if (!['round', 'square', 'flat', 'marker', 'neon', 'bead', 'pencil', 'air'].includes(st.b) || st.p.length < 12) return null;
@@ -1861,7 +1902,7 @@ function toolDown(e) {
   if (ED.tool === 'lasso') return lassoStart(x, y);
   if (ED.tool === 'brush' && B3.brush === 'friend') return stampFriend(x, y);
   if (ED.tool === 'brush') return startStroke3(x, y, e.pointerType === 'pen', penPr(e.pressure));
-  if (ED.tool === 'eraser') { dotErase = null; return eraseAt(x, y); }
+  if (ED.tool === 'eraser') { dotErase = null; erSess = {before: new Map()}; return eraseAt(x, y); }
   if (ED.tool === 'shape') return startShape(x, y);
   if (ED.tool === 'rub') return rubStart(x, y);
   if (ED.tool === 'special') return spStart(x, y);
@@ -1887,7 +1928,7 @@ let lastTap1 = 0; const tapJump = (x, y) => { const now = performance.now(), d =
 const tap3 = makeTapper(n => { if (n === 2) { if (undo3.length) toast('되돌렸어요'); undoStroke3(); } else { if (!redo3.length) toast('다시 할 게 없어요'); else { redoStroke3(); toast('다시 했어요'); } } },
   () => { tap3v = [P.tYaw, P.tPitch, cam.fov]; }, () => { if (tap3v) { [P.tYaw, P.tPitch] = tap3v; setZoom(tap3v[2]); } }); // 톡톡 하는 동안 살짝 돌아간 화면은 제자리로
 function rollback3(g) { // 첫 손가락이 막 한 일을 없던 일로 (여러 손가락 톡톡·꾹 누르기)
-  clearTimeout(g.lp); spEnd(); if (stroke3) cancelStroke3();
+  clearTimeout(g.lp); spEnd(); erEnd(); if (stroke3) cancelStroke3();
   while (undo3.length > g.u0) applyOp(undo3.pop(), true);
   redo3.length = 0; redo3.push(...g.r0);
   if (pad.color !== g.col) setColor(g.col); if (ED.tool !== g.tool) setTool3(g.tool);
@@ -1959,7 +2000,7 @@ const tEnd = e => {
   if (gest.k === 'cast' || gest.k === 'castPinch') { if (tp.size === 0) { v2CastEnd(gest); gest = null; } return; }
   if (gest.k === 'xf' && gest.sheetTap && gest.moved < 10 && tp.size === 0) { const sh = gest.t; gest = null; flyToSheet(sh); return; }
   if (gest.k === 'xf' || gest.k === 'xfPinch') { if (tp.size === 0) { xfDone(gest); gest = null; } else if (gest.k === 'xfPinch') { const g = gest; xfDone(g); const [p] = [...tp.values()]; gest = {k: 'xf', t: g.t, x: p[0], y: p[1], moved: 1, before: xfSnap(g.t)}; } return; }
-  if (gest.k === 'tool') { if (stroke3) endStroke3(); spEnd(); rubEnd(); lassoEnd(); }
+  if (gest.k === 'tool') { if (stroke3) endStroke3(); spEnd(); rubEnd(); lassoEnd(); erEnd(); }
   else if (gest.k === 'actor') { if (gest.moved > 8) scheduleSave(); }
   if (gest.k === 'look' && gest.moved < 10 && tp.size === 0 && tapJump(e.clientX, e.clientY)) { gest = null; return; } // 한 손가락으로 두 번 톡 = 점프
   else if (gest.k === 'look' && !gest.noPick && gest.moved < 10 && !rec.mr && !carry) { // 톡 → 고르기
@@ -4423,7 +4464,7 @@ window.__app = {get place() { return place; }, startPlace: (a, k) => startPlace(
 <script>
 // 설치형 앱: 오프라인 실행 + 업데이트 안내 (https 주소에서만)
 (() => {
-  const APP_VERSION = 'v2-2026-12-27.2';
+  const APP_VERSION = 'v2-2026-12-27.3';
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // 그림이 지워지지 않게 저장 공간 유지 요청
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   const btn = document.getElementById('upd');
