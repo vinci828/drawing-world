@@ -332,10 +332,10 @@ body.narrow .qs input{width:70px}body.narrow .qs span{display:none}body.narrow #
     <div class="hmBtns"><button id="hmGal">나의 갤러리</button><button id="hmModeBtn">어린이 모드 · 바꾸기</button></div>
   </div>
   <div id="hmModeScr" class="hide">
-    <h2>어떻게 그릴까요?</h2><p>나중에 설정에서 언제든 바꿀 수 있어요. 바꿔도 만든 작품은 그대로예요.</p>
+    <h2>어떻게 그릴까요?</h2><p>나중에 설정에서 언제든 바꿀 수 있어요.<br>바꿔도 만든 작품은 그대로예요.</p>
     <div class="mdGrid">
-      <button class="mdCard" data-mode="kid"><div class="mdMock kid"><svg class="fl" viewBox="0 0 40 80" aria-hidden="true"><path d="M20 78V34" stroke="#3f9a4a" stroke-width="4" fill="none"/><g fill="#ff7ab8"><circle cx="20" cy="14" r="8"/><circle cx="9" cy="24" r="8"/><circle cx="31" cy="24" r="8"/><circle cx="14" cy="36" r="7"/><circle cx="26" cy="36" r="7"/></g><circle cx="20" cy="26" r="6" fill="#ffb02e"/></svg><div class="rail"><i>변형</i><i>브러시</i><i>지우개</i><i>도형</i><i>색</i></div><div class="top"><i></i><i></i><i class="r"></i></div><div class="bar"><i>펜</i><i>색</i><i>캐릭터</i><i>되돌리기</i><i>홈</i></div></div><b>어린이 모드</b><small>큰 버튼마다 이름이 써 있는 쉬운 화면이에요. 세트장과 자유 캔버스로 시작해요.</small></button>
-      <button class="mdCard" data-mode="adult"><div class="mdMock adult"><svg class="fl" viewBox="0 0 40 80" aria-hidden="true"><path d="M20 78V34" stroke="#3f9a4a" stroke-width="4" fill="none"/><g fill="#ff7ab8"><circle cx="20" cy="14" r="8"/><circle cx="9" cy="24" r="8"/><circle cx="31" cy="24" r="8"/><circle cx="14" cy="36" r="7"/><circle cx="26" cy="36" r="7"/></g><circle cx="20" cy="26" r="6" fill="#ffb02e"/></svg><div class="sel"></div><div class="top"><span><i></i><i></i><i></i><i></i><i></i></span><span><i></i><i></i><i></i><i></i><i class="c"></i></span></div><div class="side"><i></i><b></b><i></i></div></div><b>어른 모드</b><small>아이패드 그림 앱처럼 위·왼쪽 막대에 아이콘만 있어요. 길게 누르면 이름이 보여요. 세트장과 자유 캔버스로 시작해요.</small></button>
+      <button class="mdCard" data-mode="kid"><div class="mdMock kid"><svg class="fl" viewBox="0 0 40 80" aria-hidden="true"><path d="M20 78V34" stroke="#3f9a4a" stroke-width="4" fill="none"/><g fill="#ff7ab8"><circle cx="20" cy="14" r="8"/><circle cx="9" cy="24" r="8"/><circle cx="31" cy="24" r="8"/><circle cx="14" cy="36" r="7"/><circle cx="26" cy="36" r="7"/></g><circle cx="20" cy="26" r="6" fill="#ffb02e"/></svg><div class="rail"><i>변형</i><i>브러시</i><i>지우개</i><i>도형</i><i>색</i></div><div class="top"><i></i><i></i><i class="r"></i></div><div class="bar"><i>펜</i><i>색</i><i>캐릭터</i><i>되돌리기</i><i>홈</i></div></div><b>어린이 모드</b><small>큰 버튼마다 이름이 써 있는 쉬운 화면이에요.<br>세트장과 자유 캔버스로 시작해요.</small></button>
+      <button class="mdCard" data-mode="adult"><div class="mdMock adult"><svg class="fl" viewBox="0 0 40 80" aria-hidden="true"><path d="M20 78V34" stroke="#3f9a4a" stroke-width="4" fill="none"/><g fill="#ff7ab8"><circle cx="20" cy="14" r="8"/><circle cx="9" cy="24" r="8"/><circle cx="31" cy="24" r="8"/><circle cx="14" cy="36" r="7"/><circle cx="26" cy="36" r="7"/></g><circle cx="20" cy="26" r="6" fill="#ffb02e"/></svg><div class="sel"></div><div class="top"><span><i></i><i></i><i></i><i></i><i></i></span><span><i></i><i></i><i></i><i></i><i class="c"></i></span></div><div class="side"><i></i><b></b><i></i></div></div><b>어른 모드</b><small>아이패드 그림 앱처럼 위·왼쪽 막대에 아이콘만 있어요.<br>길게 누르면 이름이 보여요.<br>세트장과 자유 캔버스로 시작해요.</small></button>
     </div>
   </div>
   <div id="hmGallery" class="hide">
@@ -678,7 +678,8 @@ body.noblur{--glass:rgba(24,27,40,.66)}
 #hmModeScr h2{margin:0;font-size:26px}#hmModeScr>p{margin:0;opacity:.75;font-size:14px;text-align:center}
 .mdGrid{display:grid;grid-template-columns:repeat(2,minmax(0,340px));gap:18px;width:100%;justify-content:center}
 @media (max-aspect-ratio:1/1){.mdGrid{grid-template-columns:minmax(0,420px)}}
-.mdCard{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:14px;border-radius:22px;text-align:left;min-height:0;background:#fff;color:#1f2333;box-shadow:0 6px 24px rgba(12,16,34,.14);border:0;cursor:pointer}
+.mdCard{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;padding:14px;border-radius:22px;text-align:left;min-height:0;background:#fff;color:#1f2333;box-shadow:0 6px 24px rgba(12,16,34,.14);border:0;cursor:pointer}
+.mdCard small,#hmModeScr>p{word-break:keep-all}
 .mdCard.on{box-shadow:0 0 0 3px #22b960,0 6px 24px rgba(12,16,34,.14)}.mdCard b{font-size:19px}.mdCard small{font-size:13px;line-height:1.45;opacity:.75}
 .mdMock{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#eef0f4}
 .mdMock .fl{position:absolute;left:38%;top:26%;width:24%;height:52%}
@@ -4221,7 +4222,7 @@ window.__app = {get place() { return place; }, startPlace: (a, k) => startPlace(
 <script>
 // 설치형 앱: 오프라인 실행 + 업데이트 안내 (https 주소에서만)
 (() => {
-  const APP_VERSION = '2026-12-27.6';
+  const APP_VERSION = '2026-12-27.7';
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // 그림이 지워지지 않게 저장 공간 유지 요청
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   const btn = document.getElementById('upd');
