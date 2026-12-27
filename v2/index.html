@@ -1344,16 +1344,32 @@ function strokePlane(x, y, snap) { // 그리는 판: 세우기(내 앞에 세운
   }
   return new THREE.Plane().setFromNormalAndCoplanarPoint(camFwd().negate(), anchor);
 }
-// 선 잇기: 이미 그린 선 가까이에서 시작하거나 끝내면 그 점에 딱 붙음 (끝점을 먼저 찾음)
-function snapNear(x, y, skip, near) {
-  const r = cv3.getBoundingClientRect(), lim = 10 * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1), v = V(0, 0, 0); let best = null;
-  let cur = null; const test = (w, d0, end) => { if (near && w.distanceTo(near) > Math.max(.2, near.distanceTo(cam.position) * .06)) return; v.copy(w).project(cam); if (v.z > 1) return; const sx = r.left + (v.x + 1) / 2 * r.width, sy = r.top + (1 - v.y) / 2 * r.height, d = Math.hypot(sx - x, sy - y) + d0; if (d < lim && (!best || d < best.d)) best = {d, w: w.clone(), ...cur, end}; };
+// 선 잇기: 어느 쪽에서 보든 화면에서 가까운 선 끝(먼저)이나 선 위에 딱 붙음 → 선끼리 이어 입체 모양을 그림
+const SNAP_LINES = ['round', 'square', 'flat', 'marker', 'neon', 'bead', 'pencil', 'fill', 'dot', 'air'];
+function snapNear(x, y, skip, peek) {
+  const r = cv3.getBoundingClientRect(), z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1, limE = 18 * z, limL = 11 * z, v = V(0, 0, 0); let best = null, bestL = null;
+  const scr = w => { v.copy(w).project(cam); if (v.z > 1 || v.z < -1) return null; return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height, w.distanceTo(cam.position)]; };
   for (const a of S.arts) { if (!artOn(a)) continue; a.group.updateMatrixWorld(); const W = a.group.matrixWorld;
-    a.strokes.forEach((st, i) => { if (!['round', 'square', 'flat', 'marker', 'neon', 'bead', 'pencil', 'fill', 'dot'].includes(st.b) || !st.p.length) return; const n = st.p.length / 4, pt = j => V(st.p[j * 4], st.p[j * 4 + 1], st.p[j * 4 + 2]).applyMatrix4(W);
-      cur = {a, st}; if (skip && skip.a === a && skip.i === i) { test(pt(0), -4, 's'); return; } // 지금 그리는 선은 시작점에만 (모양 닫기)
-      test(pt(0), 0, 's'); test(pt(n - 1), 0, 'e'); }); }
-  if (best?.end && best.st.tp && !(best.end === 's' ? best.st.ts : best.st.te)) { best.st[best.end === 's' ? 'ts' : 'te'] = 1; const i = best.a.strokes.indexOf(best.st); if (i >= 0) rebuildStroke(best.a, i); } // 이어 붙인 선 끝도 가늘지 않게
-  return best?.w || null;
+    a.strokes.forEach((st, i) => { if (!SNAP_LINES.includes(st.b) || !st.p.length) return; const n = st.p.length / 4, pt = j => V(st.p[j * 4], st.p[j * 4 + 1], st.p[j * 4 + 2]).applyMatrix4(W), mine = skip && skip.a === a && skip.i === i;
+      const ends = mine ? [[0, 's']] : [[0, 's'], [n - 1, 'e']]; // 지금 그리는 선은 시작점에만 (모양 닫기)
+      for (const [j, end] of ends) { const w = pt(j), q = scr(w); if (!q) continue; const d = Math.hypot(q[0] - x, q[1] - y) - (mine ? 4 : 0) + q[2] * .02; if (d < limE && (!best || d < best.d)) best = {d, w, a, st, end}; }
+      if (mine || best || n < 2 || st.b === 'fill' || st.b === 'dot') return; // 선 가운데에도 붙음 (끝이 없을 때만)
+      let prev = scr(pt(0)), pw = pt(0);
+      for (let j = 1; j < n; j++) { const cw = pt(j), cq = scr(cw); if (prev && cq) { const bx = cq[0] - prev[0], by = cq[1] - prev[1], L2 = bx * bx + by * by, t = L2 ? clamp(((x - prev[0]) * bx + (y - prev[1]) * by) / L2, 0, 1) : 0, d = Math.hypot(prev[0] + bx * t - x, prev[1] + by * t - y) + (prev[2] + (cq[2] - prev[2]) * t) * .02;
+          if (d < limL && (!bestL || d < bestL.d)) bestL = {d, w: pw.clone().lerp(cw, t), a, st}; }
+        prev = cq; pw = cw; } }); }
+  const hit = best || bestL; if (!hit) return null;
+  if (!peek && hit.end && hit.st.tp && !(hit.end === 's' ? hit.st.ts : hit.st.te)) { hit.st[hit.end === 's' ? 'ts' : 'te'] = 1; const i = hit.a.strokes.indexOf(hit.st); if (i >= 0) rebuildStroke(hit.a, i); } // 이어 붙인 선 끝도 가늘지 않게
+  return hit.w.clone();
+}
+// 붙을 곳 표시: 파란 동그라미
+const snapMark = new THREE.Sprite(new THREE.SpriteMaterial({map: (() => { const c = mkCanvas(64, 64), g = c.getContext('2d'); g.lineWidth = 7; g.strokeStyle = '#ffffff'; g.beginPath(); g.arc(32, 32, 24, 0, 7); g.stroke(); g.lineWidth = 4; g.strokeStyle = '#2f7bff'; g.stroke(); g.fillStyle = '#2f7bff'; g.beginPath(); g.arc(32, 32, 7, 0, 7); g.fill(); return new THREE.CanvasTexture(c); })(), depthTest: false, transparent: true, sizeAttenuation: false}));
+snapMark.scale.set(.055, .055, 1); snapMark.renderOrder = 30; snapMark.visible = false; scene.add(snapMark);
+let snapPeekT = 0;
+function snapPeek(x, y) { const now = performance.now(); if (now - snapPeekT < 45) return; snapPeekT = now; const w = stroke3 && !['dot', 'shape'].includes(stroke3.a.strokes[stroke3.i]?.b) && B3.mode !== 'surface' ? snapNear(x, y, {a: stroke3.a, i: stroke3.i}, true) : null; snapMark.visible = !!w; if (w) snapMark.position.copy(w); }
+function reproject(s, plane) { // 그린 선을 카메라에서 본 그대로 다른 판 위로 옮김 (두 선 사이를 입체로 잇기)
+  const st = s.a.strokes[s.i], W = s.a.group.matrixWorld, inv = W.clone().invert(), hit = V(0, 0, 0), rr = new THREE.Ray();
+  for (let j = 0; j < st.p.length; j += 4) { const w = V(st.p[j], st.p[j + 1], st.p[j + 2]).applyMatrix4(W); rr.set(cam.position, w.clone().sub(cam.position).normalize()); if (!rr.intersectPlane(plane, hit) || hit.distanceTo(cam.position) > 200) continue; const l = hit.clone().applyMatrix4(inv); st.p[j] = l.x; st.p[j + 1] = l.y; st.p[j + 2] = l.z; }
 }
 // ===== 그리는 판 =====
 let fixP = null;
@@ -1406,12 +1422,13 @@ function ensureTarget(p) {
   renderLayers(); return drawTarget;
 }
 function startStroke3(x, y, pen, pr) {
-  brushScreen = [x, y]; const p0 = brushPoint(x, y, strokePlane(x, y)), snap = B3.brush === 'dot' || B3.mode === 'surface' ? null : snapNear(x, y, null, p0), plane = snap ? strokePlane(x, y, snap) : strokePlane(x, y), p = snap || p0, a = ensureTarget(p);
+  brushScreen = [x, y]; const p0 = brushPoint(x, y, strokePlane(x, y)), snap = B3.brush === 'dot' || B3.mode === 'surface' ? null : snapNear(x, y, null), plane = snap ? strokePlane(x, y, snap) : strokePlane(x, y), p = snap || p0, a = ensureTarget(p);
   if (a.hidden) { a.hidden = false; a.group.visible = true; }
   const inv = a.group.matrixWorld.clone().invert(), n = camFwd().transformDirection(inv);
   a.strokes.push({b: B3.brush, c: pad.color, o: B3.op, tp: ED.taper ? 1 : 0, ...(snap ? {ts: 1} : {}), p: [], n: [n.x, n.y, n.z], ...(B3.brush === 'dot' ? {cs: Math.max(.05, radOf(B3.size) * 2.2) / (a.size || 1)} : {})}); a.objs.push(null);
   if (ED.plane === 'stand' && flatLock && flatLock.plane === plane) flatLock.art = a;
-  stroke3 = {a, i: a.strokes.length - 1, inv, k: 1 / (a.size || 1), pen, pr: pr || .5, last: null, sm: null, dirty: true, plane, start: p.clone(), ruler: ED.ruler};
+  stroke3 = {a, i: a.strokes.length - 1, inv, k: 1 / (a.size || 1), pen, pr: pr || .5, last: null, sm: null, dirty: true, plane, start: p.clone(), ruler: ED.ruler, snapA: snap ? snap.clone() : null};
+  if (snap) { snapMark.position.copy(snap); snapMark.visible = true; setTimeout(() => { if (!stroke3) snapMark.visible = false; }, 400); }
   addPoint3(p); redo3.length = 0;
 }
 function addPoint3(w) {
@@ -1437,13 +1454,21 @@ function mirrored(a, st) { // 대칭: x = ED.mx 면에 비친 선
 function endStroke3() {
   if (!stroke3) return; const s = stroke3; stroke3 = null;
   { const st = s.a.strokes[s.i]; if (st.b !== 'dot' && st.b !== 'shape' && !s.ruler?.startsWith?.('c') && s.ruler !== 'line' && brushScreen && st.p.length >= 4) { const l = brushPoint(...brushScreen, s.plane).applyMatrix4(s.inv), q = st.p.length - 4; if (Math.hypot(l.x - st.p[q], l.y - st.p[q + 1], l.z - st.p[q + 2]) > .002) st.p.push(l.x, l.y, l.z, st.p[q + 3]); } } // 손떨림 보정으로 늦게 따라오던 선 끝을 펜을 뗀 자리까지 이어 줌
-  { const st = s.a.strokes[s.i], n = st.p.length / 4; if (n >= 3 && brushScreen && st.b !== 'dot' && !s.ruler?.startsWith?.('c')) { const lw = V(st.p[st.p.length - 4], st.p[st.p.length - 3], st.p[st.p.length - 2]).applyMatrix4(s.a.group.matrixWorld), w = snapNear(...brushScreen, {a: s.a, i: s.i}, lw); if (w) { const l = w.applyMatrix4(s.a.group.matrixWorld.clone().invert()); st.p.push(l.x, l.y, l.z, st.p[st.p.length - 1]); st.te = 1; } } } // 끝도 가까운 선에 딱 이어 붙임
+  snapMark.visible = false;
+  { const st = s.a.strokes[s.i], n = st.p.length / 4; if (n >= 2 && brushScreen && st.b !== 'dot' && st.b !== 'shape' && B3.mode !== 'surface' && !s.ruler?.startsWith?.('c')) { const B = snapNear(...brushScreen, {a: s.a, i: s.i});
+    if (B) { const A = s.snapA, f = camFwd(); let plane = null;
+      if (A && A.distanceTo(B) > .02) { const ab = B.clone().sub(A).normalize(), nrm = f.clone().sub(ab.clone().multiplyScalar(f.dot(ab))); if (nrm.lengthSq() > 1e-6) plane = new THREE.Plane().setFromNormalAndCoplanarPoint(nrm.normalize(), A); } // 두 점을 지나며 나를 가장 마주 보는 판
+      else if (!A) plane = new THREE.Plane().setFromNormalAndCoplanarPoint(f.clone().negate(), B); // 끝만 붙으면 그 점 깊이로
+      const inv = s.a.group.matrixWorld.clone().invert();
+      if (s.ruler === 'line') { const P0 = A || V(st.p[0], st.p[1], st.p[2]).applyMatrix4(s.a.group.matrixWorld), r0 = st.p[3], m = Math.max(2, Math.ceil(P0.distanceTo(B) / .05)); st.p = []; for (let k = 0; k <= m; k++) { const l = P0.clone().lerp(B, k / m).applyMatrix4(inv); st.p.push(l.x, l.y, l.z, r0); } }
+      else { if (plane) reproject(s, plane); const l = B.clone().applyMatrix4(inv), q = st.p.length - 4; if (Math.hypot(l.x - st.p[q], l.y - st.p[q + 1], l.z - st.p[q + 2]) > .002) st.p.push(l.x, l.y, l.z, st.p[q + 3]); else { st.p[q] = l.x; st.p[q + 1] = l.y; st.p[q + 2] = l.z; } }
+      st.te = 1; } } }
   rebuildStroke(s.a, s.i);
   const items = [{st: s.a.strokes[s.i], i: s.i}];
   if (ED.mirror) { s.a.strokes.push(mirrored(s.a, s.a.strokes[s.i])); s.a.objs.push(null); const j = s.a.strokes.length - 1; rebuildStroke(s.a, j); items.push({st: s.a.strokes[j], i: j}); }
   undo3.push({op: 'add', a: s.a, items}); renderLayers(); scheduleSave();
 }
-function cancelStroke3() { if (!stroke3) return; const s = stroke3; stroke3 = null; delStroke(s.a, s.i); if (!s.a.strokes.length) removeArt(s.a); }
+function cancelStroke3() { if (!stroke3) return; const s = stroke3; stroke3 = null; snapMark.visible = false; delStroke(s.a, s.i); if (!s.a.strokes.length) removeArt(s.a); }
 function delStroke(a, i) { if (a.objs[i]) { a.group.remove(a.objs[i]); disposeObj(a.objs[i]); } a.strokes.splice(i, 1); a.objs.splice(i, 1); a.box = null; }
 function insStroke(a, i, st) { a.strokes.splice(i, 0, st); a.objs.splice(i, 0, null); rebuildStroke(a, i); }
 function applyOp(u, inverse) { // add/del 기록을 되돌리거나 다시 함
@@ -1910,7 +1935,7 @@ function toolDown(e) {
   if (ED.tool === 'eyedrop') return pickColorAt(x, y);
 }
 function toolMove(e) {
-  if (ED.tool === 'brush' && stroke3) { if (stroke3.pen) stroke3.pr = penPr(e.pressure) ?? stroke3.pr; const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const ev of (evs.length ? evs : [e])) { brushScreen = [ev.clientX, ev.clientY]; addPoint3(brushPoint(ev.clientX, ev.clientY, stroke3.plane)); } showCursor(brushPoint(...brushScreen, stroke3.plane)); }
+  if (ED.tool === 'brush' && stroke3) { snapPeek(e.clientX, e.clientY); if (stroke3.pen) stroke3.pr = penPr(e.pressure) ?? stroke3.pr; const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const ev of (evs.length ? evs : [e])) { brushScreen = [ev.clientX, ev.clientY]; addPoint3(brushPoint(ev.clientX, ev.clientY, stroke3.plane)); } showCursor(brushPoint(...brushScreen, stroke3.plane)); }
   else if (ED.tool === 'shape' && stroke3) { brushScreen = [e.clientX, e.clientY]; sizeShape(e.clientX, e.clientY); }
   else if (ED.tool === 'rub') rubMove(e.clientX, e.clientY);
   else if (ED.tool === 'special') spMove(e.clientX, e.clientY);
@@ -3327,7 +3352,7 @@ let saveT; function scheduleSave() { animDirty = true; if (!curWork) return; cle
 const u = c => c.toDataURL('image/png');
 const saveWorks = () => dbSetK('works', {next: nextWorkId, last: lastWorkId, list: works, folders, nextFolder: nextFolderId});
 function cleanRender(fn) { // 붓 표시·고른 상자·종이 테두리·앞 칸 비침 없이 한 번 그려서 fn(화면)
-  const hs = [cursor, dropLine, groundDot, gridGuide, mirrorPlane, selBox, castRing], hv = hs.map(h => h.visible), dv = S.sheets.map(s => s.deco.visible);
+  const hs = [cursor, dropLine, groundDot, gridGuide, mirrorPlane, selBox, snapMark, castRing], hv = hs.map(h => h.visible), dv = S.sheets.map(s => s.deco.visible);
   hs.forEach(h => { h.visible = false; }); S.sheets.forEach(s => { s.deco.visible = false; }); applyFrameVis(true);
   renderer.render(scene, cam); const r = fn(cv3);
   hs.forEach((h, i) => { h.visible = hv[i]; }); S.sheets.forEach((s, i) => { s.deco.visible = dv[i]; }); applyFrameVis(); return r;
@@ -4456,7 +4481,7 @@ window.__app2 = {S, V2, get activeArt() { return activeArt; }, set activeArt(v) 
   requestAnimationFrame(loop);
   setTool3('transform'); activeArt = null; showHome(true, V2.ui ? 'main' : 'mode');
 })();
-window.__app = {get place() { return place; }, startPlace: (a, k) => startPlace(a, k), endPlace: () => endPlace(), flipArt: (a, v) => flipArt(a, v), setPlaneMode: m => setPlaneMode(m), get fixP() { return fixP; }, selAction: k => selAction(k), applyFilter: k => applyFilter(k), makeArt: a => { a.id = nextArtId++; S.arts.push(a); return makeArt(a); }, colGather, get colList() { return colList; }, physStep,THREE, worldG, scene, sun, paintCanvas, cam, fit, P, S, rec, pad, B3, ED, SH, SP, undo3, redo3, home: () => ({works, curWork, lastWorkId, homeOpen, gMode}), save: () => save(), anim: () => ({on: animOn, play: animPlay, thumbs}), closePop: () => closePop(), setTool3: t => setTool3(t), get drawTarget() { return drawTarget; }, get drawMode() { return drawMode; }, get activeArt() { return activeArt; }, cam, artBox, get active() { return activeSheet; }, get fly() { return fly; }, get padOpen() { return padOpen; }, get carry() { return carry; }, get me() { return me; }};
+window.__app = {get place() { return place; }, startPlace: (a, k) => startPlace(a, k), endPlace: () => endPlace(), flipArt: (a, v) => flipArt(a, v), setPlaneMode: m => setPlaneMode(m), get fixP() { return fixP; }, selAction: k => selAction(k), applyFilter: k => applyFilter(k), makeArt: a => { a.id = nextArtId++; S.arts.push(a); return makeArt(a); }, colGather, get colList() { return colList; }, physStep,THREE, worldG, scene, sun, paintCanvas, cam, fit, P, S, rec, pad, B3, ED, SH, SP, undo3, redo3, home: () => ({works, curWork, lastWorkId, homeOpen, gMode}), save: () => save(), anim: () => ({on: animOn, play: animPlay, thumbs}), closePop: () => closePop(), setTool3: t => setTool3(t), get drawTarget() { return drawTarget; }, get drawMode() { return drawMode; }, get activeArt() { return activeArt; }, cam, artBox, get active() { return activeSheet; }, get fly() { return fly; }, get padOpen() { return padOpen; }, get carry() { return carry; }, get me() { return me; }, snapMark: snapMark};
 }
 </script>
 <style>#upd{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:100;background:#22b960;color:#fff;text-shadow:none;border-radius:999px;padding:8px 18px;box-shadow:0 8px 24px rgba(34,185,96,.4)}</style>
@@ -4464,7 +4489,7 @@ window.__app = {get place() { return place; }, startPlace: (a, k) => startPlace(
 <script>
 // 설치형 앱: 오프라인 실행 + 업데이트 안내 (https 주소에서만)
 (() => {
-  const APP_VERSION = 'v2-2026-12-27.3';
+  const APP_VERSION = 'v2-2026-12-27.4';
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // 그림이 지워지지 않게 저장 공간 유지 요청
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   const btn = document.getElementById('upd');
