@@ -358,13 +358,31 @@ body.narrow .qs input{width:70px}body.narrow .qs span{display:none}body.narrow #
     <div id="gGrid"></div>
   </div>
 </div>
+<div id="acctScr" class="hide" role="dialog" aria-modal="true" aria-labelledby="acTitle">
+  <div class="acBox">
+    <div class="acIco"><svg class="lu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></div>
+    <h2 id="acTitle">계정 만들기</h2>
+    <p id="acSub"></p>
+    <label id="acNameL">계정 이름<input id="acName" maxlength="20" placeholder="예: 3학년 2반, 이다빈 선생님" autocomplete="off"></label>
+    <label>선생님 번호 (숫자 4~8자리)<input id="acPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off"></label>
+    <label id="acPin2L">한 번 더<input id="acPin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off"></label>
+    <p id="acErr" class="acErr" role="alert"></p>
+    <button id="acGo" class="acMain">만들고 시작하기</button>
+    <button id="acForgot" class="acLink hide">선생님 번호를 잊었어요</button>
+  </div>
+</div>
 <div class="win hide" id="dlg"><div class="panel"><h2 id="dlgTitle"></h2><div id="dlgBody"></div><div id="dlgBtns" class="grid2"></div></div></div>
 <input type="file" id="imgFile" accept="image/*" class="hide">
 <div class="win hide" id="wOpt"><div class="panel">
   <h2>설정 <button class="x" data-close>X</button></h2>
   <h3>모드</h3>
-  <div class="grid2"><button data-mode="kid">어린이 모드</button><button data-mode="adult">어른 모드</button></div>
+  <div class="grid2"><button data-mode="kid">어린이 모드</button><button data-mode="adult">크리에이터 모드</button></div>
   <p class="hint">바꿔도 만든 작품은 그대로예요.</p>
+  <h3>계정 · 폴더 잠금</h3>
+  <p class="hint" id="acInfo"></p>
+  <div class="grid2"><button id="lkToggle">폴더 잠금 사용하기</button><button id="acPinChg">선생님 번호 바꾸기</button></div>
+  <div class="grid2" style="margin-top:8px"><button id="acOut">로그아웃</button></div>
+  <p class="hint">폴더 잠금은 어린이 모드에서만 돼요. 잠금을 켜고 끌 때와, 잠금을 켠 뒤 크리에이터 모드로 바꿀 때 선생님 번호가 필요해요.</p>
   <h3>세계 · 세트장</h3>
   <div class="grid4"><button data-world="white">흰 공간</button><button data-world="field">풀밭</button><button data-world="room">상자 방</button><button data-world="forest">숲</button><button data-world="class">교실</button><button data-world="ship">우주선</button><button data-world="moon">달</button></div>
   <h3>그린 그림 (진짜 물건처럼)</h3>
@@ -687,6 +705,22 @@ body.noblur{--glass:rgba(24,27,40,.66)}
 #edLayers .gname{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:6px;font-size:12px;font-weight:700}
 #edLayers .gname input{min-height:40px;min-width:0;border-radius:10px;border:0;box-shadow:inset 0 0 0 1.5px var(--cline,#ccc);padding:0 10px;font:inherit;font-size:14px;background:#fff;color:#222}
 
+/* ===== 계정 만들기 · 로그인 (배경 · 글자 · 파랑 강조, 여백 8/16/24) ===== */
+#acctScr{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;padding:24px;background:#f5f6f8;color:#1f2333;overflow-y:auto}
+#acctScr .acBox{width:min(400px,100%);display:flex;flex-direction:column;gap:16px}
+#acctScr .acIco{width:48px;height:48px;border-radius:16px;background:#e8ecff;color:#3355ff;display:grid;place-items:center}#acctScr .acIco .lu{width:24px;height:24px}
+#acctScr h2{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em}
+#acctScr p{margin:0;font-size:14px;line-height:1.5;color:#1f2333b3;word-break:keep-all}
+#acctScr label{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:700}
+#acctScr input{min-height:48px;border-radius:16px;border:0;box-shadow:inset 0 0 0 1.5px #d7dae3;padding:0 16px;font:inherit;font-size:17px;background:#fff;color:#1f2333}
+#acctScr input:focus{outline:none;box-shadow:inset 0 0 0 2px #3355ff}
+#acctScr .acErr{color:#c8283f;min-height:21px;font-weight:700}
+#acctScr .acMain{min-height:56px;border-radius:16px;background:#3355ff!important;color:#fff!important;font-size:17px;font-weight:800;border:0!important;outline:0!important;box-shadow:none!important}
+#acctScr .acLink{min-height:44px;background:none!important;border:0!important;outline:0!important;box-shadow:none!important;color:#3355ff!important;font-size:14px;font-weight:700}
+#acctScr .acMain:active,#acctScr .acLink:active{scale:.97}
+/* 잠긴 폴더 */
+#hmGallery .fcard.locked .fstack{display:grid;place-items:center;background:#eef0f5;border-radius:14px;color:#1f2333}#hmGallery .fcard.locked .fstack .lu{width:40px;height:40px;opacity:.7}
+body.adult #hmGallery .fcard.locked .fstack{background:#2c2c2e;color:#f2f2f7}
 /* ===== 모드 고르기 (홈) ===== */
 #hmModeScr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;overflow-y:auto}
 #hmModeScr h2{margin:0;font-size:26px}#hmModeScr>p{margin:0;opacity:.75;font-size:14px;text-align:center}
@@ -3984,7 +4018,7 @@ function dialog(title, body, btns) { // 작은 창: 고른 버튼 이름을 돌�
   return new Promise(res => {
     const el = $('dlg'); $('dlgTitle').textContent = title; $('dlgBody').innerHTML = body;
     $('dlgBtns').innerHTML = btns.map(([k, n, c]) => `<button data-k="${k}" class="${c || ''}">${n}</button>`).join(''); el.classList.remove('hide');
-    const inp = el.querySelector('input'); if (inp) { setTimeout(() => { inp.focus(); inp.select(); }, 60); inp.onkeydown = e => { if (e.key === 'Enter') done('ok'); }; }
+    const inp = el.querySelector('input'); if (inp) { setTimeout(() => { inp.focus(); inp.select(); }, 60); inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) done('ok'); }; }
     function done(k) { el.classList.add('hide'); el.onclick = null; res(k); }
     el.onclick = e => { if (sizePick(e, $('dlgBody'))) return; const b = e.target.closest('button'); if (b?.dataset.pick) { b.parentElement.querySelectorAll('[data-pick]').forEach(x => x.classList.toggle('on', x === b)); return; } if (b?.dataset.k) done(b.dataset.k); else if (e.target === el) done(null); };
   });
@@ -3998,17 +4032,19 @@ async function workMenu(id) {
   if (k === 'png' || k === 'jpg') exportWorks([id], k);
   if (k === 'file') exportWorkFile(id);
   if (k === 'move') {
-    const r = await dialog('어느 폴더로 옮길까요?', folders.length ? '' : '<p class="hint">아직 폴더가 없어요. 갤러리 위의 [+ 새 폴더]로 만들어요.</p>', [...liveFolders().map(f => ['f' + f.id, '📁 ' + esc(f.name), w.folder === f.id ? 'on' : '']), ['no', '취소']]);
+    const r = await dialog('어느 폴더로 옮길까요?', folders.length ? '' : '<p class="hint">아직 폴더가 없어요. 갤러리 위의 [+ 새 폴더]로 만들어요.</p>', [...liveFolders().filter(f => !isLocked(f)).map(f => ['f' + f.id, '📁 ' + esc(f.name), w.folder === f.id ? 'on' : '']), ['no', '취소']]);
     if (r && r !== 'no') { w.folder = r === 'f-' ? null : +r.slice(1); await saveWorks(); renderGallery(); toast('옮겼어요'); }
   }
   if (k === 'trash') { w.trash = Date.now(); await saveWorks(); renderGallery(); toast('휴지통으로 보냈어요. 휴지통에서 되살릴 수 있어요'); }
 }
 async function folderMenu(id) {
   const f = folders.find(x => x.id === id); if (!f) return;
-  const k = await dialog('📁 ' + f.name, '', [['open', '열기', 'on'], ['ren', '이름 바꾸기'], ['del', '휴지통으로 보내기 (30일 안에 되살릴 수 있어요)', 'warn'], ['no', '닫기']]);
+  const k = await dialog('📁 ' + f.name, '', [['open', '열기', 'on'], ['ren', '이름 바꾸기'], ...(lockOn() ? (f.lock ? [['lkchg', '잠금 암호 바꾸기'], ['lkoff', '잠금 풀기']] : [['lkon', '잠그기 (한글 이름 암호)']]) : []), ['del', '휴지통으로 보내기 (30일 안에 되살릴 수 있어요)', 'warn'], ['no', '닫기']]);
   if (k === 'open') { gFolder = id; renderGallery(); }
   if (k === 'ren') { const n = await askName('폴더 이름 바꾸기', f.name, '바꾸기'); if (n) { f.name = n; await saveWorks(); renderGallery(); } }
   if (k === 'del') await trashFolders([id]);
+  if (k === 'lkon' || k === 'lkchg') { const L = await askLockPw(`'${f.name}' 폴더 잠금 암호`, k === 'lkon' ? f.name : ''); if (L) { f.lock = L; await saveWorks(); renderGallery(); toast('잠갔어요. 다음에 들어올 때 암호를 써요', 3000); } }
+  if (k === 'lkoff') { delete f.lock; await saveWorks(); renderGallery(); toast('잠금을 풀었어요'); }
 }
 async function killWorks(ids) { works = works.filter(w => !ids.includes(w.id)); ids.forEach(id => wThumb.delete(id)); if (ids.includes(lastWorkId)) lastWorkId = null; await dbDelK(...ids.flatMap(id => ['w:' + id, 't:' + id])); await saveWorks(); renderGallery(); }
 // 작품을 열지 않고 사진으로: 작품을 잠깐 불러와 마지막으로 보던 화면을 정한 크기로 찍음
@@ -4046,7 +4082,7 @@ $('gTrash').onclick = () => { purgeTrash(); showHome(true, 'trash'); };
 $('gImport').onclick = () => pickImage('gallery');
 $('gSelOn').onclick = () => { if (gFolder === null && gMode !== 'trash') gSelF = new Set(); else gSel = new Set(); renderGallery(); };
 $('gSelOff').onclick = () => { gSel = null; gSelF = null; renderGallery(); };
-$('gSelAll').onclick = () => { if (gSelF) { const all = liveFolders().map(f => f.id); gSelF = new Set(gSelF.size === all.length ? [] : all); return renderGallery(); } const all = works.filter(w => !w.trash && inView(w)).map(w => w.id); gSel = new Set(gSel.size === all.length ? [] : all); renderGallery(); };
+$('gSelAll').onclick = () => { if (gSelF) { const all = liveFolders().filter(f => !isLocked(f)).map(f => f.id); gSelF = new Set(gSelF.size === all.length ? [] : all); return renderGallery(); } const all = works.filter(w => !w.trash && inView(w)).map(w => w.id); gSel = new Set(gSel.size === all.length ? [] : all); renderGallery(); };
 $('gPng').onclick = () => gSel.size ? exportWorks([...gSel], 'png') : toast('작품을 먼저 골라요');
 $('gJpg').onclick = () => gSel.size ? exportWorks([...gSel], 'jpg') : toast('작품을 먼저 골라요');
 $('gEmpty').onclick = async () => { const b = $('gEmpty'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '정말 다 지울까요?'; return; } const tf = folders.filter(f => f.trash).map(f => f.id); folders = folders.filter(f => !f.trash); await killWorks(works.filter(w => w.trash).map(w => w.id)); toast('휴지통을 비웠어요'); };
@@ -4226,9 +4262,9 @@ function openImp(btn) {
 }
 function closeImp() { animHide($('impPop')); }
 function renderImp() {
-  const el = $('impPop'), list = works.filter(w => !w.trash && w.id !== curWork?.id && (impFolder === 'all' || (w.folder ?? null) === (impFolder === 'none' ? null : +impFolder))).sort((a, b) => b.upd - a.upd);
+  const el = $('impPop'), list = works.filter(w => !w.trash && w.id !== curWork?.id && !isLocked(fById(w.folder)) && (impFolder === 'all' || (w.folder ?? null) === (impFolder === 'none' ? null : +impFolder))).sort((a, b) => b.upd - a.upd);
   const kit = SETS[S.world]?.kit || Object.keys(PROPS), props = [...kit, ...Object.keys(PROPS).filter(k => !kit.includes(k))];
-  const chips = liveFolders().length ? `<div class="impChips"><button data-impf="all" class="${impFolder === 'all' ? 'on' : ''}">전체</button>${liveFolders().map(f => `<button data-impf="${f.id}" class="${impFolder === String(f.id) ? 'on' : ''}">📁 ${esc(f.name)}</button>`).join('')}<button data-impf="none" class="${impFolder === 'none' ? 'on' : ''}">폴더 밖</button></div>` : '';
+  const chips = liveFolders().length ? `<div class="impChips"><button data-impf="all" class="${impFolder === 'all' ? 'on' : ''}">전체</button>${liveFolders().filter(f => !isLocked(f)).map(f => `<button data-impf="${f.id}" class="${impFolder === String(f.id) ? 'on' : ''}">📁 ${esc(f.name)}</button>`).join('')}<button data-impf="none" class="${impFolder === 'none' ? 'on' : ''}">폴더 밖</button></div>` : '';
   el.innerHTML = `<div class="impHead"><b>그림 불러오기</b><button class="x" data-impx aria-label="닫기">X</button></div><div class="impTabs"><button data-impt="works" class="${impTab === 'works' ? 'on' : ''}">내 작품</button><button data-impt="props" class="${impTab === 'props' ? 'on' : ''}">소품</button></div>`
     + (impTab === 'works' ? chips + `<div class="impList">${list.map((w, i) => `<button class="impRow" data-imp="${w.id}" style="--i:${Math.min(i, 14)}">${wThumb.get(w.id) ? `<img alt="" src="${wThumb.get(w.id)}">` : '<span class="impNo">미리보기 없음</span>'}<span><b>${esc(w.name)}</b><small>${kindLabel(w)} · ${dstr(w.upd)}</small></span></button>`).join('') || '<p class="hint">불러올 다른 작품이 없어요. 갤러리에서 새 캔버스를 만들어 그려 보세요</p>'}</div><p class="hint">고른 작품의 그림을 복사해서 내 앞에 놓아요. 원래 작품은 그대로예요</p>`
       : `<div class="impProps">${props.map((k, i) => `<button data-prop="${k}" style="--i:${Math.min(i, 14)}"><img alt="" data-th="p:${k}"><span>${PROPS[k].n}</span></button>`).join('')}</div>`);
@@ -4279,7 +4315,7 @@ function setMode(m) {
   uiMode = m; try { localStorage.setItem('gw.mode', m); } catch {}
   document.body.classList.toggle('adult', m === 'adult');
   document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
-  $('hmModeBtn').textContent = (m === 'adult' ? '어른 모드' : '어린이 모드') + ' · 바꾸기';
+  $('hmModeBtn').textContent = (m === 'adult' ? '크리에이터 모드' : '어린이 모드') + ' · 바꾸기';
   closePop(); closeImp(); closePc(); pcSync(); updDot3(); fit();
 }
 // --- 어른 모드: 프로크리에이트처럼 위 막대 · 왼쪽 막대, 글자 없이 아이콘 ---
@@ -4429,19 +4465,21 @@ function ensureFolders() { // 폴더 밖 캔버스는 '내 작품' 폴더로
 }
 const FCOL = ['#ffd84d', '#ff9fc0', '#8fd3ff', '#9be7a6', '#c9b6ff', '#ffbe8a']; // 어린이 모드 폴더 색
 function folderCard(f, i, inTrash) {
+  if (isLocked(f)) return `<div class="fcard locked" data-fid="${f.id}"><div class="fstack"><svg class="lu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div class="wmeta"><b>${esc(f.name)}</b><small>${inTrash ? `잠긴 폴더 · ${daysLeft(f.trash)}일 뒤 영원히 지워져요` : '잠긴 폴더 · 눌러서 이름 쓰기'}</small></div>${gSelF || inTrash ? '' : `<button class="wmore" data-fmore="${f.id}" aria-label="${esc(f.name)} 폴더 메뉴">···</button>`}</div>`;
   const inside = works.filter(w => inTrash ? w.trash && w.tf === f.id : !w.trash && w.folder === f.id).sort((a, b) => b.upd - a.upd), th = inside.map(w => wThumb.get(w.id)).filter(Boolean).slice(0, 3), picked = gSelF?.has(f.id);
   return `<div class="fcard${picked ? ' picked' : ''}" data-fid="${f.id}" style="--fc:${FCOL[i % FCOL.length]}"><div class="fstack">${th.length ? th.map((t, j) => `<img alt="" src="${t}" style="--j:${j}">`).join('') : '<div class="fempty">비어 있어요</div>'}</div>
     <div class="wmeta"><b>${esc(f.name)}</b><small>${inTrash ? `폴더 · 캔버스 ${inside.length}개 · ${daysLeft(f.trash)}일 뒤 영원히 지워져요` : `캔버스 ${inside.length}개`}</small></div>
     ${inTrash ? `<div class="g2"><button data-frest="${f.id}" class="on">되살리기</button><button data-fkill="${f.id}" class="warn">영원히 지우기</button></div>` : gSelF ? `<i class="pick">${picked ? '✔' : ''}</i>` : `<button class="wmore" data-fmore="${f.id}" aria-label="${esc(f.name)} 폴더 메뉴">···</button>`}</div>`;
 }
 function workCard(w, trash) {
+  if (trash && isLocked(fById(w.folder))) return `<div class="wcard" data-wid="${w.id}"><div class="nothumb">잠긴 폴더의 작품</div><div class="wmeta"><b>${esc(w.name)}</b><small>눌러서 폴더 이름을 쓰면 보여요</small></div></div>`;
   return `<div class="wcard${gSel?.has(w.id) ? ' picked' : ''}" data-wid="${w.id}">${wThumb.get(w.id) ? `<img alt="" src="${wThumb.get(w.id)}">` : '<div class="nothumb">열면 미리보기가 생겨요</div>'}
     <div class="wmeta"><b>${esc(w.name)}</b><small>${trash ? `${daysLeft(w.trash)}일 뒤 영원히 지워져요` : `${kindLabel(w)} · ${dstr(w.upd)}`}</small></div>
     ${trash ? `<div class="g2"><button data-wrest="${w.id}" class="on">되살리기</button><button data-wkill="${w.id}" class="warn">영원히 지우기</button></div>` : gSel ? `<i class="pick">${gSel.has(w.id) ? '✔' : ''}</i>` : `<button class="wmore" data-wmore="${w.id}" aria-label="${esc(w.name)} 메뉴">···</button>`}</div>`;
 }
 function renderGallery() {
   const trash = gMode === 'trash', fo = liveFolders().find(f => f.id === gFolder); if (gFolder !== null && !fo) gFolder = null;
-  const top = !trash && gFolder === null; if (top || trash) gSel = null; if (!top) gSelF = null; const sel = gSel || gSelF;
+  const top = !trash && gFolder === null; if (top) ACCT.open.clear(); if (top || trash) gSel = null; /* 맨 위로 나오면 연 폴더를 다시 잠금 */ if (!top) gSelF = null; const sel = gSel || gSelF;
   const lf = liveFolders(), tf = folders.filter(f => f.trash), nT = works.filter(w => w.trash && !tf.some(f => f.id === w.tf)).length + tf.length, loose = works.filter(w => !w.trash && !lf.some(f => f.id === w.folder));
   const list = trash ? works.filter(w => w.trash && !tf.some(f => f.id === w.tf)).sort((a, b) => b.trash - a.trash) : works.filter(w => !w.trash && w.folder === gFolder).sort((a, b) => b.upd - a.upd);
   $('gTitle').textContent = trash ? `휴지통 (${nT})` : top ? '갤러리' : fo.name;
@@ -4467,7 +4505,7 @@ $('gGrid').addEventListener('click', async e => {
 $('gPlus').onclick = () => gFolder === null ? $('gFolderNew').click() : askNew();
 $('gMove').onclick = async () => {
   if (!gSel?.size) return toast('작품을 먼저 골라요');
-  const r = await dialog(`${gSel.size}개를 어느 폴더로 옮길까요?`, '', [...liveFolders().filter(f => f.id !== gFolder).map(f => ['f' + f.id, '📁 ' + esc(f.name)]), ['new', '+ 새 폴더 만들어 옮기기'], ['no', '취소']]);
+  const r = await dialog(`${gSel.size}개를 어느 폴더로 옮길까요?`, '', [...liveFolders().filter(f => f.id !== gFolder && !isLocked(f)).map(f => ['f' + f.id, '📁 ' + esc(f.name)]), ['new', '+ 새 폴더 만들어 옮기기'], ['no', '취소']]);
   if (!r || r === 'no') return; let to;
   if (r === 'new') { const n = await askName('새 폴더', `폴더 ${nextFolderId}`, '만들기'); if (!n) return; folders.push({id: nextFolderId, name: n}); to = nextFolderId++; } else to = +r.slice(1);
   works.forEach(w => { if (gSel.has(w.id)) w.folder = to; }); const n = gSel.size; gSel = null; await saveWorks(); renderGallery(); toast(`${n}개를 옮겼어요`);
@@ -4625,6 +4663,110 @@ $('fzColor').addEventListener('click', e => {
 stage.addEventListener('pointerdown', e => { if (!e.target.closest('#fzColor,[data-fz=color]')) closeColor(); }, true);
 new MutationObserver(() => document.body.classList.toggle('ctxOpen', !$('ctx').classList.contains('hide'))).observe($('ctx'), {attributes: true, attributeFilter: ['class']}); // 변형 창이 열려 있으면 그룹 창은 그 왼쪽에
 
+// ===================== 계정 · 로그인 · 폴더 잠금 (이 기기 안에만 저장) =====================
+// 계정: 처음 한 번 만들어요 (계정 이름 + 선생님 번호). 선생님 번호는 잠금 켜고 끄기, 크리에이터 모드로 바꾸기, 이름을 잊은 학생 폴더 열기에 써요.
+// 폴더 잠금: 설정에서 '폴더 잠금 사용하기'를 켜면 어린이 모드에서 폴더마다 한글 암호(학생 이름)를 걸 수 있어요.
+const ACCT = {a: null, open: new Set()}; // a: {name, s 소금, h 번호 해시, lockOn}, open: 이번에 연 잠긴 폴더 (갤러리 맨 위로 나가면 다시 잠김)
+try { ACCT.a = JSON.parse(localStorage.getItem('gw.acct') || 'null'); } catch {}
+const saveAcct = () => { try { localStorage.setItem('gw.acct', JSON.stringify(ACCT.a)); } catch {} };
+const nrm = t => String(t ?? '').normalize('NFC').replace(/\s+/g, '');
+const isHangul = t => /^[가-힣]+$/.test(nrm(t));
+const newSalt = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, '0')).join('');
+async function hashTxt(t, salt) {
+  const d = new TextEncoder().encode(salt + '|' + nrm(t));
+  if (crypto.subtle) { const b = await crypto.subtle.digest('SHA-256', d); return Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join(''); }
+  let h = 2166136261; for (const c of d) { h ^= c; h = Math.imul(h, 16777619); } return 'f' + (h >>> 0).toString(16);
+}
+const lockOn = () => !!ACCT.a?.lockOn && uiMode !== 'adult'; // 잠금은 어린이 모드에서만
+const fById = id => folders.find(f => f.id === id);
+const isLocked = f => !!f && lockOn() && !!f.lock && !ACCT.open.has(f.id);
+async function checkPin(t) { return !!ACCT.a && /^\d{4,8}$/.test(nrm(t)) && await hashTxt(t, ACCT.a.s) === ACCT.a.h; }
+async function askPin(why) {
+  const k = await dialog('선생님 번호', `<p class="hint">${esc(why)}</p><label class="dlbl">번호<input id="dlgPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off"></label>`, [['no', '취소'], ['ok', '확인', 'on']]);
+  if (k !== 'ok') return false; if (await checkPin($('dlgPin').value)) return true; toast('선생님 번호가 달라요'); return false;
+}
+async function unlockFolder(f) { // 잠긴 폴더 열기: 한글 이름(암호) 또는 선생님 번호
+  for (let tries = 0; tries < 20; tries++) {
+    const k = await dialog(`'${f.name}' 폴더는 잠겨 있어요`, `<label class="dlbl">암호 (한글 이름)<input id="dlgPw" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" lang="ko"></label>`, [['no', '취소'], ['pin', '선생님 번호로 열기'], ['ok', '열기', 'on']]);
+    if (k === 'pin') { if (await askPin(`'${f.name}' 폴더를 열어요`)) { ACCT.open.add(f.id); return true; } return false; }
+    if (k !== 'ok') return false;
+    if (await hashTxt($('dlgPw').value, f.lock.s) === f.lock.h) { ACCT.open.add(f.id); return true; }
+    toast('암호가 달라요. 다시 써 봐요');
+  }
+  return false;
+}
+async function askLockPw(title, name) { // 새 잠금 암호 (한글) 정하기
+  for (;;) {
+    const k = await dialog(title, `<p class="hint">이 폴더를 열 때 쓸 이름을 한글로 써요. 잊어도 선생님 번호로 열 수 있어요.</p><label class="dlbl">암호 (한글 이름)<input id="dlgPw" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" lang="ko" value="${esc(name || '')}"></label>`, [['no', '취소'], ['ok', '잠그기', 'on']]);
+    if (k !== 'ok') return null; const v = $('dlgPw').value;
+    if (isHangul(v)) { const s = newSalt(); return {s, h: await hashTxt(v, s)}; }
+    toast('암호는 한글로만 써요 (예: 김민지)');
+  }
+}
+// --- 계정 만들기 · 로그인 화면 ---
+let acctMode = null;
+function showAcct(mode) {
+  acctMode = mode; const make = mode === 'make', el = $('acctScr');
+  $('acTitle').textContent = make ? '계정 만들기' : '로그인';
+  $('acSub').textContent = make ? '이 태블릿에서 처음 한 번만 만들어요. 선생님 번호는 폴더 잠금을 켜고 끄거나, 이름을 잊은 학생의 폴더를 열 때 써요.' : `${ACCT.a?.name || ''} 계정이에요. 선생님 번호를 쓰고 들어가요.`;
+  $('acNameL').classList.toggle('hide', !make); $('acPin2L').classList.toggle('hide', !make); $('acForgot').classList.toggle('hide', make);
+  $('acGo').textContent = make ? '만들고 시작하기' : '들어가기'; $('acErr').textContent = '';
+  for (const id of ['acName', 'acPin', 'acPin2']) $(id).value = '';
+  el.classList.remove('hide'); setTimeout(() => $(make ? 'acName' : 'acPin').focus(), 80);
+}
+async function acctGo() {
+  const err = t => { $('acErr').textContent = t; }, pin = nrm($('acPin').value);
+  if (acctMode === 'make') {
+    const name = $('acName').value.trim(); if (!name) return err('계정 이름을 써요');
+    if (!/^\d{4,8}$/.test(pin)) return err('선생님 번호는 숫자 4~8자리로 써요');
+    if (pin !== nrm($('acPin2').value)) return err('두 번 쓴 번호가 달라요');
+    const s = newSalt(); ACCT.a = {name: name.slice(0, 20), s, h: await hashTxt(pin, s), lockOn: false, made: Date.now()}; saveAcct();
+  } else if (!await checkPin(pin)) return err('선생님 번호가 달라요');
+  try { localStorage.setItem('gw.in', '1'); } catch {}
+  $('acctScr').classList.add('hide'); acctSync(); if (acctMode === 'make') toast('계정을 만들었어요. 선생님 번호는 잊지 않게 적어 두세요', 3500);
+}
+function acctGate() { if (!ACCT.a) return showAcct('make'); let inn = null; try { inn = localStorage.getItem('gw.in'); } catch {} if (inn !== '1') showAcct('login'); }
+function acctSync() { // 설정 창의 계정 · 잠금 표시
+  const on = !!ACCT.a?.lockOn; $('acInfo').textContent = ACCT.a ? `계정: ${ACCT.a.name}` : '계정이 없어요';
+  $('lkToggle').textContent = on ? '폴더 잠금 사용 중 · 끄기' : '폴더 잠금 사용하기'; $('lkToggle').classList.toggle('on', on);
+}
+$('acGo').onclick = acctGo;
+for (const id of ['acName', 'acPin', 'acPin2']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) acctGo(); });
+$('acForgot').onclick = () => dialog('선생님 번호를 잊었어요', '<p class="hint">선생님 번호는 이 태블릿 안에만 저장돼서 찾아 드릴 수 없어요. 앱 데이터를 지우면 새 계정을 만들 수 있지만, 그러면 이 태블릿의 작품도 함께 지워져요.</p>', [['ok', '알겠어요', 'on']]);
+$('lkToggle').onclick = async () => {
+  if (!ACCT.a) return showAcct('make');
+  const on = !ACCT.a.lockOn; if (!await askPin(on ? '폴더 잠금을 켜요. 어린이 모드에서 폴더마다 한글 이름 암호를 걸 수 있어요.' : '폴더 잠금을 꺼요. 잠긴 폴더도 모두 열려요.')) return;
+  ACCT.a.lockOn = on; saveAcct(); ACCT.open.clear(); acctSync(); if (homeOpen) renderGallery();
+  toast(on ? '폴더 잠금을 켰어요. 폴더의 ··· 메뉴나 새 폴더를 만들 때 잠글 수 있어요' : '폴더 잠금을 껐어요', 3500);
+};
+$('acOut').onclick = async () => {
+  const k = await dialog('로그아웃할까요?', '<p class="hint">다시 들어올 때 선생님 번호가 필요해요. 작품은 그대로 있어요.</p>', [['no', '취소'], ['ok', '로그아웃', 'warn']]);
+  if (k !== 'ok') return; try { localStorage.removeItem('gw.in'); } catch {} closeWins(); if (curWork) await goHome(); showAcct('login');
+};
+$('acPinChg').onclick = async () => {
+  if (!ACCT.a || !await askPin('지금 선생님 번호를 먼저 써요')) return;
+  const k = await dialog('새 선생님 번호', `<label class="dlbl">새 번호 (숫자 4~8자리)<input id="dlgPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password"></label><label class="dlbl">한 번 더<input id="dlgPin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password"></label>`, [['no', '취소'], ['ok', '바꾸기', 'on']]);
+  if (k !== 'ok') return; const a = nrm($('dlgPin').value), b = nrm($('dlgPin2').value);
+  if (!/^\d{4,8}$/.test(a)) return toast('번호는 숫자 4~8자리로 써요'); if (a !== b) return toast('두 번 쓴 번호가 달라요');
+  ACCT.a.s = newSalt(); ACCT.a.h = await hashTxt(a, ACCT.a.s); saveAcct(); toast('선생님 번호를 바꿨어요');
+};
+// --- 갤러리: 잠긴 폴더 막기 (다른 클릭 처리보다 먼저) ---
+$('hmGallery').addEventListener('click', async e => { // 갤러리 쪽에서 먼저 받아 아래 처리로 안 넘어가게
+  if (!lockOn() || !e.target.closest('#gGrid')) return; const b = e.target.closest('button'), fc = e.target.closest('.fcard'), wc = e.target.closest('.wcard');
+  if (fc?.dataset.fid) { const f = fById(+fc.dataset.fid); if (!isLocked(f)) return; e.stopPropagation();
+    if (gSelF) return toast('잠긴 폴더는 열고 나서 지울 수 있어요');
+    if (!await unlockFolder(f)) return;
+    if (gMode === 'trash') return renderGallery();
+    if (b?.dataset.fmore) return folderMenu(f.id); gFolder = f.id; return renderGallery(); }
+  if (wc && gMode === 'trash') { const w = works.find(x => x.id === +wc.dataset.wid), f = fById(w?.folder); if (!isLocked(f)) return; e.stopPropagation(); if (await unlockFolder(f)) renderGallery(); }
+}, true);
+// 새 폴더: 잠금을 켜 두었으면 만들 때 바로 잠글 수 있음
+$('gFolderNew').onclick = async () => {
+  const n = await askName('새 폴더', `폴더 ${nextFolderId}`, '만들기'); if (!n) return; const f = {id: nextFolderId++, name: n};
+  if (lockOn()) { const k = await dialog(`'${n}' 폴더를 잠글까요?`, '<p class="hint">잠그면 한글 이름(암호)을 써야 들어갈 수 있어요.</p>', [['no', '안 잠그기'], ['ok', '잠그기', 'on']]); if (k === 'ok') { const L = await askLockPw(`'${n}' 폴더 잠금 암호`, n); if (L) { f.lock = L; ACCT.open.add(f.id); } } }
+  folders.push(f); await saveWorks(); renderGallery(); if (f.lock) toast('잠갔어요. 다음에 들어올 때 암호를 써요', 3000);
+};
+
 pcReady = true;
 (async () => {
   fit();
@@ -4634,13 +4776,13 @@ pcReady = true;
   buildWorld(); buildSkin(); activeSheet = null;
   setWorld('white'); renderActorList(); resetPlayer(); setColor('#000000'); setTool('pen'); renderPlaneBar();
   requestAnimationFrame(loop);
-  setTool3('transform'); activeArt = null; if (uiMode) setMode(uiMode); showHome(true, uiMode ? 'main' : 'mode');
+  setTool3('transform'); activeArt = null; if (uiMode) setMode(uiMode); showHome(true, uiMode ? 'main' : 'mode'); acctSync(); acctGate();
 })();
 $('bImp').onclick = () => openImp($('bImp')); $('plotTipX').onclick = () => { plotTipOff = true; plotVis(); };
-document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { setMode(b.dataset.mode); if (b.closest('#hmModeScr')) showHome(true, 'main'); });
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = async () => { if (b.dataset.mode === 'adult' && uiMode !== 'adult' && ACCT.a?.lockOn && !await askPin('폴더 잠금을 켜 두었어요. 크리에이터 모드에서는 잠긴 폴더도 다 보여서 선생님 번호가 필요해요.')) return; setMode(b.dataset.mode); if (homeOpen && gMode !== 'main' && gMode !== 'mode') renderGallery(); if (b.closest('#hmModeScr')) showHome(true, 'main'); });
 $('hmModeBtn').onclick = () => showHome(true, 'mode');
 stage.addEventListener('pointerdown', e => { if (!e.target.closest('#impPop,#pcMenu,[data-pc=act],[data-pc=adj],[data-pc=imp],#bImp,[data-fz=menu],[data-fz=imp]')) { closeImp(); closePc(); } }, true);
-window.__app = {get ED() { return ED; }, get place() { return place; }, startPlace: (a, k) => startPlace(a, k), endPlace: () => endPlace(), flipArt: (a, v) => flipArt(a, v), setPlaneMode: m => setPlaneMode(m), get fixP() { return fixP; }, selAction: k => selAction(k), applyFilter: k => applyFilter(k), makeArt: a => { a.id = nextArtId++; S.arts.push(a); return makeArt(a); }, colGather, get colList() { return colList; }, physStep,THREE, worldG, scene, sun, paintCanvas, cam, fit, P, S, rec, pad, B3, ED, SH, SP, undo3, redo3, home: () => ({works, curWork, lastWorkId, homeOpen, gMode}), save: () => save(), anim: () => ({on: animOn, play: animPlay, thumbs}), closePop: () => closePop(), setTool3: t => setTool3(t), get drawTarget() { return drawTarget; }, get drawMode() { return drawMode; }, get activeArt() { return activeArt; }, cam, artBox, get active() { return activeSheet; }, get fly() { return fly; }, get padOpen() { return padOpen; }, get carry() { return carry; }, get me() { return me; }, snapMark: snapMark, get cAct() { return cAct; }, VW, renderer, fxOn: () => fxOn(), shadowCatch, SETS, PROPS, get works() { return works; }, get folders() { return folders; }, saveWorks: () => saveWorks(), get curWork() { return curWork; }, setMode: m => setMode(m), importWork: id => importWork(id), applyFur: a => applyFur(a), selDots, get plotMesh() { return plotMesh; }};
+window.__app = {get ED() { return ED; }, get ACCT() { return ACCT; }, get place() { return place; }, startPlace: (a, k) => startPlace(a, k), endPlace: () => endPlace(), flipArt: (a, v) => flipArt(a, v), setPlaneMode: m => setPlaneMode(m), get fixP() { return fixP; }, selAction: k => selAction(k), applyFilter: k => applyFilter(k), makeArt: a => { a.id = nextArtId++; S.arts.push(a); return makeArt(a); }, colGather, get colList() { return colList; }, physStep,THREE, worldG, scene, sun, paintCanvas, cam, fit, P, S, rec, pad, B3, ED, SH, SP, undo3, redo3, home: () => ({works, curWork, lastWorkId, homeOpen, gMode}), save: () => save(), anim: () => ({on: animOn, play: animPlay, thumbs}), closePop: () => closePop(), setTool3: t => setTool3(t), get drawTarget() { return drawTarget; }, get drawMode() { return drawMode; }, get activeArt() { return activeArt; }, cam, artBox, get active() { return activeSheet; }, get fly() { return fly; }, get padOpen() { return padOpen; }, get carry() { return carry; }, get me() { return me; }, snapMark: snapMark, get cAct() { return cAct; }, VW, renderer, fxOn: () => fxOn(), shadowCatch, SETS, PROPS, get works() { return works; }, get folders() { return folders; }, saveWorks: () => saveWorks(), get curWork() { return curWork; }, setMode: m => setMode(m), importWork: id => importWork(id), applyFur: a => applyFur(a), selDots, get plotMesh() { return plotMesh; }};
 }
 </script>
 <style>#upd{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:100;background:#22b960;color:#fff;text-shadow:none;border-radius:999px;padding:8px 18px;box-shadow:0 8px 24px rgba(34,185,96,.4)}</style>
@@ -4648,7 +4790,7 @@ window.__app = {get ED() { return ED; }, get place() { return place; }, startPla
 <script>
 // 설치형 앱: 오프라인 실행 + 업데이트 안내 (https 주소에서만)
 (() => {
-  const APP_VERSION = '2026-12-27.14';
+  const APP_VERSION = '2026-12-27.15';
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // 그림이 지워지지 않게 저장 공간 유지 요청
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   const btn = document.getElementById('upd');
