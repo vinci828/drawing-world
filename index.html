@@ -1330,6 +1330,7 @@ function applyOp(u, inverse) { // add/del 기록을 되돌리거나 다시 함
   if (u.op === 'xf') { Object.assign(u.t, inverse ? u.before : u.after); applyT(u.t); scheduleSave(); return; }
   if (u.op === 'batch') { (inverse ? [...u.list].reverse() : u.list).forEach(x => applyOp(x, inverse)); return; }
   if (u.op === 'arr') return setStrokes(u.a, inverse ? u.before : u.after);
+  if (u.op === 'eat') { const a = u.a; if (inverse) { Object.assign(a, u.before); if (!S.arts.includes(a)) { S.arts.push(a); artGroup.add(a.group); } applyArt(a); } else { artGroup.remove(a.group); S.arts = S.arts.filter(q => q !== a); if (activeArt === a) activeArt = null; } renderLayers(); scheduleSave(); return; }
   if (u.op === 'pix') { const c = paintCanvas(u.st), g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.drawImage(inverse ? u.before : u.after, 0, 0); paintTouch(u.st); scheduleSave(); return; }
   if (u.op === 'actor') { const a = u.actor; if (inverse) { removeActorMesh(a); S.actors = S.actors.filter(x => x !== a); } else { S.actors.push(a); makeActorMesh(a); } renderActorList(); scheduleSave(); return; }
   if (u.op === 'edit') { for (const it of u.items) { const v = inverse ? it.before : it.after; if (v.full) { for (const k of Object.keys(it.st)) delete it.st[k]; const {full, ...rest} = JSON.parse(JSON.stringify(v)); Object.assign(it.st, rest); } else { it.st.p = v.p.slice(); it.st.c = v.c; } const i = it.a.strokes.indexOf(it.st); if (i >= 0) rebuildStroke(it.a, i); } renderLayers(); scheduleSave(); return; }
@@ -1876,6 +1877,8 @@ const tEnd = e => {
   else if (gest.k === 'actor') { if (gest.moved > 8) scheduleSave(); }
   if (gest.k === 'look' && gest.moved < 10 && tp.size === 0 && tapJump(e.clientX, e.clientY)) { gest = null; return; } // 한 손가락으로 두 번 톡 = 점프
   else if (gest.k === 'look' && !gest.noPick && gest.moved < 10 && !rec.mr && !carry) { // 톡 → 고르기
+    if (P.view === 3 && me && avatarAt(e.clientX, e.clientY)) { charSel = true; activeArt = null; activeSheet = null; ctxSig = ''; gest = null; return; }
+    charSel = false;
     const hit = pickAt(e.clientX, e.clientY);
     if (hit?.art) {
       if (mergeFrom && hit.art !== mergeFrom && S.arts.includes(mergeFrom)) { mergeArts(mergeFrom, hit.art); activeArt = mergeFrom; mergeFrom = null; toast('두 그림을 하나로 합쳤어요'); scheduleSave(); }
@@ -2107,6 +2110,7 @@ function xfPanel(el, t) {
   const SL = (k, n) => `<div class="xfSl"><div class="xfSlTop"><span>${n}</span><output id="xo_${k}">${xfSess[k]}°</output></div><div class="xfSlRow"><button data-act="xfDec" data-k="${k}" aria-label="${n} 줄이기">−</button><input type="range" min="-180" max="180" step="1" value="${xfSess[k]}" data-xf="${k}" aria-label="${n}"><button data-act="xfInc" data-k="${k}" aria-label="${n} 늘리기">+</button></div></div>`;
   const body = xfSess.tab === 'move'
     ? `<p class="hint">손가락으로 끌면 옮겨지고, 두 손가락으로 크기를 바꿔요</p><div class="xfRow">${B('flipH', '좌우 반전')}${B('flipV', '상하 반전')}</div>${SL('ang', '각도')}${SL('turn', '돌리기')}
+       <span class="lbl">내 캐릭터가</span><div class="xfIcons">${B('cEat', '먹기')}${B('cSit', '앉기')}${B('cLie', '눕기')}${B('cRun', '뛰어가기')}</div>
        <span class="lbl">더 하기</span><div class="xfIcons">${B('draw', '이어 그리기')}${B('stamp', '도장')}${B('copy', '복사')}${B('cut', '잘라내기')}${B('merge', '합치기')}${B('split', '나누기')}${B('rm', '지우기', '', 'warn')}</div>`
     : `<p class="hint">${xfSess.tab === 'persp' ? '네 모서리의 파란 점을 끌어서 비스듬하게 비틀어요' : '파란 점들을 끌어서 그림을 휘어요'}</p><div class="xfRow">${B('xfReset', '처음대로')}</div>`;
   el.classList.add('xfp');
@@ -2305,23 +2309,25 @@ let last = performance.now(), frameTick = 0; const UPV = new THREE.Vector3(0, 1,
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   const [kx, kz] = drawMode ? [0, 0] : keyMove(), jx = kx || joy.dx, jz = kz || joy.dy;
-  const [bx, bz] = bounds(), sp = 3.2 * dt, fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), mx = -jz, sx = jx;
+  const [bx, bz] = bounds(), sp = (runOn ? 6 : 3.2) * dt, fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), mx = -jz, sx = jx;
   const top = S.world === 'room' ? ROOM.h - 2 : 40;
   if (P.flyIn > 0 && !P.flyMode) { P.flyMode = true; P.vy = 0; } // 위 화살표를 누르면 바로 날아오름
-  if (P.flyMode && solidOn) { P.y = clamp(P.y + P.flyIn * 4 * dt, 0, top); P.vy = 0; physStep(dt, (fx * mx - fz * sx) * sp, (fz * mx + fx * sx) * sp, bx, bz, true); } // 떠 있는 동안도 그림에 부딪힘
+  const cLock = cAct ? charTick(dt, jx, jz, bx, bz) : false;
+  if (cLock) {}
+  else if (P.flyMode && solidOn) { P.y = clamp(P.y + P.flyIn * 4 * dt, 0, top); P.vy = 0; physStep(dt, (fx * mx - fz * sx) * sp, (fz * mx + fx * sx) * sp, bx, bz, true); } // 떠 있는 동안도 그림에 부딪힘
   else if (P.flyMode || !solidOn) {
     if (P.flyMode) { P.y = clamp(P.y + P.flyIn * 4 * dt, 0, top); if (P.y <= 0 && P.flyIn <= 0) P.flyMode = false; } else { P.vy -= 18 * dt; P.y += P.vy * dt; if (P.y <= 0) { P.y = 0; P.vy = 0; } }
     P.onGround = P.y <= .001; P.sx = P.sz = 0; P.x = clamp(P.x + (fx * mx - fz * sx) * sp, -bx, bx); P.z = clamp(P.z + (fz * mx + fx * sx) * sp, -bz, bz);
   } else physStep(dt, (fx * mx - fz * sx) * sp, (fz * mx + fx * sx) * sp, bx, bz); // 그림에 부딪히고 올라탐 (날 때는 통과)
-  const moving = Math.hypot(jx, jz) > 0.1 || P.sliding; if (moving) P.walk += dt * 9;
+  const moving = Math.hypot(jx, jz) > 0.1 || P.sliding || !!cAct?.walking; if (moving) P.walk += dt * (runOn || cAct?.k === 'run' ? 14 : 9); if (!cAct && Math.hypot(jx, jz) > .1) cYo += (0 - cYo) * Math.min(1, dt * 8);
   const a = 1 - Math.exp(-dt * (P.soft ? 4 : 10));
   P.yaw += (P.tYaw - P.yaw) * Math.min(1, a * 1.6); P.pitch += (P.tPitch - P.pitch) * Math.min(1, a * 1.6);
   if (fly) stepFly(dt);
   else if (!padOpen) { const [dp, dl] = desiredCam(); camPos.lerp(dp, a); camLook.lerp(dl, a); cam.position.copy(camPos); cam.up.lerp(UPV, a).normalize(); cam.lookAt(camLook); }
   if (Math.abs(zoomFov - cam.fov) > .01) { cam.fov += (zoomFov - cam.fov) * a; cam.updateProjectionMatrix(); }
   if (S.world !== 'room') { const g = worldG[S.world === 'white' ? 'white' : 'field'].children[0]; g.position.x = Math.round(cam.position.x / 2) * 2; g.position.z = Math.round(cam.position.z / 2) * 2; }
-  avatar.visible = P.view === 3; avatar.position.set(P.x, P.y, P.z); avatar.rotation.y = P.yaw;
-  P.swing += ((moving ? Math.sin(P.walk) * .7 : 0) - P.swing) * Math.min(1, dt * 12); if (me) poseChar(me, P.swing, P.pitch * .6);
+  avatar.visible = P.view === 3; avatar.position.set(P.x, P.y, P.z); avatar.rotation.y = P.yaw + cYo;
+  P.swing += ((moving ? Math.sin(P.walk) * (runOn || cAct?.k === 'run' ? 1.05 : .7) : 0) - P.swing) * Math.min(1, dt * 12); if (me) { poseChar(me, P.swing, P.pitch * .6); charPose(); }
   if (carry) carryStep(); updArt3D(); updCtx();
   frameTick += dt; const fi = Math.floor(frameTick * 4);
   for (const ac of S.actors) { if (!ac.mesh) continue; ac.mesh.rotation.y = Math.atan2(cam.position.x - ac.mesh.position.x, cam.position.z - ac.mesh.position.z); ac.mesh.material.map = ac.tex[fi % ac.tex.length]; }
@@ -2832,6 +2838,7 @@ const MOVE_UI = () => `<span class="lbl">움직이기 (내가 보는 방향 기�
   <div class="g2">${B('up', '높이 올리기', ARW.up)}${B('down', '높이 내리기', ARW.down)}</div>`;
 function renderCtx() {
   $('ctx').classList.remove('xfp'); if (warp && warp.a !== activeArt) warpCommit();
+  if (charSel && !selT() && !rec.mr && !padOpen && !fly) { const el = $('ctx'); el.classList.remove('hide'); el.innerHTML = `<b>내 캐릭터</b><p class="hint">그림을 고르면 그 그림을 먹거나 위에 앉을 수 있어요</p><div class="g3">${B('cSit', '앉기')}${B('cLie', '눕기')}${B('cEat', '먹기')}${B('cRun', runOn ? '뛰기 끄기' : '뛰기', '', runOn ? 'on' : '')}${B('cWave', '손 흔들기')}${B('cStand', '일어나기')}</div>${B('cClose', '닫기', '', 'wide')}`; return; }
   const el = $('ctx'), t = selT(), show = t && !rec.mr && !padOpen && !fly && ED.tool === 'transform'; el.classList.toggle('hide', !show); if (!show) return;
   if (carry) el.innerHTML = `<b>그림을 들고 있어요</b><p class="hint">걸어가고 둘러보면 그림이 따라와요.</p><div class="g2">${B('small', '작게')}${B('big', '크게')}${B('near', '가까이')}${B('far', '멀리')}</div>${B('drop', '여기 놓기', '', 'on big')}`;
   else if (t.isArt && drawMode) el.innerHTML = `<b>변형: 지금 레이어</b><p class="hint">끌면 옮겨지고, 두 손가락으로 크기를 바꿔요</p><div class="g3">${B('rotL', '왼쪽으로')}${B('rotR', '오른쪽으로')}${B('tiltF', '앞으로')}${B('tiltB', '뒤로')}${B('rollL', '기울이기')}${B('rollR', '반대로')}</div>${B('close', '변형 끝', '', 'on big')}`;
@@ -2844,7 +2851,7 @@ function renderCtx() {
   else el.innerHTML = `<b>고른 종이 그림</b>${B('draw', '종이 그림 고치기', '', 'on big')}<p class="hint">끌면 옮겨지고, 두 손가락으로 크기를 바꿔요</p>
     <div class="g3">${B('rotL', '왼쪽으로')}${B('rotR', '오른쪽으로')}${B('face', '나를 보게')}${B('tiltF', '앞으로')}${B('tiltB', '뒤로')}${B('stand', '세우기')}${B('lay', '눕히기')}${B('rm', '지우기', '', 'warn')}</div>`;
 }
-function updCtx() { const sig = [activeSheet?.id, activeArt?.id, !!carry, !!rec.mr, padOpen, !!fly, drawMode, mergeFrom?.id, ED.tool].join('|'); if (sig !== ctxSig) { ctxSig = sig; renderCtx(); } }
+function updCtx() { const sig = [charSel, runOn, activeSheet?.id, activeArt?.id, !!carry, !!rec.mr, padOpen, !!fly, drawMode, mergeFrom?.id, ED.tool].join('|'); if (sig !== ctxSig) { ctxSig = sig; renderCtx(); } }
 function carryStep() {
   const t = carry.sh, fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
   t.x = P.x + fx * carry.d; t.z = P.z + fz * carry.d; t.yaw = P.yaw + (carry.dyaw || 0);
@@ -2871,7 +2878,94 @@ const STEP = {
   small: t => { t.size = Math.max(t.isArt ? .1 : .6, t.size / 1.04); },
 };
 let hold = null;
+
+// ===================== 내 캐릭터 동작: 고른 그림을 먹기 · 그 위에 앉기 · 눕기 · 뛰어가기 =====================
+const CACT = {cEat: 'eat', cSit: 'sit', cLie: 'lie', cRun: 'run', cWave: 'wave', cStand: 'stand', cClose: 'close'};
+Object.assign(ICO3, {cEat: '<circle cx="12" cy="13.5" r="6.5"/><path d="M12 7c0-2 1-3.5 3-4M9 12.5c.5-1.5 1.5-2.3 3-2.5"/>', cSit: '<circle cx="9" cy="4.5" r="2"/><path d="M9 7v6h6l2 6M9 13l-3 6M5 13h11"/>', cLie: '<circle cx="5" cy="12" r="2"/><path d="M8 12h12M3 17h18M10 12l2-3h4"/>', cRun: '<circle cx="14" cy="4.5" r="2"/><path d="M6 21l4-6 3 2.5 2 3.5M10 15l1.5-6-4 1.5L5 14M11.5 9l3 3.5 4 .5"/><path d="M2 9h3M1 12h3"/>', cWave: '<circle cx="9" cy="6" r="2"/><path d="M9 8v7M6 21l3-6 3 6M9 10.5l-3.5 2.5M9 10.5l5-5"/><path d="M16 3.5c1.5.5 2.5 1.5 3 3"/>', cStand: '<circle cx="12" cy="4.5" r="2"/><path d="M12 7v8M8 21l4-6 4 6M7 10h10"/>', cClose: '<path d="M6 6l12 12M18 6L6 18"/>'});
+let cAct = null, cYo = 0, runOn = false, charSel = false, cFood = null;
+const CK = 1.8 / 32, cAng = a => Math.atan2(Math.sin(a), Math.cos(a));
+function avatarAt(x, y) { toNdc(x, y); return ray.intersectObject(avatar, true)[0] || null; }
+function charDo(k, t) {
+  if (k === 'close') { charSel = false; ctxSig = ''; return; }
+  if (k === 'stand') { standUp(); return; }
+  if (k === 'run' && !t) { runOn = !runOn; ctxSig = ''; return toast(runOn ? '뛰기를 켰어요 · 조이스틱으로 움직이면 빨리 달려요' : '뛰기를 껐어요'); }
+  if (P.view !== 3) { P.view = 3; $('bView').lastChild.textContent = '3인칭'; toast('내 캐릭터가 보이게 3인칭으로 바꿨어요'); }
+  if (P.flyMode) { P.flyMode = false; P.vy = 0; }
+  standUp(true); charSel = false; activeArt = null; activeSheet = null; ctxSig = '';
+  cAct = {k, t, tt: 0, ph: t ? 'go' : k === 'sit' || k === 'lie' ? 'hop' : 'do'};
+  if (t) { // 그림 앞까지 걸어(뛰어)감
+    const b = artBox(t), c = b.getCenter(V(0, 0, 0)), s = b.getSize(V(0, 0, 0)), r = Math.max(s.x, s.z) / 2 + .45; let dx = P.x - c.x, dz = P.z - c.z; const L = Math.hypot(dx, dz);
+    if (L < .01) { dx = Math.sin(P.yaw); dz = Math.cos(P.yaw); } else { dx /= L; dz /= L; }
+    Object.assign(cAct, {b, c, s, goal: V(c.x + dx * (k === 'eat' ? r - .15 : r), 0, c.z + dz * (k === 'eat' ? r - .15 : r)), best: Infinity, stuck: 0});
+    if (L <= r + .05) cAct.ph = k === 'eat' ? 'grab' : k === 'run' ? 'end' : 'hop';
+  } else { cAct.c = V(P.x, P.y, P.z); cAct.s = V(0, 0, 0); cAct.b = null; }
+  cAct.from = V(P.x, P.y, P.z); cAct.yo0 = cYo;
+  if (cAct.ph === 'hop') prepHop();
+}
+function prepHop() { // 앉을·누울 자리 정하기 (그림 위 가운데, 없으면 지금 선 자리)
+  const A = cAct; A.ph = 'hop'; A.tt = 0; A.from = V(P.x, P.y, P.z); A.yo0 = cYo;
+  if (A.t) { A.seat = V(A.c.x, A.b.max.y, A.c.z); if (A.k === 'lie') { const along = A.s.x >= A.s.z ? PI2 / 4 : 0; A.yoT = cAng(along - P.yaw); const d = V(Math.sin(P.yaw + A.yoT), 0, Math.cos(P.yaw + A.yoT)); A.seat.addScaledVector(d, -.85); } else A.yoT = cAng(Math.atan2(-(P.x - A.c.x), -(P.z - A.c.z)) - P.yaw); } // 온 쪽을 바라보고 앉음
+  else { A.seat = V(P.x, P.y, P.z); A.yoT = cYo; }
+}
+const PI2 = Math.PI * 2;
+function charTick(dt, jx, jz, bx, bz) {
+  const A = cAct; if (!A) return false;
+  if (Math.hypot(jx, jz) > .15 && A.ph !== 'eatD') { standUp(); return false; } // 조이스틱을 움직이면 일어나서 다시 걸음
+  A.tt += dt;
+  if (A.ph === 'go') {
+    const dx = A.goal.x - P.x, dz = A.goal.z - P.z, d = Math.hypot(dx, dz), v = (A.k === 'run' ? 5.4 : 2.6) * dt; A.walking = true;
+    cYo = cYo + cAng(Math.atan2(-dx, -dz) - P.yaw - cYo) * Math.min(1, dt * 10);
+    if (d < A.best - .01) { A.best = d; A.stuck = 0; } else A.stuck += dt;
+    if (d <= Math.max(v, .06) || A.stuck > .8 || A.tt > 14) { if (A.stuck > .8 || A.tt > 14) { P.x = A.goal.x; P.z = A.goal.z; } A.walking = false; A.tt = 0; A.ph = A.k === 'eat' ? 'grab' : A.k === 'run' ? 'end' : 'hop'; if (A.ph === 'hop') prepHop(); else cYo = cAng(Math.atan2(P.x - A.c.x, P.z - A.c.z) - P.yaw); return true; }
+    if (solidOn) physStep(dt, dx / d * v, dz / d * v, bx, bz); else { P.x += dx / d * v; P.z += dz / d * v; P.vy -= 18 * dt; P.y = Math.max(0, P.y + P.vy * dt); if (!P.y) P.vy = 0; }
+    return true;
+  }
+  if (A.ph === 'hop') { // 그림 위로 폴짝
+    const k = Math.min(1, A.tt / .55); P.x = A.from.x + (A.seat.x - A.from.x) * k; P.z = A.from.z + (A.seat.z - A.from.z) * k; P.y = A.from.y + (A.seat.y - A.from.y) * k + Math.sin(Math.PI * k) * .45 * (A.t ? 1 : 0); P.vy = 0;
+    cYo = A.yo0 + cAng(A.yoT - A.yo0) * k; if (k >= 1) { A.ph = 'pose'; A.tt = 0; if (A.k === 'sit' || A.k === 'lie') toast(A.k === 'sit' ? '앉았어요 · 조이스틱을 움직이면 일어나요' : '누웠어요 · 조이스틱을 움직이면 일어나요', 2200); } return true;
+  }
+  if (A.ph === 'pose') { P.vy = 0; return true; }
+  if (A.ph === 'grab') { // 그림이 손으로 날아옴 → 냠냠
+    const t = A.t; if (!t || !S.arts.includes(t)) { cAct = null; return false; }
+    if (!A.before) { A.before = xfSnap(t); A.p0 = V(t.x, t.y, t.z); const mx = Math.max(A.s.x, A.s.y, A.s.z, .01); A.sz0 = t.size || 1; A.szT = A.sz0 * Math.min(1, .28 / mx); }
+    if (A.yoE == null) { A.yoE = cYo; } cYo = A.yoE + cAng(2.45 - A.yoE) * Math.min(1, A.tt / .5); // 먹는 모습이 보이게 카메라 쪽으로 비스듬히 돎
+    const k = Math.min(1, A.tt / .5), mouth = mouthPos(), bc = artBox(t).getCenter(V(0, 0, 0)), off = V(t.x, t.y, t.z).sub(bc);
+    t.size = A.sz0 + (A.szT - A.sz0) * k; applyArt(t); const nb = artBox(t).getCenter(V(0, 0, 0)), o2 = V(t.x, t.y, t.z).sub(nb);
+    const tgt = A.p0.clone().sub(off).lerp(mouth, k).add(o2); t.x = tgt.x; t.y = tgt.y; t.z = tgt.z; applyArt(t);
+    if (k >= 1) { A.ph = 'eatD'; A.tt = 0; A.bite = 0; } return true;
+  }
+  if (A.ph === 'do' && A.k === 'eat') { cYo = 2.45; if (!cFood) { cFood = new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 9), new THREE.MeshLambertMaterial({color: '#e53935'})); scene.add(cFood); } A.ph = 'eatD'; A.tt = 0; A.bite = 0; return true; }
+  if (A.ph === 'eatD') { // 세 번 냠냠, 한 입마다 작아짐
+    const bite = Math.floor(A.tt / .7); if (bite > A.bite) { A.bite = bite; if (A.t) { A.t.size *= .62; applyArt(A.t); } else if (cFood) cFood.scale.multiplyScalar(.62); }
+    const m = mouthPos(); if (A.t) { const nb = artBox(A.t).getCenter(V(0, 0, 0)); A.t.x += m.x - nb.x; A.t.y += m.y - nb.y; A.t.z += m.z - nb.z; applyArt(A.t); } else if (cFood) cFood.position.copy(m);
+    if (A.tt >= 2.2) { if (A.t) { const a = A.t; artGroup.remove(a.group); S.arts = S.arts.filter(q => q !== a); undo3.push({op: 'eat', a, before: A.before}); redo3.length = 0; renderLayers(); scheduleSave(); toast('냠냠! 다 먹었어요 · 되돌리기로 다시 꺼낼 수 있어요', 2600); }
+      if (cFood) { scene.remove(cFood); cFood.geometry.dispose(); cFood.material.dispose(); cFood = null; } cAct = null; return false; }
+    return true;
+  }
+  if (A.ph === 'do' && A.k === 'wave') { if (A.tt > 2) { cAct = null; return false; } return true; }
+  if (A.ph === 'end') { cAct = null; return false; }
+  return true;
+}
+function mouthPos() { const y = P.yaw + cYo; return V(P.x - Math.sin(y) * .3, P.y + 1.42, P.z - Math.cos(y) * .3); }
+function standUp(quiet) {
+  if (cAct?.ph === 'grab' || cAct?.ph === 'eatD') { const A = cAct; if (A.t && A.before && S.arts.includes(A.t)) { Object.assign(A.t, A.before); applyArt(A.t); } }
+  if (cFood) { scene.remove(cFood); cFood.geometry.dispose(); cFood.material.dispose(); cFood = null; }
+  const was = cAct?.ph === 'pose'; cAct = null; if (me) { me.grp.position.set(0, 0, 0); me.grp.rotation.set(0, 0, 0); }
+  if (was && !quiet) P.vy = 1.5;
+}
+function charPose() { // 동작 자세를 걷기 자세 위에 덧씌움
+  const g = me.grp, p = me.parts, A = cAct; g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); p.armR.rotation.z = p.armL.rotation.z = 0;
+  if (!A) return;
+  const sitK = A.k === 'sit' ? (A.ph === 'hop' ? Math.min(1, A.tt / .55) : A.ph === 'pose' ? 1 : 0) : 0, lieK = A.k === 'lie' ? (A.ph === 'hop' ? Math.min(1, A.tt / .55) : A.ph === 'pose' ? 1 : 0) : 0;
+  if (sitK) { p.legR.rotation.x = p.legL.rotation.x = -Math.PI / 2 * sitK; p.armR.rotation.x = p.armL.rotation.x = -.35 * sitK; g.position.y = -11 * CK * sitK; }
+  if (lieK) { g.rotation.x = Math.PI / 2 * lieK; g.position.y = 3 * CK * lieK; p.armR.rotation.z = .35 * lieK; p.armL.rotation.z = -.35 * lieK; p.legR.rotation.x = p.legL.rotation.x = 0; p.head.rotation.x = 0; }
+  if (A.k === 'eat' && (A.ph === 'grab' || A.ph === 'eatD')) { const chew = A.ph === 'eatD' ? Math.sin(A.tt * 9) * .25 : 0; p.armR.rotation.x = -2.1 - chew; p.armL.rotation.x = -.3; p.head.rotation.x = .12 + chew * .3; }
+  if (A.k === 'wave') { const up = Math.min(1, A.tt * 5, (2 - A.tt) * 5); p.armR.rotation.z = up * (2.55 + Math.sin(A.tt * 14) * .35); }
+  if (A.k === 'run' && A.ph === 'go') p.head.rotation.x = .15;
+}
+
 function doAct(a, b) {
+  if (CACT[a]) return charDo(CACT[a], selT()?.isArt ? selT() : null);
   const t = selT(); if (!t) return;
   if (a.startsWith('xf')) return xfAct(a, b);
   if (STEP[a]) { STEP[a](t); applyT(t); return; }
@@ -3445,7 +3539,7 @@ function applyAll() {
   requestAnimationFrame(loop);
   setTool3('transform'); activeArt = null; showHome(true, 'main');
 })();
-window.__app = {get place() { return place; }, startPlace: (a, k) => startPlace(a, k), endPlace: () => endPlace(), flipArt: (a, v) => flipArt(a, v), setPlaneMode: m => setPlaneMode(m), get fixP() { return fixP; }, selAction: k => selAction(k), applyFilter: k => applyFilter(k), makeArt: a => { a.id = nextArtId++; S.arts.push(a); return makeArt(a); }, colGather, get colList() { return colList; }, physStep,THREE, worldG, scene, sun, paintCanvas, cam, fit, P, S, rec, pad, B3, ED, SH, SP, undo3, redo3, home: () => ({works, curWork, lastWorkId, homeOpen, gMode}), save: () => save(), anim: () => ({on: animOn, play: animPlay, thumbs}), closePop: () => closePop(), setTool3: t => setTool3(t), get drawTarget() { return drawTarget; }, get drawMode() { return drawMode; }, get activeArt() { return activeArt; }, cam, artBox, get active() { return activeSheet; }, get fly() { return fly; }, get padOpen() { return padOpen; }, get carry() { return carry; }, get me() { return me; }, snapMark: snapMark};
+window.__app = {get place() { return place; }, startPlace: (a, k) => startPlace(a, k), endPlace: () => endPlace(), flipArt: (a, v) => flipArt(a, v), setPlaneMode: m => setPlaneMode(m), get fixP() { return fixP; }, selAction: k => selAction(k), applyFilter: k => applyFilter(k), makeArt: a => { a.id = nextArtId++; S.arts.push(a); return makeArt(a); }, colGather, get colList() { return colList; }, physStep,THREE, worldG, scene, sun, paintCanvas, cam, fit, P, S, rec, pad, B3, ED, SH, SP, undo3, redo3, home: () => ({works, curWork, lastWorkId, homeOpen, gMode}), save: () => save(), anim: () => ({on: animOn, play: animPlay, thumbs}), closePop: () => closePop(), setTool3: t => setTool3(t), get drawTarget() { return drawTarget; }, get drawMode() { return drawMode; }, get activeArt() { return activeArt; }, cam, artBox, get active() { return activeSheet; }, get fly() { return fly; }, get padOpen() { return padOpen; }, get carry() { return carry; }, get me() { return me; }, snapMark: snapMark, get cAct() { return cAct; }};
 }
 </script>
 <style>#upd{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:100;background:#22b960;color:#fff;text-shadow:none;border-radius:999px;padding:8px 18px;box-shadow:0 8px 24px rgba(34,185,96,.4)}</style>
@@ -3453,7 +3547,7 @@ window.__app = {get place() { return place; }, startPlace: (a, k) => startPlace(
 <script>
 // 설치형 앱: 오프라인 실행 + 업데이트 안내 (https 주소에서만)
 (() => {
-  const APP_VERSION = '2026-12-27.2';
+  const APP_VERSION = '2026-12-27.3';
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // 그림이 지워지지 않게 저장 공간 유지 요청
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   const btn = document.getElementById('upd');
