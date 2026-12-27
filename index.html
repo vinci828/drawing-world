@@ -2846,7 +2846,7 @@ function proxyFor(st, o) { // 세운 납작 그림: 앞뒤로 두께 있는 보�
 function colGather() { // 내 가까이에 있는 그림 조각만 (자주 다시 고름)
   const out = [], me = V(P.x, P.y + .9, P.z);
   for (const a of S.arts) {
-    if (!a.group.visible) continue;
+    if (!a.group?.visible) continue; // 불러오는 중인 그림은 건너뜀
     a.objs.forEach((o, i) => {
       const st = a.strokes[i]; if (!o || !o.visible || !st || st.b === 'pencil' || st.b === 'air' || (stroke3 && stroke3.a === a && stroke3.i === i)) return;
       o.updateMatrixWorld(); const px = proxyFor(st, o);
@@ -3991,7 +3991,8 @@ function clearWorld() {
 async function openWork(id) {
   const w = works.find(x => x.id === id); if (!w || w.trash) return;
   if (curWork) await save();
-  clearWorld(); const data = await dbGetK('w:' + id); await loadWorkData(data); useSkin(await folderSkin(w.folder), w.folder != null && fById(w.folder) ? 'sk:' + w.folder : 'me');
+  const sk = await folderSkin(w.folder); // 스킨은 먼저 읽어 둠 (불러오는 중간에 기다리면 그림이 반쯤 만들어진 채로 화면이 돌아감)
+  clearWorld(); const data = await dbGetK('w:' + id); await loadWorkData(data); useSkin(sk, w.folder != null && fById(w.folder) ? 'sk:' + w.folder : 'me');
   curWork = w; lastWorkId = id; saveWorks();
   applyAll(); setView(data?.view); setTool3('transform'); showHome(false);
   toast(`'${w.name}' — 왼쪽에서 브러시를 고르고 허공에 그려 보세요!`, 3000);
@@ -4931,7 +4932,7 @@ window.__app = {get ED() { return ED; }, get HERO() { return HERO; }, get ACCT()
 <script>
 // 설치형 앱: 오프라인 실행 + 업데이트 안내 (https 주소에서만)
 (() => {
-  const APP_VERSION = '2026-12-27.17';
+  const APP_VERSION = '2026-12-27.18';
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // 그림이 지워지지 않게 저장 공간 유지 요청
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   const btn = document.getElementById('upd');
