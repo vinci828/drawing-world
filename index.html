@@ -936,6 +936,9 @@ body.adult .fzTool.on .fzTI{background:rgba(10,132,255,.22)}body:not(.adult) .fz
 /* 왼쪽 막대가 길어져서: 어린이 버튼 조금 낮게, 조이스틱은 맨 아래로 */
 body:not(.adult) .fz button{height:54px}body:not(.adult) #fzL1 .fzCol{height:46px}body:not(.adult) #fzL1 .fzDial{height:50px}body:not(.adult) #fzL2 button{height:48px}
 #joy{bottom:calc(var(--sb) + 14px)!important}
+
+#hmGallery .fcard.picked .fstack{box-shadow:0 0 0 4px #0a84ff;border-radius:14px}#hmGallery .fcard .pick{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:#fff;color:#0a84ff;font-weight:800;box-shadow:0 0 0 2px #0a84ff;z-index:4}
+#hmGallery .fcard .g2,#hmGallery .wcard .g2{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}
 </style>
 <div id="modal" class="hide">
   <div id="modalBox" class="panel">
@@ -3856,6 +3859,7 @@ async function initStore() {
   }
   for (const w of works) { const t = await dbGetK('t:' + w.id); if (t) wThumb.set(w.id, t); }
   if (ensureFolders()) await saveWorks();
+  await purgeTrash();
 }
 function clearWorld() {
   if (animOn) toggleAnim(); closePop(); $('edLayers').classList.add('hide'); if (pcReady) { closeImp(); closePc(); impTab = 'works'; }
@@ -3927,7 +3931,7 @@ function saveImage(type) {
 // --- 홈 · 나의 갤러리 · 폴더 · 휴지통 · 사진으로 한꺼번에 저장 ---
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
 const dstr = t => { const d = new Date(t); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
-let gFolder = null, gSel = null; // gFolder: 지금 들어가 있는 폴더, gSel: 사진 저장할 작품 고르는 중이면 Set
+let gFolder = null, gSel = null, gSelF = null; // gSelF: 갤러리 맨 위에서 고른 폴더 // gFolder: 지금 들어가 있는 폴더, gSel: 사진 저장할 작품 고르는 중이면 Set
 function showHome(on, view) {
   homeOpen = on; $('home').classList.toggle('hide', !on); if (!on) return;
   if (view) gMode = view;
@@ -3953,17 +3957,17 @@ async function workMenu(id) {
   if (k === 'png' || k === 'jpg') exportWorks([id], k);
   if (k === 'file') exportWorkFile(id);
   if (k === 'move') {
-    const r = await dialog('어느 폴더로 옮길까요?', folders.length ? '' : '<p class="hint">아직 폴더가 없어요. 갤러리 위의 [+ 새 폴더]로 만들어요.</p>', [...folders.map(f => ['f' + f.id, '📁 ' + esc(f.name), w.folder === f.id ? 'on' : '']), ['no', '취소']]);
+    const r = await dialog('어느 폴더로 옮길까요?', folders.length ? '' : '<p class="hint">아직 폴더가 없어요. 갤러리 위의 [+ 새 폴더]로 만들어요.</p>', [...liveFolders().map(f => ['f' + f.id, '📁 ' + esc(f.name), w.folder === f.id ? 'on' : '']), ['no', '취소']]);
     if (r && r !== 'no') { w.folder = r === 'f-' ? null : +r.slice(1); await saveWorks(); renderGallery(); toast('옮겼어요'); }
   }
   if (k === 'trash') { w.trash = Date.now(); await saveWorks(); renderGallery(); toast('휴지통으로 보냈어요. 휴지통에서 되살릴 수 있어요'); }
 }
 async function folderMenu(id) {
   const f = folders.find(x => x.id === id); if (!f) return;
-  const k = await dialog('📁 ' + f.name, '', [['open', '열기', 'on'], ['ren', '이름 바꾸기'], ['del', '폴더 지우기 (안의 작품은 휴지통으로)', 'warn'], ['no', '닫기']]);
+  const k = await dialog('📁 ' + f.name, '', [['open', '열기', 'on'], ['ren', '이름 바꾸기'], ['del', '휴지통으로 보내기 (30일 안에 되살릴 수 있어요)', 'warn'], ['no', '닫기']]);
   if (k === 'open') { gFolder = id; renderGallery(); }
   if (k === 'ren') { const n = await askName('폴더 이름 바꾸기', f.name, '바꾸기'); if (n) { f.name = n; await saveWorks(); renderGallery(); } }
-  if (k === 'del') { const now = Date.now(); works.forEach(w => { if (w.folder === id && !w.trash) w.trash = now; }); folders = folders.filter(x => x !== f); if (gFolder === id) gFolder = null; await saveWorks(); renderGallery(); toast('폴더를 지웠어요. 안에 있던 작품은 휴지통에서 되살릴 수 있어요'); }
+  if (k === 'del') await trashFolders([id]);
 }
 async function killWorks(ids) { works = works.filter(w => !ids.includes(w.id)); ids.forEach(id => wThumb.delete(id)); if (ids.includes(lastWorkId)) lastWorkId = null; await dbDelK(...ids.flatMap(id => ['w:' + id, 't:' + id])); await saveWorks(); renderGallery(); }
 // 작품을 열지 않고 사진으로: 작품을 잠깐 불러와 마지막으로 보던 화면을 정한 크기로 찍음
@@ -3997,21 +4001,21 @@ $('hmGal').onclick = () => showHome(true, 'gallery');
 $('gNew').onclick = askNew;
 $('gFolderNew').onclick = async () => { const n = await askName('새 폴더', `폴더 ${nextFolderId}`, '만들기'); if (!n) return; folders.push({id: nextFolderId++, name: n}); await saveWorks(); renderGallery(); };
 $('gBack').onclick = () => { if (gMode === 'trash') return showHome(true, 'gallery'); if (gFolder !== null) { gFolder = null; return renderGallery(); } showHome(true, 'main'); };
-$('gTrash').onclick = () => showHome(true, 'trash');
+$('gTrash').onclick = () => { purgeTrash(); showHome(true, 'trash'); };
 $('gImport').onclick = () => pickImage('gallery');
-$('gSelOn').onclick = () => { gSel = new Set(); renderGallery(); };
-$('gSelOff').onclick = () => { gSel = null; renderGallery(); };
-$('gSelAll').onclick = () => { const all = works.filter(w => !w.trash && inView(w)).map(w => w.id); gSel = new Set(gSel.size === all.length ? [] : all); renderGallery(); };
+$('gSelOn').onclick = () => { if (gFolder === null && gMode !== 'trash') gSelF = new Set(); else gSel = new Set(); renderGallery(); };
+$('gSelOff').onclick = () => { gSel = null; gSelF = null; renderGallery(); };
+$('gSelAll').onclick = () => { if (gSelF) { const all = liveFolders().map(f => f.id); gSelF = new Set(gSelF.size === all.length ? [] : all); return renderGallery(); } const all = works.filter(w => !w.trash && inView(w)).map(w => w.id); gSel = new Set(gSel.size === all.length ? [] : all); renderGallery(); };
 $('gPng').onclick = () => gSel.size ? exportWorks([...gSel], 'png') : toast('작품을 먼저 골라요');
 $('gJpg').onclick = () => gSel.size ? exportWorks([...gSel], 'jpg') : toast('작품을 먼저 골라요');
-$('gEmpty').onclick = async () => { const b = $('gEmpty'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '정말 다 지울까요?'; return; } await killWorks(works.filter(w => w.trash).map(w => w.id)); toast('휴지통을 비웠어요'); };
+$('gEmpty').onclick = async () => { const b = $('gEmpty'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '정말 다 지울까요?'; return; } const tf = folders.filter(f => f.trash).map(f => f.id); folders = folders.filter(f => !f.trash); await killWorks(works.filter(w => w.trash).map(w => w.id)); toast('휴지통을 비웠어요'); };
 $('gGrid').addEventListener('click', async e => {
   const b = e.target.closest('button'), fc = e.target.closest('.fcard');
   if (fc) { if (fc.dataset.trash) return showHome(true, 'trash'); const fid = +fc.dataset.fid; if (b?.dataset.fmore) return folderMenu(fid); gFolder = fid; return renderGallery(); }
   const card = e.target.closest('.wcard'); if (!card) return; const id = +card.dataset.wid;
   if (gSel) { gSel.has(id) ? gSel.delete(id) : gSel.add(id); return renderGallery(); }
   if (b?.dataset.wmore) return workMenu(id);
-  if (b?.dataset.wrest) { const w = works.find(w => w.id === id); w.trash = null; if (!folders.some(f => f.id === w.folder)) w.folder = defaultFolderId(); await saveWorks(); renderGallery(); return toast('작품을 되살렸어요'); }
+  if (b?.dataset.wrest) { const w = works.find(w => w.id === id); w.trash = null; delete w.tf; if (!liveFolders().some(f => f.id === w.folder)) w.folder = defaultFolderId(); await saveWorks(); renderGallery(); return toast('작품을 되살렸어요'); }
   if (b?.dataset.wkill) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '정말 지울까요?'; return; } await killWorks([id]); return toast('영원히 지웠어요'); }
   if (gMode !== 'trash') openWork(id);
 });
@@ -4183,7 +4187,7 @@ function closeImp() { animHide($('impPop')); }
 function renderImp() {
   const el = $('impPop'), list = works.filter(w => !w.trash && w.id !== curWork?.id && (impFolder === 'all' || (w.folder ?? null) === (impFolder === 'none' ? null : +impFolder))).sort((a, b) => b.upd - a.upd);
   const kit = SETS[S.world]?.kit || Object.keys(PROPS), props = [...kit, ...Object.keys(PROPS).filter(k => !kit.includes(k))];
-  const chips = folders.length ? `<div class="impChips"><button data-impf="all" class="${impFolder === 'all' ? 'on' : ''}">전체</button>${folders.map(f => `<button data-impf="${f.id}" class="${impFolder === String(f.id) ? 'on' : ''}">📁 ${esc(f.name)}</button>`).join('')}<button data-impf="none" class="${impFolder === 'none' ? 'on' : ''}">폴더 밖</button></div>` : '';
+  const chips = liveFolders().length ? `<div class="impChips"><button data-impf="all" class="${impFolder === 'all' ? 'on' : ''}">전체</button>${liveFolders().map(f => `<button data-impf="${f.id}" class="${impFolder === String(f.id) ? 'on' : ''}">📁 ${esc(f.name)}</button>`).join('')}<button data-impf="none" class="${impFolder === 'none' ? 'on' : ''}">폴더 밖</button></div>` : '';
   el.innerHTML = `<div class="impHead"><b>그림 불러오기</b><button class="x" data-impx aria-label="닫기">X</button></div><div class="impTabs"><button data-impt="works" class="${impTab === 'works' ? 'on' : ''}">내 작품</button><button data-impt="props" class="${impTab === 'props' ? 'on' : ''}">소품</button></div>`
     + (impTab === 'works' ? chips + `<div class="impList">${list.map((w, i) => `<button class="impRow" data-imp="${w.id}" style="--i:${Math.min(i, 14)}">${wThumb.get(w.id) ? `<img alt="" src="${wThumb.get(w.id)}">` : '<span class="impNo">미리보기 없음</span>'}<span><b>${esc(w.name)}</b><small>${kindLabel(w)} · ${dstr(w.upd)}</small></span></button>`).join('') || '<p class="hint">불러올 다른 작품이 없어요. 갤러리에서 새 캔버스를 만들어 그려 보세요</p>'}</div><p class="hint">고른 작품의 그림을 복사해서 내 앞에 놓아요. 원래 작품은 그대로예요</p>`
       : `<div class="impProps">${props.map((k, i) => `<button data-prop="${k}" style="--i:${Math.min(i, 14)}"><img alt="" data-th="p:${k}"><span>${PROPS[k].n}</span></button>`).join('')}</div>`);
@@ -4362,47 +4366,72 @@ async function askNew() {
 }
 
 // ===================== 갤러리: 폴더를 먼저 만들고 그 안에 캔버스 (프로크리에이트처럼) =====================
-function defaultFolderId() { let f = folders.find(x => x.name === '내 작품'); if (!f) { f = {id: nextFolderId++, name: '내 작품'}; folders.push(f); } return f.id; }
+// ===================== 휴지통: 작품·폴더를 30일 동안 보관하고 되살릴 수 있음 =====================
+const TRASH_DAYS = 30, DAY = 864e5;
+const liveFolders = () => folders.filter(f => !f.trash);
+const daysLeft = t => Math.max(1, Math.ceil((t + TRASH_DAYS * DAY - Date.now()) / DAY));
+async function purgeTrash() { // 30일이 지난 것은 영원히 지움
+  const lim = Date.now() - TRASH_DAYS * DAY, oldF = folders.filter(f => f.trash && f.trash < lim).map(f => f.id), oldW = works.filter(w => w.trash && (w.trash < lim || oldF.includes(w.tf))).map(w => w.id);
+  if (!oldF.length && !oldW.length) return; folders = folders.filter(f => !oldF.includes(f.id)); if (oldW.length) await killWorks(oldW); else await saveWorks();
+}
+async function trashFolders(ids) { // 폴더를 휴지통으로: 안의 작품도 함께 (폴더를 되살리면 같이 돌아옴)
+  const now = Date.now(); let n = 0;
+  for (const id of ids) { const f = folders.find(x => x.id === id); if (!f || f.trash) continue; f.trash = now; n++; works.forEach(w => { if (w.folder === id && !w.trash) { w.trash = now; w.tf = id; } }); }
+  if (ids.includes(gFolder)) gFolder = null; await saveWorks(); renderGallery(); if (n) toast(`폴더 ${n}개를 휴지통으로 보냈어요. ${TRASH_DAYS}일 안에 되살릴 수 있어요`);
+}
+async function restoreFolder(id) { const f = folders.find(x => x.id === id); if (!f) return; f.trash = null; works.forEach(w => { if (w.tf === id) { w.trash = null; delete w.tf; } }); await saveWorks(); renderGallery(); toast(`'${f.name}' 폴더를 되살렸어요`); }
+async function killFolder(id) { const ids = works.filter(w => w.trash && (w.tf === id || w.folder === id)).map(w => w.id); folders = folders.filter(f => f.id !== id); if (ids.length) await killWorks(ids); else { await saveWorks(); renderGallery(); } }
+function defaultFolderId() { let f = folders.find(x => x.name === '내 작품' && !x.trash); if (!f) { f = {id: nextFolderId++, name: '내 작품'}; folders.push(f); } return f.id; }
 function ensureFolders() { // 폴더 밖 캔버스는 '내 작품' 폴더로
-  const loose = works.filter(w => !w.trash && (w.folder == null || !folders.some(f => f.id === w.folder))); if (!loose.length) return false;
+  const loose = works.filter(w => !w.trash && (w.folder == null || !liveFolders().some(f => f.id === w.folder))); if (!loose.length) return false;
   const id = defaultFolderId(); loose.forEach(w => { w.folder = id; }); return true;
 }
 const FCOL = ['#ffd84d', '#ff9fc0', '#8fd3ff', '#9be7a6', '#c9b6ff', '#ffbe8a']; // 어린이 모드 폴더 색
-function folderCard(f, i) {
-  const inside = works.filter(w => !w.trash && w.folder === f.id).sort((a, b) => b.upd - a.upd), th = inside.map(w => wThumb.get(w.id)).filter(Boolean).slice(0, 3);
-  return `<div class="fcard" data-fid="${f.id}" style="--fc:${FCOL[i % FCOL.length]}"><div class="fstack">${th.length ? th.map((t, j) => `<img alt="" src="${t}" style="--j:${j}">`).join('') : '<div class="fempty">비어 있어요</div>'}</div>
-    <div class="wmeta"><b>${esc(f.name)}</b><small>캔버스 ${inside.length}개</small></div><button class="wmore" data-fmore="${f.id}" aria-label="${esc(f.name)} 폴더 메뉴">···</button></div>`;
+function folderCard(f, i, inTrash) {
+  const inside = works.filter(w => inTrash ? w.trash && w.tf === f.id : !w.trash && w.folder === f.id).sort((a, b) => b.upd - a.upd), th = inside.map(w => wThumb.get(w.id)).filter(Boolean).slice(0, 3), picked = gSelF?.has(f.id);
+  return `<div class="fcard${picked ? ' picked' : ''}" data-fid="${f.id}" style="--fc:${FCOL[i % FCOL.length]}"><div class="fstack">${th.length ? th.map((t, j) => `<img alt="" src="${t}" style="--j:${j}">`).join('') : '<div class="fempty">비어 있어요</div>'}</div>
+    <div class="wmeta"><b>${esc(f.name)}</b><small>${inTrash ? `폴더 · 캔버스 ${inside.length}개 · ${daysLeft(f.trash)}일 뒤 영원히 지워져요` : `캔버스 ${inside.length}개`}</small></div>
+    ${inTrash ? `<div class="g2"><button data-frest="${f.id}" class="on">되살리기</button><button data-fkill="${f.id}" class="warn">영원히 지우기</button></div>` : gSelF ? `<i class="pick">${picked ? '✔' : ''}</i>` : `<button class="wmore" data-fmore="${f.id}" aria-label="${esc(f.name)} 폴더 메뉴">···</button>`}</div>`;
 }
 function workCard(w, trash) {
   return `<div class="wcard${gSel?.has(w.id) ? ' picked' : ''}" data-wid="${w.id}">${wThumb.get(w.id) ? `<img alt="" src="${wThumb.get(w.id)}">` : '<div class="nothumb">열면 미리보기가 생겨요</div>'}
-    <div class="wmeta"><b>${esc(w.name)}</b><small>${trash ? '지운 날 ' + dstr(w.trash) : `${kindLabel(w)} · ${dstr(w.upd)}`}</small></div>
+    <div class="wmeta"><b>${esc(w.name)}</b><small>${trash ? `${daysLeft(w.trash)}일 뒤 영원히 지워져요` : `${kindLabel(w)} · ${dstr(w.upd)}`}</small></div>
     ${trash ? `<div class="g2"><button data-wrest="${w.id}" class="on">되살리기</button><button data-wkill="${w.id}" class="warn">영원히 지우기</button></div>` : gSel ? `<i class="pick">${gSel.has(w.id) ? '✔' : ''}</i>` : `<button class="wmore" data-wmore="${w.id}" aria-label="${esc(w.name)} 메뉴">···</button>`}</div>`;
 }
 function renderGallery() {
-  const trash = gMode === 'trash', fo = folders.find(f => f.id === gFolder); if (gFolder !== null && !fo) gFolder = null;
-  const top = !trash && gFolder === null; if (top || trash) gSel = null;
-  const nT = works.filter(w => w.trash).length, loose = works.filter(w => !w.trash && !folders.some(f => f.id === w.folder));
-  const list = trash ? works.filter(w => w.trash).sort((a, b) => b.trash - a.trash) : works.filter(w => !w.trash && w.folder === gFolder).sort((a, b) => b.upd - a.upd);
-  $('gTitle').textContent = trash ? `휴지통 (${list.length})` : top ? '갤러리' : fo.name;
-  $('gPill').classList.toggle('hide', !!gSel || trash); $('gSelOn').classList.toggle('hide', top);
-  $('gPlus').classList.toggle('hide', !!gSel || trash); $('gPlus').setAttribute('aria-label', top ? '새 폴더 만들기' : '새 캔버스 만들기'); $('gPlus').title = top ? '새 폴더' : '새 캔버스';
-  $('gSelBar').classList.toggle('hide', !gSel); $('gSelN').textContent = gSel ? `${gSel.size}개 고름` : '';
-  $('gEmpty').classList.toggle('hide', !trash || !list.length); $('gEmpty').textContent = '휴지통 비우기'; delete $('gEmpty').dataset.sure;
-  $('gHint').textContent = trash ? '휴지통의 작품은 되살릴 수 있어요. 영원히 지우면 다시 볼 수 없어요.' : top ? '폴더를 눌러 들어가요. 오른쪽 위 + 로 새 폴더를 만들어요.' : gSel ? '작품을 눌러 고른 뒤 아래 일을 골라요.' : '+ 로 새 캔버스를 만들어요. ··· 로 이름 바꾸기, 다른 폴더로 옮기기를 해요.';
+  const trash = gMode === 'trash', fo = liveFolders().find(f => f.id === gFolder); if (gFolder !== null && !fo) gFolder = null;
+  const top = !trash && gFolder === null; if (top || trash) gSel = null; if (!top) gSelF = null; const sel = gSel || gSelF;
+  const lf = liveFolders(), tf = folders.filter(f => f.trash), nT = works.filter(w => w.trash && !tf.some(f => f.id === w.tf)).length + tf.length, loose = works.filter(w => !w.trash && !lf.some(f => f.id === w.folder));
+  const list = trash ? works.filter(w => w.trash && !tf.some(f => f.id === w.tf)).sort((a, b) => b.trash - a.trash) : works.filter(w => !w.trash && w.folder === gFolder).sort((a, b) => b.upd - a.upd);
+  $('gTitle').textContent = trash ? `휴지통 (${nT})` : top ? '갤러리' : fo.name;
+  $('gPill').classList.toggle('hide', !!sel || trash);
+  $('gPlus').classList.toggle('hide', !!sel || trash); $('gPlus').setAttribute('aria-label', top ? '새 폴더 만들기' : '새 캔버스 만들기'); $('gPlus').title = top ? '새 폴더' : '새 캔버스';
+  $('gSelBar').classList.toggle('hide', !sel); $('gSelN').textContent = sel ? `${sel.size}개 고름` : ''; for (const id of ['gMove', 'gPng', 'gJpg']) $(id).classList.toggle('hide', !!gSelF);
+  $('gEmpty').classList.toggle('hide', !trash || !nT); $('gEmpty').textContent = '휴지통 비우기'; delete $('gEmpty').dataset.sure;
+  $('gHint').textContent = trash ? `휴지통에 넣은 작품과 폴더는 ${TRASH_DAYS}일 동안 보관돼요. 그 안에 되살릴 수 있고, 지나면 영원히 지워져요.` : gSelF ? '지울 폴더를 눌러 고른 뒤 [휴지통]을 눌러요. 폴더 안 캔버스도 함께 휴지통으로 가요.' : top ? '폴더를 눌러 들어가요. 오른쪽 위 + 로 새 폴더를 만들어요.' : gSel ? '작품을 눌러 고른 뒤 할 일을 골라요.' : '+ 로 새 캔버스를 만들어요. ··· 로 이름 바꾸기, 다른 폴더로 옮기기를 해요.';
   $('gGrid').classList.toggle('gTop', top);
-  $('gGrid').innerHTML = top ? folders.map(folderCard).join('') + loose.map(w => workCard(w)).join('') + (nT ? `<div class="fcard tcard" data-trash="1"><div class="fstack"><div class="fempty">🗑</div></div><div class="wmeta"><b>휴지통</b><small>작품 ${nT}개</small></div></div>` : '')
-      + (folders.length ? '' : '<p class="gempty">아직 폴더가 없어요. 오른쪽 위 + 를 눌러 첫 폴더를 만들어요.</p>')
-    : list.map(w => workCard(w, trash)).join('') || `<p class="gempty">${trash ? '휴지통이 비어 있어요' : '폴더가 비어 있어요. 오른쪽 위 + 를 눌러 새 캔버스를 만들어요.'}</p>`;
+  $('gGrid').innerHTML = top ? lf.map((f, i) => folderCard(f, i)).join('') + loose.map(w => workCard(w)).join('') + (gSelF ? '' : `<div class="fcard tcard" data-trash="1"><div class="fstack"><div class="fempty">🗑</div></div><div class="wmeta"><b>휴지통</b><small>${nT ? `${nT}개 · ${TRASH_DAYS}일 동안 보관` : '비어 있어요'}</small></div></div>`)
+      + (lf.length ? '' : '<p class="gempty">아직 폴더가 없어요. 오른쪽 위 + 를 눌러 첫 폴더를 만들어요.</p>')
+    : trash ? (tf.map((f, i) => folderCard(f, i, true)).join('') + list.map(w => workCard(w, true)).join('') || '<p class="gempty">휴지통이 비어 있어요</p>')
+    : list.map(w => workCard(w)).join('') || '<p class="gempty">폴더가 비어 있어요. 오른쪽 위 + 를 눌러 새 캔버스를 만들어요.</p>';
 }
+// 맨 위에서 폴더 고르기 · 휴지통의 폴더 되살리기/지우기 (기존 작품 처리보다 먼저)
+$('gGrid').addEventListener('click', async e => {
+  const b = e.target.closest('button'), fc = e.target.closest('.fcard'); if (!fc) return;
+  if (gMode === 'trash' && fc.dataset.fid) { e.stopPropagation(); const id = +fc.dataset.fid;
+    if (b?.dataset.frest) return restoreFolder(id);
+    if (b?.dataset.fkill) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '정말 지울까요?'; return; } await killFolder(id); return toast('영원히 지웠어요'); } return; }
+  if (gSelF) { e.stopPropagation(); if (fc.dataset.fid) { const id = +fc.dataset.fid; gSelF.has(id) ? gSelF.delete(id) : gSelF.add(id); renderGallery(); } }
+}, true);
 $('gPlus').onclick = () => gFolder === null ? $('gFolderNew').click() : askNew();
 $('gMove').onclick = async () => {
   if (!gSel?.size) return toast('작품을 먼저 골라요');
-  const r = await dialog(`${gSel.size}개를 어느 폴더로 옮길까요?`, '', [...folders.filter(f => f.id !== gFolder).map(f => ['f' + f.id, '📁 ' + esc(f.name)]), ['new', '+ 새 폴더 만들어 옮기기'], ['no', '취소']]);
+  const r = await dialog(`${gSel.size}개를 어느 폴더로 옮길까요?`, '', [...liveFolders().filter(f => f.id !== gFolder).map(f => ['f' + f.id, '📁 ' + esc(f.name)]), ['new', '+ 새 폴더 만들어 옮기기'], ['no', '취소']]);
   if (!r || r === 'no') return; let to;
   if (r === 'new') { const n = await askName('새 폴더', `폴더 ${nextFolderId}`, '만들기'); if (!n) return; folders.push({id: nextFolderId, name: n}); to = nextFolderId++; } else to = +r.slice(1);
   works.forEach(w => { if (gSel.has(w.id)) w.folder = to; }); const n = gSel.size; gSel = null; await saveWorks(); renderGallery(); toast(`${n}개를 옮겼어요`);
 };
-$('gDel').onclick = async () => { if (!gSel?.size) return toast('작품을 먼저 골라요'); const n = gSel.size, now = Date.now(); works.forEach(w => { if (gSel.has(w.id)) w.trash = now; }); gSel = null; await saveWorks(); renderGallery(); toast(`${n}개를 휴지통으로 보냈어요`); };
+$('gDel').onclick = async () => { if (gSelF) { if (!gSelF.size) return toast('폴더를 먼저 골라요'); const ids = [...gSelF]; gSelF = null; return trashFolders(ids); } if (!gSel?.size) return toast('작품을 먼저 골라요'); const n = gSel.size, now = Date.now(); works.forEach(w => { if (gSel.has(w.id)) w.trash = now; }); gSel = null; await saveWorks(); renderGallery(); toast(`${n}개를 휴지통으로 보냈어요. ${TRASH_DAYS}일 안에 되살릴 수 있어요`); };
 // 가져오기: 다른 기기에서 '작품 파일로 저장'한 파일
 $('gFileImp').onclick = () => { $('gFileIn').value = ''; $('gFileIn').click(); };
 $('gFileIn').onchange = async () => { const f = $('gFileIn').files[0]; if (f) await importWorkFile(f); };
@@ -4570,7 +4599,7 @@ $('bImp').onclick = () => openImp($('bImp')); $('plotTipX').onclick = () => { pl
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { setMode(b.dataset.mode); if (b.closest('#hmModeScr')) showHome(true, 'main'); });
 $('hmModeBtn').onclick = () => showHome(true, 'mode');
 stage.addEventListener('pointerdown', e => { if (!e.target.closest('#impPop,#pcMenu,[data-pc=act],[data-pc=adj],[data-pc=imp],#bImp,[data-fz=menu],[data-fz=imp]')) { closeImp(); closePc(); } }, true);
-window.__app = {get place() { return place; }, startPlace: (a, k) => startPlace(a, k), endPlace: () => endPlace(), flipArt: (a, v) => flipArt(a, v), setPlaneMode: m => setPlaneMode(m), get fixP() { return fixP; }, selAction: k => selAction(k), applyFilter: k => applyFilter(k), makeArt: a => { a.id = nextArtId++; S.arts.push(a); return makeArt(a); }, colGather, get colList() { return colList; }, physStep,THREE, worldG, scene, sun, paintCanvas, cam, fit, P, S, rec, pad, B3, ED, SH, SP, undo3, redo3, home: () => ({works, curWork, lastWorkId, homeOpen, gMode}), save: () => save(), anim: () => ({on: animOn, play: animPlay, thumbs}), closePop: () => closePop(), setTool3: t => setTool3(t), get drawTarget() { return drawTarget; }, get drawMode() { return drawMode; }, get activeArt() { return activeArt; }, cam, artBox, get active() { return activeSheet; }, get fly() { return fly; }, get padOpen() { return padOpen; }, get carry() { return carry; }, get me() { return me; }, snapMark: snapMark, get cAct() { return cAct; }, VW, renderer, fxOn: () => fxOn(), shadowCatch, SETS, PROPS, get works() { return works; }, get curWork() { return curWork; }, setMode: m => setMode(m), importWork: id => importWork(id), applyFur: a => applyFur(a), selDots, get plotMesh() { return plotMesh; }};
+window.__app = {get place() { return place; }, startPlace: (a, k) => startPlace(a, k), endPlace: () => endPlace(), flipArt: (a, v) => flipArt(a, v), setPlaneMode: m => setPlaneMode(m), get fixP() { return fixP; }, selAction: k => selAction(k), applyFilter: k => applyFilter(k), makeArt: a => { a.id = nextArtId++; S.arts.push(a); return makeArt(a); }, colGather, get colList() { return colList; }, physStep,THREE, worldG, scene, sun, paintCanvas, cam, fit, P, S, rec, pad, B3, ED, SH, SP, undo3, redo3, home: () => ({works, curWork, lastWorkId, homeOpen, gMode}), save: () => save(), anim: () => ({on: animOn, play: animPlay, thumbs}), closePop: () => closePop(), setTool3: t => setTool3(t), get drawTarget() { return drawTarget; }, get drawMode() { return drawMode; }, get activeArt() { return activeArt; }, cam, artBox, get active() { return activeSheet; }, get fly() { return fly; }, get padOpen() { return padOpen; }, get carry() { return carry; }, get me() { return me; }, snapMark: snapMark, get cAct() { return cAct; }, VW, renderer, fxOn: () => fxOn(), shadowCatch, SETS, PROPS, get works() { return works; }, get folders() { return folders; }, saveWorks: () => saveWorks(), get curWork() { return curWork; }, setMode: m => setMode(m), importWork: id => importWork(id), applyFur: a => applyFur(a), selDots, get plotMesh() { return plotMesh; }};
 }
 </script>
 <style>#upd{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:100;background:#22b960;color:#fff;text-shadow:none;border-radius:999px;padding:8px 18px;box-shadow:0 8px 24px rgba(34,185,96,.4)}</style>
@@ -4578,7 +4607,7 @@ window.__app = {get place() { return place; }, startPlace: (a, k) => startPlace(
 <script>
 // 설치형 앱: 오프라인 실행 + 업데이트 안내 (https 주소에서만)
 (() => {
-  const APP_VERSION = '2026-12-27.11';
+  const APP_VERSION = '2026-12-27.12';
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // 그림이 지워지지 않게 저장 공간 유지 요청
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   const btn = document.getElementById('upd');
