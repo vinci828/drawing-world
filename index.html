@@ -1632,7 +1632,21 @@ function makeArt(a) { // a: {id, x,y,z, yaw, tilt, roll, size, strokes:[...]}
 }
 function applyArt(a) { a.group.position.set(a.x, a.y, a.z); a.group.rotation.set(a.tilt || 0, a.yaw || 0, a.roll || 0); a.group.scale.setScalar(a.size || 1); a.group.updateMatrixWorld(true); a.box = null; }
 function shadowFlags(o, st) { if (o) o.traverse(x => { if (x.isMesh) { x.castShadow = st.o >= .5 && st.b !== 'marker' && st.b !== 'neon'; x.receiveShadow = !!st.sh || st.b === 'bead' || st.b === 'dot' || st.b === 'shape' || st.b === 'mesh'; } }); return o; }
-function rebuildStroke(a, i) { if (a.objs[i]) { a.group.remove(a.objs[i]); disposeObj(a.objs[i]); } a.objs[i] = shadowFlags(strokeObject(a.strokes[i]), a.strokes[i]); if (typeof furReady !== 'undefined' && furReady) furHook(a.objs[i], a.strokes[i], a); if (a.objs[i]) a.group.add(a.objs[i]); a.box = null; }
+const snapC = {sig: '', m: new WeakMap()}; // 선 점들의 화면 위치 기억 (카메라·그룹·선이 그대로면 다시 계산하지 않음)
+function rebuildStroke(a, i) { snapC.m.delete(a.strokes[i]); if (a.objs[i]) { a.group.remove(a.objs[i]); disposeObj(a.objs[i]); } a.objs[i] = shadowFlags(strokeObject(a.strokes[i]), a.strokes[i]); if (typeof furReady !== 'undefined' && furReady) furHook(a.objs[i], a.strokes[i], a); if (a.objs[i]) a.group.add(a.objs[i]); a.box = null; }
+// 그리는 중: 선 전체를 화면마다 새로 만들지 않고, 앞부분은 조각으로 굳혀 두고 끝부분만 새로 만듦 (긴 선도 가볍게). 손을 떼면 endStroke3에서 한 덩어리로 다시 만듦
+const LIVE_CH = 36, LIVE_B = new Set(['round', 'square', 'diamond', 'marker', 'neon', 'flat', 'fur', 'pencil', 'air', 'bead']);
+function liveStroke(s) {
+  const a = s.a, i = s.i, st = a.strokes[i], n = st.p.length / 4;
+  if (!LIVE_B.has(st.b) || ['line', 'circle', 'oval', 'shape'].includes(s.ruler)) return rebuildStroke(a, i);
+  let L = s.live;
+  if (!L || a.objs[i] !== L.g) { if (a.objs[i]) { a.group.remove(a.objs[i]); disposeObj(a.objs[i]); } L = s.live = {g: new THREE.Group(), b: 0, tail: null}; a.objs[i] = L.g; a.group.add(L.g); }
+  const part = (from, to, ts, te) => { const o = strokeObject({...st, p: st.p.slice(from * 4, (to + 1) * 4), ...(ts ? {ts: 1} : {}), ...(te ? {te: 1} : {})}); if (!o) return null; shadowFlags(o, st); if (o.isMesh && !o.isInstancedMesh && o.material.transparent) Object.assign(o.material, {stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp}); /* 반투명 선: 조각이 겹친 곳이 진해지지 않게 한 번만 칠함 */ if (typeof furReady !== 'undefined' && furReady) furHook(o, st, a); L.g.add(o); return o; };
+  while (n - 1 - L.b > LIVE_CH + 6) { part(Math.max(0, L.b - 1), L.b + LIVE_CH, L.b > 0, true); L.b += LIVE_CH; } // 조각끼리 한 마디씩 겹쳐 틈이 안 보이게
+  if (L.tail) { L.g.remove(L.tail); disposeObj(L.tail); L.tail = null; }
+  if (n - 1 > L.b || n === 1) L.tail = part(Math.max(0, L.b - 1), n - 1, L.b > 0, false);
+  a.box = null;
+}
 function removeArt(a) { artGroup.remove(a.group); disposeObj(a.group); S.arts = S.arts.filter(x => x !== a); if (activeArt === a) activeArt = null; if (drawTarget === a) drawTarget = null; }
 function artBox(a) { // 월드 좌표 상자 (고르기·노란 상자 표시용)
   if (a.box) return a.box; const lb = new THREE.Box3();
@@ -1696,15 +1710,21 @@ const SNAP_LINES = ['round', 'square', 'diamond', 'fur', 'flat', 'marker', 'neon
 function snapNear(x, y, skip, peek) {
   const r = cv3.getBoundingClientRect(), z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1, limE = 18 * z, limL = 11 * z, v = V(0, 0, 0); let best = null, bestL = null;
   const scr = w => { v.copy(w).project(cam); if (v.z > 1 || v.z < -1) return null; return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height, w.distanceTo(cam.position)]; };
-  for (const a of S.arts) { if (!artOn(a)) continue; a.group.updateMatrixWorld(); const W = a.group.matrixWorld;
-    a.strokes.forEach((st, i) => { if (!SNAP_LINES.includes(st.b) || !st.p.length) return; const n = st.p.length / 4, pt = j => V(st.p[j * 4], st.p[j * 4 + 1], st.p[j * 4 + 2]).applyMatrix4(W), mine = skip && skip.a === a && skip.i === i;
-      const ends = mine ? [[0, 's']] : [[0, 's'], [n - 1, 'e']]; // 지금 그리는 선은 시작점에만 (모양 닫기)
-      for (const [j, end] of ends) { const w = pt(j), q = scr(w); if (!q) continue; const d = Math.hypot(q[0] - x, q[1] - y) - (mine ? 4 : 0) + q[2] * .02; if (d < limE && (!best || d < best.d)) best = {d, w, a, st, end}; }
-      if (mine || best || n < 2 || st.b === 'fill' || st.b === 'dot') return; // 선 가운데에도 붙음 (끝이 없을 때만)
-      let prev = scr(pt(0)), pw = pt(0);
-      for (let j = 1; j < n; j++) { const cw = pt(j), cq = scr(cw); if (prev && cq) { const bx = cq[0] - prev[0], by = cq[1] - prev[1], L2 = bx * bx + by * by, t = L2 ? clamp(((x - prev[0]) * bx + (y - prev[1]) * by) / L2, 0, 1) : 0, d = Math.hypot(prev[0] + bx * t - x, prev[1] + by * t - y) + (prev[2] + (cq[2] - prev[2]) * t) * .02;
-          if (d < limL && (!bestL || d < bestL.d)) bestL = {d, w: pw.clone().lerp(cw, t), a, st}; }
-        prev = cq; pw = cw; } }); }
+  cam.updateMatrixWorld(); const sig = [...cam.matrixWorld.elements, ...cam.projectionMatrix.elements].map(e => Math.round(e * 1e4)).join() + [r.left, r.top, r.width, r.height].join(); // 카메라가 아주 조금 떨리는 것은 무시 if (sig !== snapC.sig) { snapC.sig = sig; snapC.m = new WeakMap(); }
+  const pts = (st, W, ws, n) => { let e = snapC.m.get(st); if (e && e.n === n && e.ws === ws) return e;
+    const q = new Float32Array(n * 3), w = new Float32Array(n * 3), u = V(0, 0, 0);
+    for (let j = 0; j < n; j++) { u.set(st.p[j * 4], st.p[j * 4 + 1], st.p[j * 4 + 2]).applyMatrix4(W); w[j * 3] = u.x; w[j * 3 + 1] = u.y; w[j * 3 + 2] = u.z; const d = u.distanceTo(cam.position); u.project(cam);
+      if (u.z > 1 || u.z < -1) q[j * 3] = NaN; else { q[j * 3] = r.left + (u.x + 1) / 2 * r.width; q[j * 3 + 1] = r.top + (1 - u.y) / 2 * r.height; q[j * 3 + 2] = d; } }
+    e = {n, ws, q, w}; snapC.m.set(st, e); return e; };
+  for (const a of S.arts) { if (!artOn(a)) continue; a.group.updateMatrixWorld(); const W = a.group.matrixWorld, ws = W.elements.join();
+    a.strokes.forEach((st, i) => { if (!SNAP_LINES.includes(st.b) || !st.p.length) return; const n = st.p.length / 4, mine = skip && skip.a === a && skip.i === i;
+      if (mine) { const w = V(st.p[0], st.p[1], st.p[2]).applyMatrix4(W), q = scr(w); if (q) { const d = Math.hypot(q[0] - x, q[1] - y) - 4 + q[2] * .02; if (d < limE && (!best || d < best.d)) best = {d, w, a, st, end: 's'}; } return; } // 지금 그리는 선은 시작점에만 (모양 닫기)
+      const E = pts(st, W, ws, n), Q = E.q, Wp = E.w, wAt = j => V(Wp[j * 3], Wp[j * 3 + 1], Wp[j * 3 + 2]);
+      for (const [j, end] of [[0, 's'], [n - 1, 'e']]) { if (Number.isNaN(Q[j * 3])) continue; const d = Math.hypot(Q[j * 3] - x, Q[j * 3 + 1] - y) + Q[j * 3 + 2] * .02; if (d < limE && (!best || d < best.d)) best = {d, w: wAt(j), a, st, end}; }
+      if (best || n < 2 || st.b === 'fill' || st.b === 'dot') return; // 선 가운데에도 붙음 (끝이 없을 때만)
+      for (let j = 1; j < n; j++) { const p0 = (j - 1) * 3, p1 = j * 3; if (Number.isNaN(Q[p0]) || Number.isNaN(Q[p1])) continue;
+        const bx = Q[p1] - Q[p0], by = Q[p1 + 1] - Q[p0 + 1], L2 = bx * bx + by * by, t = L2 ? clamp(((x - Q[p0]) * bx + (y - Q[p0 + 1]) * by) / L2, 0, 1) : 0, d = Math.hypot(Q[p0] + bx * t - x, Q[p0 + 1] + by * t - y) + (Q[p0 + 2] + (Q[p1 + 2] - Q[p0 + 2]) * t) * .02;
+        if (d < limL && (!bestL || d < bestL.d)) bestL = {d, w: wAt(j - 1).lerp(wAt(j), t), a, st}; } }); }
   const hit = best || bestL; if (!hit) return null;
   if (!peek && hit.end && hit.st.tp && !(hit.end === 's' ? hit.st.ts : hit.st.te)) { hit.st[hit.end === 's' ? 'ts' : 'te'] = 1; const i = hit.a.strokes.indexOf(hit.st); if (i >= 0) rebuildStroke(hit.a, i); } // 이어 붙인 선 끝도 가늘지 않게
   return hit.w.clone();
@@ -1960,7 +1980,7 @@ function updArt3D() {
   selBox.visible = !!activeArt && !rec.mr && activeArt.strokes.length > 0 && !warp; if (selBox.visible) selBox.box.copy(artBox(activeArt)); if (pcReady) selFx();
   const show = (ED.tool === 'brush' || ED.tool === 'shape') && !rec.mr && !padOpen;
   if (spAct && (ED.tool === 'rub' || SP.mode !== 'push') && tp.size === 1 && (spAct.f = (spAct.f || 0) + 1) % 3 === 0) spApply(spAct.x, spAct.y, 0, 0); // 누르고 있으면 계속 부풀리기·오므리기·소용돌이
-  if (stroke3) { if (tp.size === 1 && stroke3.ruler !== 'shape') addPoint3(brushPoint(...brushScreen, stroke3.plane)); if (stroke3.dirty) { rebuildStroke(stroke3.a, stroke3.i); stroke3.dirty = false; } showCursor(brushPoint(...brushScreen, stroke3.plane)); }
+  if (stroke3) { if (tp.size === 1 && stroke3.ruler !== 'shape') addPoint3(brushPoint(...brushScreen, stroke3.plane)); if (stroke3.dirty) { liveStroke(stroke3); stroke3.dirty = false; } showCursor(brushPoint(...brushScreen, stroke3.plane)); }
   else if (show) showCursor(brushPoint(...(brushScreen || centerScreen())));
   cursor.visible = show; dropLine.visible = groundDot.visible = false; // 붓 아래로 딸려 오던 점선·바닥 고리는 뺌
   const cp = curPlane(); planeVis.visible = show && !!cp && B3.mode !== 'surface' && !rec.mr; if (planeVis.visible) { planeVis.position.copy(cp.anchor); planeVis.quaternion.setFromUnitVectors(V(0, 0, 1), cp.n); } // 종이는 세운 자리에 가만히 (커서를 따라다니지 않음)
@@ -3810,8 +3830,15 @@ const dbTx = (fn) => dbOpen().then(db => new Promise(res => { const tx = db.tran
 const dbSetK = (k, v) => dbTx(s => s.put(v, k)), dbDelK = (...ks) => dbTx(s => ks.forEach(k => s.delete(k)));
 let folders = [], nextFolderId = 1, works = [], curWork = null, nextWorkId = 1, lastWorkId = null, homeOpen = true, gMode = 'gallery';
 const wThumb = new Map();
-let saveT; function scheduleSave() { animDirty = true; if (pcReady && S.kind === 'free') plotVis(); if (!curWork) return; clearTimeout(saveT); saveT = setTimeout(save, 800); }
-const u = c => c.toDataURL('image/png');
+let saveT, saveWait = 0, lastIn = 0; function scheduleSave() { animDirty = true; if (pcReady && S.kind === 'free') plotVis(); if (!curWork) return; clearTimeout(saveT); saveT = setTimeout(saveIdle, 800); }
+for (const k of ['pointerdown', 'pointermove', 'pointerup']) addEventListener(k, e => { if (k !== 'pointermove' || e.buttons || e.pointerType === 'touch') lastIn = performance.now(); }, {capture: true, passive: true});
+function saveIdle() { // 그리는 중이거나 방금까지 만지고 있었으면 조금 뒤에 (그래도 8초 넘게는 안 미룸, 선을 긋는 중에는 절대 안 함)
+  const now = performance.now(); if (!saveWait) saveWait = now;
+  if (curWork && (stroke3 || (now - lastIn < 700 && now - saveWait < 8000))) { saveT = setTimeout(saveIdle, 400); return; }
+  saveWait = 0; save(true);
+}
+const u = c => c.toDataURL('image/png'), urlC = new WeakMap(), uc = c => { let r = urlC.get(c); if (!r) urlC.set(c, r = c.toDataURL('image/png')); return r; }; // uc: 벽·캐릭터 그림은 고칠 때마다 새 캔버스로 바뀌므로 같은 캔버스면 지난번 PNG를 그대로 씀
+let meLast = null; const thumbT = new Map();
 const saveWorks = () => dbSetK('works', {next: nextWorkId, last: lastWorkId, list: works, folders, nextFolder: nextFolderId});
 function cleanRender(fn) { // 붓 표시·고른 상자·종이 테두리·앞 칸 비침 없이 한 번 그려서 fn(화면)
   const hs = [cursor, dropLine, groundDot, gridGuide, mirrorPlane, selBox, snapMark, ...(pcReady ? [selDots, ...(plotMesh ? [plotMesh] : [])] : [])], hv = hs.map(h => h.visible), dv = S.sheets.map(s => s.deco.visible);
@@ -3820,15 +3847,16 @@ function cleanRender(fn) { // 붓 표시·고른 상자·종이 테두리·앞 �
   hs.forEach((h, i) => { h.visible = hv[i]; }); S.sheets.forEach((s, i) => { s.deco.visible = dv[i]; }); applyFrameVis(); return r;
 }
 function snapView(maxW) { return cleanRender(cv => { const k = Math.min(1, maxW / cv.width), c = mkCanvas(Math.round(cv.width * k), Math.round(cv.height * k)); c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); return c; }); }
-function save() {
-  clearTimeout(saveT); if (!curWork) return Promise.resolve();
-  curWork.upd = Date.now(); const th = snapView(360).toDataURL('image/jpeg', .8); wThumb.set(curWork.id, th);
+function save(quick) { // quick: 저절로 하는 저장 (미리보기 사진은 15초에 한 번만 새로 찍음)
+  clearTimeout(saveT); saveWait = 0; if (!curWork) return Promise.resolve();
+  curWork.upd = Date.now(); const id = curWork.id, now = Date.now(), th = !quick || !wThumb.has(id) || now - (thumbT.get(id) || 0) > 15000 ? snapView(360).toDataURL('image/jpeg', .8) : null; if (th) { wThumb.set(id, th); thumbT.set(id, now); }
+  const cfg = JSON.stringify(S.charCfg), fu = uc(S.skin.front), bu = uc(S.skin.back), meNew = !meLast || meLast[0] !== cfg || meLast[1] !== fu || meLast[2] !== bu; if (meNew) meLast = [cfg, fu, bu];
   return Promise.all([
-    dbSetK('w:' + curWork.id, {v: 4, wv: 2, kind: S.kind || undefined, view: {x: P.x, y: P.y, z: P.z, yaw: P.yaw, pitch: P.pitch, v: P.view}, world: S.world, light: S.light, faces: Object.fromEntries(Object.entries(S.faces).map(([k, c]) => [k, u(c)])),
+    dbSetK('w:' + curWork.id, {v: 4, wv: 2, kind: S.kind || undefined, view: {x: P.x, y: P.y, z: P.z, yaw: P.yaw, pitch: P.pitch, v: P.view}, world: S.world, light: S.light, faces: Object.fromEntries(Object.entries(S.faces).map(([k, c]) => [k, uc(c)])),
       actors: S.actors.map(a => ({frames: a.frames.map(u), x: a.x, z: a.z})),
       arts: S.arts.filter(a => a.strokes.length || a.keep).map(serializeArt), anim: S.anim.frames.length ? {frames: S.anim.frames, cur: S.anim.cur, fps: S.anim.fps, onion: S.anim.onion, hold: S.anim.hold || {}} : null,
       sheets: S.sheets.map(s => ({frames: s.frames.map(u), size: s.size, lay: s.lay, tilt: s.tilt, yaw: s.yaw, x: s.x, y: s.y, z: s.z, hidden: s.hidden}))}),
-    dbSetK('me', {charCfg: S.charCfg, skin: {front: u(S.skin.front), back: u(S.skin.back)}}), dbSetK('t:' + curWork.id, th), saveWorks()]);
+    meNew ? dbSetK('me', {charCfg: S.charCfg, skin: {front: fu, back: bu}}) : null, th ? dbSetK('t:' + id, th) : null, saveWorks()]);
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && curWork) save(); }); // 앱을 내려도 바로 저장
 const loadImg = src => new Promise(r => { if (!src) return r(null); const i = new Image(); i.onload = () => r(copyCanvas(i)); i.onerror = () => r(null); i.src = src; });
@@ -4607,7 +4635,7 @@ window.__app = {get place() { return place; }, startPlace: (a, k) => startPlace(
 <script>
 // 설치형 앱: 오프라인 실행 + 업데이트 안내 (https 주소에서만)
 (() => {
-  const APP_VERSION = '2026-12-27.12';
+  const APP_VERSION = '2026-12-27.13';
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // 그림이 지워지지 않게 저장 공간 유지 요청
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   const btn = document.getElementById('upd');
