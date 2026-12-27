@@ -252,7 +252,7 @@ body.narrow .qs input{width:70px}body.narrow .qs span{display:none}body.narrow #
       <div class="ov" id="wTools"></div>
       <div class="ov" id="wTop">
         <button id="bImp" aria-label="그림 불러오기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v10M8 9.5l4 4 4-4"/><path d="M4 14.5v4a1.5 1.5 0 001.5 1.5h13a1.5 1.5 0 001.5-1.5v-4"/></svg><span>불러오기</span></button>
-        <div class="tgrp" id="vwGrp" role="group" aria-label="보는 방향"><button data-vw="f"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 10h.01M15 10h.01M9 15h6"/></svg><span>정면</span></button><button data-vw="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l6-3 10 3-6 3z"/><path d="M4 8v8l10 3V11M14 19l6-3V8"/><path d="M14 11v8" opacity=".4"/></svg><span>옆면</span></button><button data-vw="t"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M12 2v5M10 5l2 2 2-2"/></svg><span>위</span></button><button data-vw="a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg><span>전체</span></button><button data-vw="x" class="hide back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5"/><path d="M4 12h11a5 5 0 010 10"/></svg><span>돌아가기</span></button></div>
+        <div class="tgrp" id="vwGrp" role="group" aria-label="보는 방향"><button id="bVw" aria-label="보는 방향 (앞·옆·위·전체)" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5l5.2 2.9v6L12 17.3l-5.2-2.9v-6z"/><path d="M6.8 8.4L12 11.3l5.2-2.9M12 11.3v6"/><path d="M3 13.5c.6 2.6 4.4 4.7 9 4.7 2.4 0 4.6-.6 6.2-1.5"/><path d="M16.6 14.9l1.8 1.8-2.3 1"/></svg><span>보는 방향</span></button></div>
         <div class="tgrp tgView" role="group" aria-label="보기"><button id="bView"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>1인칭</span></button><button id="bFly" class="hide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.5l7 2.5 2.5 7L21 3z"/><path d="M10 13l5-5"/></svg><span>날기</span></button></div>
         <button id="bAnim"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M16 4v16M3 10h5M3 14h5M16 10h5M16 14h5"/></svg><span>애니</span></button>
         <div class="tgrp" role="group" aria-label="찍기"><button id="bPhoto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 011 1v9.5a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13.5" r="3.4"/></svg><span>사진</span></button><button id="rec"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.2v9.4l-6-3.2z"/></svg><span>영상</span></button></div>
@@ -287,6 +287,7 @@ body.narrow .qs input{width:70px}body.narrow .qs span{display:none}body.narrow #
       <div class="panel hide" id="pcMenu"></div>
       <div class="panel hide" id="impPop"></div>
       <div class="hide" id="pcTip"></div>
+      <div class="ov hide" id="vwPop" role="toolbar" aria-label="보는 방향"><button data-vw="f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7.7L12 12v8.5l-7.5-4.2z" fill="currentColor" fill-opacity=".55" stroke="none"/><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z"/><path d="M4.5 7.7L12 12l7.5-4.3M12 12v8.5"/></svg><span>앞</span></button><button data-vw="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 7.7L12 12v8.5l7.5-4.2z" fill="currentColor" fill-opacity=".55" stroke="none"/><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z"/><path d="M4.5 7.7L12 12l7.5-4.3M12 12v8.5"/></svg><span>옆</span></button><button data-vw="t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7.5 4.2L12 12 4.5 7.7z" fill="currentColor" fill-opacity=".55" stroke="none"/><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z"/><path d="M4.5 7.7L12 12l7.5-4.3M12 12v8.5"/></svg><span>위</span></button><button data-vw="a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8V3.5H8M16 3.5h4.5V8M20.5 16v4.5H16M8 20.5H3.5V16"/><path d="M12 7l4.2 2.4v4.8L12 16.6l-4.2-2.4V9.4z"/><path d="M7.8 9.4L12 11.8l4.2-2.4M12 11.8v4.8"/></svg><span>전체</span></button><button data-vw="x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5L4.5 11 9 15.5"/><path d="M4.5 11H14a5.5 5.5 0 010 11h-2.5" transform="translate(0 -2)"/></svg><span>원래대로</span></button><button class="vwX" id="vwX" aria-label="보는 방향 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="ov panel hide" id="plotTip"><b>한 칸에 건물 하나!</b><p>주황 칸 안에 건물 하나를 그려 보세요. 다 그리면 세트장에서 [불러오기]로 가져와 마을을 꾸밀 수 있어요.</p><button id="plotTipX" class="on">알겠어요</button></div>
       <div id="edPop" class="panel hide"></div>
       <div id="edLayers" class="panel hide"></div>
@@ -668,7 +669,7 @@ body.noblur *{-webkit-backdrop-filter:none!important;backdrop-filter:none!import
 body.noblur{--glass:rgba(24,27,40,.66)}
 
 /* 보는 방향 · 그룹 창 */
-#wTop #vwGrp button.on{background:rgba(255,138,31,.92)}#wTop #vwGrp .back{background:rgba(59,42,74,.9)}
+#wTop #bVw.on{background:rgba(255,138,31,.92)}
 #edLayers .gadd{min-height:46px!important;font-size:14px!important;font-weight:800}
 #edLayers .gname{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:6px;font-size:12px;font-weight:700}
 #edLayers .gname input{min-height:40px;min-width:0;border-radius:10px;border:0;box-shadow:inset 0 0 0 1.5px var(--cline,#ccc);padding:0 10px;font:inherit;font-size:14px;background:#fff;color:#222}
@@ -743,7 +744,7 @@ body.adult #wTop{left:50%!important;right:auto!important;top:calc(var(--st) + 4p
 body.adult #wTop>*:not(#vwGrp):not(.tgView){display:none!important}
 body.adult #wTop button{width:44px!important;height:44px!important;background:transparent!important;box-shadow:none!important;color:#f2f2f7!important;border-radius:12px!important}
 body.adult #wTop button span{display:none}body.adult #wTop .tgrp{background:transparent!important;box-shadow:none!important;padding:0!important;gap:0!important}
-body.adult #wTop button.on{color:#ff9f0a!important;background:rgba(255,255,255,.1)!important}body.adult #wTop #vwGrp .back{color:#0a84ff!important}
+body.adult #wTop button.on{color:#ff9f0a!important;background:rgba(255,255,255,.1)!important}
 @media (max-aspect-ratio:1/1){body.adult #wTop{top:calc(var(--st) + 58px * var(--z))!important}body.adult #wTop .tgrp{background:rgba(24,24,28,.8)!important;border-radius:14px!important;padding:2px!important}}
 body.adult #flyBtns button{font-size:0!important;width:56px;height:52px}body.adult #flyBtns svg{width:24px;height:24px}
 body.adult #planeBar>span,body.adult #planeBar i{display:none}
@@ -763,6 +764,19 @@ body.adult .closing{animation:pcOut .16s ease-in both!important}
 .furTips{display:flex;flex-wrap:wrap;gap:6px}.furTips button,.furPick{display:flex;align-items:center;gap:6px;min-height:38px;padding:0 10px;font-size:12px}.furTips i{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(0,0,0,.25);flex:none}
 .furPick{border-radius:12px;background:rgba(255,255,255,.7);cursor:pointer}.furPick input{width:26px;height:26px;padding:0;border:0;background:none}
 body.furOpen #ctx{display:none!important}
+
+/* 보는 방향 창 (X를 누를 때까지 열림) */
+#vwPop{left:50%;top:calc(var(--st) + 76px * var(--z));transform:translateX(-50%) scale(var(--z));transform-origin:50% 0;display:flex;align-items:center;gap:2px;padding:4px;border-radius:20px;z-index:9;background:var(--glass,rgba(138,138,138,.85));-webkit-backdrop-filter:var(--blur,blur(12px));backdrop-filter:var(--blur,blur(12px));box-shadow:inset 0 0 0 1px var(--gline,rgba(255,255,255,.4)),0 4px 14px rgba(12,16,34,.18)}
+#vwPop.hide{display:none}
+#vwPop button{width:58px;height:54px;min-height:0;padding:0;border:0;outline:0;border-radius:15px;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;text-shadow:none;box-shadow:none}
+#vwPop svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#vwPop button.on{background:rgba(255,138,31,.92)}#vwPop button:disabled{opacity:.35}
+#vwPop .vwX{width:44px;margin-left:4px;background:rgba(255,255,255,.18)}#vwPop .vwX svg{width:20px;height:20px}
+#vwPop:not(.hide)~#plotTip{margin-top:calc(66px * var(--z))}
+body.adult #vwPop{top:calc(var(--st) + 60px * var(--z));background:rgba(24,24,28,.82);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+body.adult #vwPop button{color:#f2f2f7}body.adult #vwPop button.on{background:rgba(255,255,255,.14);color:#ff9f0a}
+@media (max-aspect-ratio:1/1){body.adult #vwPop{top:calc(var(--st) + 112px * var(--z))}
+  body.vwOpen #ctx,body.vwOpen #edLayers,body.vwOpen #edPop[data-at=top]{margin-top:calc(64px * var(--z))}body.adult.vwOpen #edPop{margin-top:calc(64px * var(--z))}}
 </style>
 <div id="modal" class="hide">
   <div id="modalBox" class="panel">
@@ -1106,7 +1120,7 @@ function setViewDir(k) {
 }
 function exitView() { if (!VW.on) return; VW.on = false; VW.k = ''; updVwUi(); }
 function orbitView(dx, dy) { VW.th -= dx * .008; VW.ph = clamp(VW.ph - dy * .008, .03, 2.4); if (VW.k) { VW.k = ''; updVwUi(); } }
-function updVwUi() { document.querySelectorAll('#vwGrp [data-vw]').forEach(b => { const k = b.dataset.vw; if (k === 'x') b.classList.toggle('hide', !VW.on); else b.classList.toggle('on', VW.on && VW.k === k); }); }
+function updVwUi() { const open = !$('vwPop').classList.contains('hide'); $('bVw').classList.toggle('on', open || VW.on); $('bVw').setAttribute('aria-expanded', open); document.querySelectorAll('#vwPop [data-vw]').forEach(b => { const k = b.dataset.vw; if (k === 'x') b.disabled = !VW.on; else b.classList.toggle('on', VW.on && VW.k === k); }); }
 function desiredCam() {
   if (VW.on) { const ph = Math.min(VW.ph, Math.acos(clamp((.25 - VW.t.y) / VW.d, -1, 1))), sn = Math.sin(ph), pos = VW.t.clone().add(new THREE.Vector3(sn * Math.sin(VW.th), Math.cos(ph), sn * Math.cos(VW.th)).multiplyScalar(VW.d));
     if (S.world === 'room' || SETS[S.world]?.half) { const [bx, bz] = bounds(); pos.x = clamp(pos.x, -bx - .3, bx + .3); pos.z = clamp(pos.z, -bz - .3, bz + .3); pos.y = Math.min(pos.y, (S.world === 'room' ? ROOM.h : SETS[S.world].h) - .3); } return [pos, VW.t.clone()]; }
@@ -3528,7 +3542,10 @@ $('bReset').onclick = () => {
 };
 
 // 화면 위 버튼 · 점프 · 날기
-document.querySelectorAll('#vwGrp [data-vw]').forEach(b => b.onclick = () => b.dataset.vw === 'x' ? exitView() : setViewDir(b.dataset.vw));
+document.querySelectorAll('#vwPop [data-vw]').forEach(b => b.onclick = () => b.dataset.vw === 'x' ? exitView() : setViewDir(b.dataset.vw));
+// 보는 방향 창: X를 누를 때까지 열려 있음 (다른 곳을 누르거나 그려도 그대로)
+$('bVw').onclick = () => { const el = $('vwPop'), open = el.classList.contains('hide'); el.classList.toggle('hide', !open); document.body.classList.toggle('vwOpen', open); updVwUi(); };
+$('vwX').onclick = () => { $('vwPop').classList.add('hide'); document.body.classList.remove('vwOpen'); updVwUi(); };
 $('bView').onclick = () => { exitView(); P.view = P.view === 1 ? 3 : 1; $('bView').lastChild.textContent = P.view + '인칭'; };
 $('bFly').onclick = () => { P.flyMode = !P.flyMode; P.vy = 0; $('bFly').lastChild.textContent = P.flyMode ? '날기 켬' : '날기'; $('bFly').classList.toggle('on', P.flyMode); $('flyBtns').classList.toggle('hide', !P.flyMode); $('jump').classList.toggle('hide', P.flyMode); if (!P.flyMode) toast('땅으로 내려가요'); };
 $('bHome').onclick = () => { carry = null; resetPlayer(); closeWins(); toast('처음 위치로 돌아왔어요'); };
@@ -4222,7 +4239,7 @@ window.__app = {get place() { return place; }, startPlace: (a, k) => startPlace(
 <script>
 // 설치형 앱: 오프라인 실행 + 업데이트 안내 (https 주소에서만)
 (() => {
-  const APP_VERSION = '2026-12-27.7';
+  const APP_VERSION = '2026-12-27.8';
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // 그림이 지워지지 않게 저장 공간 유지 요청
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   const btn = document.getElementById('upd');
