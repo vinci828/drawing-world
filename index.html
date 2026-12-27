@@ -930,6 +930,12 @@ body:not(.adult) .fzRec.on svg{color:#ff4d6d}
 
 body.ctxOpen #edLayers{right:calc(8px + 352px * var(--z))!important}
 @media (max-width:760px){body.ctxOpen #edLayers{right:8px!important;top:calc(var(--st) + 10px + var(--fzh) * 2 * var(--z) + 240px * var(--z))!important}}
+
+body.adult .fzTool.on .fzTI{background:rgba(10,132,255,.22)}body:not(.adult) .fz .fzTool.on{background:#fff1a8}body:not(.adult) .fzTool:not(.on) .fzTI{opacity:.85}
+
+/* 왼쪽 막대가 길어져서: 어린이 버튼 조금 낮게, 조이스틱은 맨 아래로 */
+body:not(.adult) .fz button{height:54px}body:not(.adult) #fzL1 .fzCol{height:46px}body:not(.adult) #fzL1 .fzDial{height:50px}body:not(.adult) #fzL2 button{height:48px}
+#joy{bottom:calc(var(--sb) + 14px)!important}
 </style>
 <div id="modal" class="hide">
   <div id="modalBox" class="panel">
@@ -1953,7 +1959,7 @@ function updArt3D() {
   if (spAct && (ED.tool === 'rub' || SP.mode !== 'push') && tp.size === 1 && (spAct.f = (spAct.f || 0) + 1) % 3 === 0) spApply(spAct.x, spAct.y, 0, 0); // 누르고 있으면 계속 부풀리기·오므리기·소용돌이
   if (stroke3) { if (tp.size === 1 && stroke3.ruler !== 'shape') addPoint3(brushPoint(...brushScreen, stroke3.plane)); if (stroke3.dirty) { rebuildStroke(stroke3.a, stroke3.i); stroke3.dirty = false; } showCursor(brushPoint(...brushScreen, stroke3.plane)); }
   else if (show) showCursor(brushPoint(...(brushScreen || centerScreen())));
-  cursor.visible = dropLine.visible = groundDot.visible = show;
+  cursor.visible = show; dropLine.visible = groundDot.visible = false; // 붓 아래로 딸려 오던 점선·바닥 고리는 뺌
   const cp = curPlane(); planeVis.visible = show && !!cp && B3.mode !== 'surface' && !rec.mr; if (planeVis.visible) { planeVis.position.copy(cp.anchor); planeVis.quaternion.setFromUnitVectors(V(0, 0, 1), cp.n); } // 종이는 세운 자리에 가만히 (커서를 따라다니지 않음)
   $('planeBar').classList.toggle('hide', !show); $('qsDist').parentElement.classList.toggle('hide', ED.plane !== 'screen');
   gridGuide.visible = false; // 커서를 따라다니던 체크 무늬 격자는 헷갈려서 뺌
@@ -4431,27 +4437,28 @@ Object.assign(PCI, {
   view: '<g transform="translate(-2.6 -2.4) scale(1.22)"><path d="M12 5.5l5.2 2.9v6L12 17.3l-5.2-2.9v-6z"/><path d="M6.8 8.4L12 11.3l5.2-2.9M12 11.3v6"/><path d="M3 13.5c.6 2.6 4.4 4.7 9 4.7 2.4 0 4.6-.6 6.2-1.5"/><path d="M16.6 14.9l1.8 1.8-2.3 1"/></g>',
   pov: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 });
-const FZT = [['transform', '변형'], ['lasso', '올가미'], ['brush', '브러시'], ['eraser', '지우개'], ['rub', '문지르기'], ['fill', '채우기'], ['shape', '도형'], ['special', '특수 도구'], ['eyedrop', '스포이드']];
+const FZT = [['transform', '변형'], ['lasso', '올가미'], ['rub', '문지르기'], ['fill', '채우기'], ['shape', '도형'], ['special', '특수 도구']]; // 브러시·지우개 말고 다른 도구 묶음
 const FZI = {special: 'adj', eyedrop: 'pipette'};
+PCI.more = '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><circle cx="16.8" cy="7.3" r="3.3"/><path d="M7.3 13.3l3.6 6.4H3.7z"/><rect x="13.6" y="13.6" width="6.4" height="6.4" rx="3.2" transform="rotate(45 16.8 16.8)"/>';
 const FZC = {transform: '#ffb347', lasso: '#b69cff', brush: '#ff7aa2', eraser: '#7cc8ff', rub: '#ffa8d9', fill: '#5fd497', shape: '#ffd84d', special: '#8be3f5', eyedrop: '#c9b6ff'}; // 어린이 모드 도구 색
 const fzB = (k, label, inner, cls = '') => `<button data-fz="${k}" aria-label="${label}" title="${label}" class="${cls}">${inner}<span>${label}</span></button>`;
 $('fzTL').innerHTML = fzB('home', '갤러리', pcIcon('house')) + fzB('menu', '메뉴', pcIcon('menu'));
-$('fzTR').innerHTML = fzB('view', '보는 방향', pcIcon('view')) + fzB('layer', '그룹', pcIcon('layer')) + fzB('imp', '불러오기', pcIcon('imp')) + fzB('anim', '애니', pcIcon('anim')) + fzB('rec', '영상', pcIcon('rec'), 'fzRec');
+$('fzTR').innerHTML = fzB('rec', '영상', pcIcon('rec'), 'fzRec') + fzB('anim', '애니', pcIcon('anim')) + fzB('layer', '그룹', pcIcon('layer')) + fzB('imp', '불러오기', pcIcon('imp')) + fzB('view', '보는 방향', pcIcon('view'));
 $('fzTR2').innerHTML = fzB('pov', '1인칭', pcIcon('pov'));
-$('fzL1').innerHTML = fzB('tool', '도구', '<b class="fzTI"></b>', 'fzTool') + fzB('color', '색', '<i class="fzDot"></i>', 'fzCol')
+$('fzL1').innerHTML = fzB('brush', '브러시', `<b class="fzTI" style="--tc:#ff7aa2">${pcIcon('brush')}</b>`, 'fzTool') + fzB('eraser', '지우개', `<b class="fzTI" style="--tc:#7cc8ff">${pcIcon('eraser')}</b>`, 'fzTool') + fzB('tool', '다른 도구', '<b class="fzTI"></b>', 'fzTool fzMore') + fzB('color', '색', '<i class="fzDot"></i>', 'fzCol')
   + `<button data-fz="size" aria-label="굵기 (위아래로 끌어요)" title="굵기" class="fzDial"><i><b></b></i><span></span></button><button data-fz="op" aria-label="불투명도 (위아래로 끌어요)" title="불투명도" class="fzDial"><i><b></b></i><span></span></button>`
   + fzB('eyedrop', '스포이드', pcIcon('pipette'));
 $('fzL2').innerHTML = fzB('undo', '되돌리기', pcIcon('undo')) + fzB('redo', '다시 하기', pcIcon('redo'));
 function fzSync() {
-  const t = ED.tool, tb = document.querySelector('#fzL1 .fzTool'); if (!tb) return;
-  tb.querySelector('.fzTI').innerHTML = pcIcon(FZI[t] || t); tb.style.setProperty('--tc', FZC[t] || '#ffb347'); tb.lastChild.textContent = (FZT.find(x => x[0] === t) || ['', '도구'])[1];
+  const t = ED.tool, tb = document.querySelector('#fzL1 .fzMore'); if (!tb) return; const other = FZT.find(x => x[0] === t);
+  tb.querySelector('.fzTI').innerHTML = pcIcon(other ? FZI[t] || t : 'more'); tb.querySelector('.fzTI').style.setProperty('--tc', other ? FZC[t] : '#ffb347'); tb.lastChild.textContent = other ? other[1] : '다른 도구';
   document.querySelector('#fzL1 .fzDot').style.background = pad.color;
   const [sz, op] = document.querySelectorAll('#fzL1 .fzDial');
   sz.style.setProperty('--d', (4 + B3.size / 100 * 22) + 'px'); sz.lastChild.textContent = B3.size; op.style.setProperty('--o', B3.op); op.lastChild.textContent = Math.round(B3.op * 100) + '%';
   const on = (k, v) => document.querySelector(`.fz [data-fz=${k}]`)?.classList.toggle('on', !!v);
   on('eyedrop', t === 'eyedrop'); on('layer', !$('edLayers').classList.contains('hide')); on('view', VW.on || !$('vwPop').classList.contains('hide')); on('anim', typeof animOn !== 'undefined' && animOn); on('rec', !!rec.mr);
   const pv = document.querySelector('.fz [data-fz=pov]'); if (pv) pv.lastChild.textContent = P.view + '인칭';
-  on('tool', isOpen($('fzTools')));
+  on('tool', isOpen($('fzTools')) || !!other); on('brush', t === 'brush'); on('eraser', t === 'eraser');
 }
 setInterval(() => { if (!homeOpen) fzSync(); }, 400); // 애니·영상·1인칭처럼 다른 곳에서 바뀌는 상태도 맞춤
 // 도구 고르기: 왼쪽 막대 맨 위 버튼 → 옆으로 펼침
@@ -4459,7 +4466,7 @@ function openTools(btn) {
   const el = $('fzTools'); if (isOpen(el)) return animHide(el);
   closePop(); closeImp(); closePc(); closeDial(); closeColor();
   el.innerHTML = FZT.map(([k, n], i) => `<button data-fzt="${k}" class="${ED.tool === k ? 'on' : ''}" style="--i:${i};--tc:${FZC[k]}"><b>${pcIcon(FZI[k] || k)}</b><span>${n}</span></button>`).join('')
-    + (ED.tool === 'brush' ? `<button data-fzt="pickBrush" class="wide" style="--i:9"><span>브러시 종류 고르기</span></button>` : '');
+    ;
   animShow(el); placeSide(el, btn);
 }
 function placeSide(el, btn) { const r = btn.getBoundingClientRect(), s = stage.getBoundingClientRect(); el.style.left = (r.right - s.left + 10) + 'px'; el.style.top = Math.max(8, r.top - s.top) + 'px'; }
@@ -4494,7 +4501,7 @@ function fzClick(e) {
   if (k === 'size' || k === 'op') return;
   if (k !== 'tool') animHide($('fzTools'));
   ({home: () => $('bHomeScr').click(), menu: () => openPc('act', b), view: () => $('bVw').click(), layer: () => $('tbLayer').click(), imp: () => openImp(b), anim: () => $('bAnim').click(), rec: () => $('rec').click(),
-    pov: () => $('bView').click(), tool: () => openTools(b), color: () => openColor(b), eyedrop: () => setTool3('eyedrop'), undo: () => $('eUndo').click(), redo: () => $('eRedo').click()})[k]?.();
+    pov: () => $('bView').click(), tool: () => openTools(b), brush: () => ED.tool === 'brush' ? pop('prop') : setTool3('brush'), eraser: () => setTool3('eraser'), color: () => openColor(b), eyedrop: () => setTool3('eyedrop'), undo: () => $('eUndo').click(), redo: () => $('eRedo').click()})[k]?.();
   setTimeout(fzSync, 30);
 }
 for (const id of ['fzTL', 'fzTR', 'fzTR2', 'fzLeft']) {
@@ -4571,7 +4578,7 @@ window.__app = {get place() { return place; }, startPlace: (a, k) => startPlace(
 <script>
 // 설치형 앱: 오프라인 실행 + 업데이트 안내 (https 주소에서만)
 (() => {
-  const APP_VERSION = '2026-12-27.10';
+  const APP_VERSION = '2026-12-27.11';
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // 그림이 지워지지 않게 저장 공간 유지 요청
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   const btn = document.getElementById('upd');
