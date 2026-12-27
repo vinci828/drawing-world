@@ -336,14 +336,24 @@ body.narrow .qs input{width:70px}body.narrow .qs span{display:none}body.narrow #
 
 <div id="home" class="hide">
   <div id="hmMain">
-    <div class="hmLogo"><h1>그림 월드</h1><p>허공에 그리고, 걸어 다니며 영상을 찍어요</p></div>
-    <div class="hmBtns"><button id="hmGal">나의 갤러리</button><button id="hmModeBtn">어린이 모드 · 바꾸기</button></div>
-  </div>
-  <div id="hmModeScr" class="hide">
-    <h2>어떻게 그릴까요?</h2><p>나중에 설정에서 언제든 바꿀 수 있어요.<br>바꿔도 만든 작품은 그대로예요.</p>
-    <div class="mdGrid">
-      <button class="mdCard" data-mode="kid"><div class="mdMock kid"><svg class="fl" viewBox="0 0 40 80" aria-hidden="true"><path d="M20 78V34" stroke="#3f9a4a" stroke-width="4" fill="none"/><g fill="#ff7ab8"><circle cx="20" cy="14" r="8"/><circle cx="9" cy="24" r="8"/><circle cx="31" cy="24" r="8"/><circle cx="14" cy="36" r="7"/><circle cx="26" cy="36" r="7"/></g><circle cx="20" cy="26" r="6" fill="#ffb02e"/></svg><div class="rail"><i>변형</i><i>브러시</i><i>지우개</i><i>도형</i><i>색</i></div><div class="top"><i></i><i></i><i class="r"></i></div><div class="bar"><i>펜</i><i>색</i><i>캐릭터</i><i>되돌리기</i><i>홈</i></div></div><b>어린이 모드</b><small>큰 버튼마다 이름이 써 있는 쉬운 화면이에요.<br>세트장과 자유 캔버스로 시작해요.</small></button>
-      <button class="mdCard" data-mode="adult"><div class="mdMock adult"><svg class="fl" viewBox="0 0 40 80" aria-hidden="true"><path d="M20 78V34" stroke="#3f9a4a" stroke-width="4" fill="none"/><g fill="#ff7ab8"><circle cx="20" cy="14" r="8"/><circle cx="9" cy="24" r="8"/><circle cx="31" cy="24" r="8"/><circle cx="14" cy="36" r="7"/><circle cx="26" cy="36" r="7"/></g><circle cx="20" cy="26" r="6" fill="#ffb02e"/></svg><div class="sel"></div><div class="top"><span><i></i><i></i><i></i><i></i><i></i></span><span><i></i><i></i><i></i><i></i><i class="c"></i></span></div><div class="side"><i></i><b></b><i></i></div></div><b>어른 모드</b><small>아이패드 그림 앱처럼 위·왼쪽 막대에 아이콘만 있어요.<br>길게 누르면 이름이 보여요.<br>세트장과 자유 캔버스로 시작해요.</small></button>
+    <canvas id="hmCv" aria-hidden="true"></canvas>
+    <div class="hmTopRow">
+      <div class="hmLogo"><h1>그림 월드</h1><p>허공에 그리고, 걸어 다니며 영상을 찍어요</p></div>
+      <button id="hmProf" class="hmProf" aria-haspopup="dialog"><span class="pfAv"><svg class="lu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span><span id="hmProfName"></span></button>
+    </div>
+    <div id="pfPop" class="hide" role="dialog" aria-label="내 계정">
+      <div class="pfHead"><span class="pfAv"><svg class="lu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span><div><b id="pfName"></b><small id="pfSince"></small></div></div>
+      <dl class="pfInfo"><div><dt>폴더</dt><dd id="pfFolders"></dd></div><div><dt>캔버스</dt><dd id="pfWorks"></dd></div><div><dt>폴더 잠금</dt><dd id="pfLock"></dd></div><div><dt>지금 모드</dt><dd id="pfMode"></dd></div></dl>
+      <div class="pfBtns"><button id="pfLockBtn"></button><button id="pfPin">선생님 번호 바꾸기</button><button id="pfOut">로그아웃</button></div>
+    </div>
+    <div class="hmBot">
+      <div class="hmBtns"><button id="hmGal">나의 갤러리</button><button id="hmModeBtn" class="hide"></button></div>
+      <div class="hmMode"><span class="hmCap" id="hmCap">모드 바꾸기</span>
+        <div class="hmSeg" role="radiogroup" aria-labelledby="hmCap">
+          <button data-mode="kid" role="radio"><svg class="lu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10V9"/><path d="M16.472 15a6 6 0 0 1-8.943 0"/><path d="M9 10V9"/><circle cx="12" cy="12" r="10"/></svg><b>어린이 모드</b><small>큰 버튼에 이름표가 붙어요</small></button>
+          <button data-mode="adult" role="radio"><svg class="lu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 13-.654-4.736a4 4 0 0 0-2.756-3.266l-9.163-2.9a2 2 0 0 0-2.017.493l-.82.819a2 2 0 0 0-.492 2.017l2.9 9.163a4 4 0 0 0 3.266 2.756L13 18"/><path d="M18.648 12.352a1.205 1.205 0 0 1 1.704 0l1.296 1.296a1.205 1.205 0 0 1 0 1.704l-6.296 6.296a1.205 1.205 0 0 1-1.704 0l-1.296-1.296a1.205 1.205 0 0 1 0-1.704z"/><path d="m3 3 6.586 6.586"/><circle cx="11" cy="11" r="2"/></svg><b>크리에이터 모드</b><small>작은 아이콘, 넓은 화면</small></button>
+        </div>
+      </div>
     </div>
   </div>
   <div id="hmGallery" class="hide">
@@ -721,6 +731,36 @@ body.noblur{--glass:rgba(24,27,40,.66)}
 /* 잠긴 폴더 */
 #hmGallery .fcard.locked .fstack{display:grid;place-items:center;background:#eef0f5;border-radius:14px;color:#1f2333}#hmGallery .fcard.locked .fstack .lu{width:40px;height:40px;opacity:.7}
 body.adult #hmGallery .fcard.locked .fstack{background:#2c2c2e;color:#f2f2f7}
+/* ===== 첫 화면 (1단계): 월드 장면 위에 이름 · 계정, 아래에 작은 모드 토글 ===== */
+#home.hero{background:#eef5f9}
+#hmMain{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:calc(var(--st) + 24px) 24px calc(var(--sb) + 24px);align-items:stretch}
+#hmCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hmMain.noHero{background:linear-gradient(#a7d3f5,#eef5f9)}
+#hmMain>:not(#hmCv):not(#pfPop){position:relative}
+.hmTopRow{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+#hmMain .hmLogo{text-align:left}
+#hmMain .hmLogo h1{margin:0;font-size:56px;line-height:1.05;font-weight:800;letter-spacing:-.03em;color:#1f2333;text-shadow:0 2px 24px rgba(255,255,255,.65)}
+#hmMain .hmLogo p{margin:8px 0 0;padding:0;background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0;font-size:17px;font-weight:600;color:#1f2333cc;text-shadow:0 1px 12px rgba(255,255,255,.8)}
+#hmMain .hmProf{display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 16px 4px 4px;border-radius:999px;background:rgba(255,255,255,.86)!important;box-shadow:0 2px 12px rgba(31,35,51,.12)!important;border:0!important;outline:0!important;color:#1f2333;font-size:14px;font-weight:700;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.pfAv{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#e8ecff;color:#3355ff;flex:none}.pfAv .lu{width:24px;height:24px}
+#pfPop{position:absolute;right:24px;top:calc(var(--st) + 80px);width:min(340px,calc(100% - 48px));z-index:3;display:flex;flex-direction:column;gap:16px;padding:24px;border-radius:24px;background:#fff;color:#1f2333;box-shadow:0 12px 40px rgba(31,35,51,.18)}
+#pfPop.hide{display:none}
+.pfHead{display:flex;align-items:center;gap:16px}.pfHead b{display:block;font-size:17px}.pfHead small{display:block;font-size:14px;color:#1f2333a6;margin-top:4px}
+.pfInfo{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.pfInfo div{padding:8px 16px;border-radius:16px;background:#f5f6f8}.pfInfo dt{font-size:14px;color:#1f2333a6}.pfInfo dd{margin:0;font-size:14px;font-weight:700}
+.pfBtns{display:flex;flex-direction:column;gap:8px}
+#pfPop .pfBtns button{min-height:48px;border-radius:16px;background:#f5f6f8!important;box-shadow:none!important;border:0!important;outline:0!important;color:#1f2333;font-size:14px;font-weight:700}
+#pfPop .pfBtns #pfOut{color:#c8283f}
+.hmBot{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+#hmMain .hmBtns{width:auto;flex-direction:row}
+#hmMain .hmBtns button{min-height:56px;padding:0 24px;font-size:17px}
+.hmMode{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.hmCap{font-size:14px;font-weight:700;color:#1f2333b3;text-shadow:0 1px 10px rgba(255,255,255,.9)}
+.hmSeg{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;border-radius:24px;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 12px rgba(31,35,51,.1)}
+#hmMain .hmSeg button{width:224px;min-height:64px;display:grid;grid-template-columns:24px 1fr;grid-template-rows:auto auto;column-gap:16px;row-gap:0;align-items:center;justify-items:start;text-align:left;padding:8px 16px;border-radius:16px;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;color:#1f2333}
+#hmMain .hmSeg button .lu{grid-row:1/3;width:24px;height:24px}
+#hmMain .hmSeg button b{font-size:17px;line-height:1.3}#hmMain .hmSeg button small{font-size:14px;line-height:1.3;color:#1f2333b3;word-break:keep-all}
+#hmMain .hmSeg button.on{background:#fff!important;box-shadow:inset 0 0 0 2px #3355ff!important}#hmMain .hmSeg button.on .lu{color:#3355ff}
+@media (max-width:700px){.hmBot{flex-direction:column;align-items:stretch}.hmMode{align-items:stretch}#hmMain .hmSeg button{width:auto}#hmMain .hmLogo h1{font-size:44px}}
 /* ===== 모드 고르기 (홈) ===== */
 #hmModeScr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;overflow-y:auto}
 #hmModeScr h2{margin:0;font-size:26px}#hmModeScr>p{margin:0;opacity:.75;font-size:14px;text-align:center}
@@ -4008,10 +4048,11 @@ const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;'
 const dstr = t => { const d = new Date(t); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
 let gFolder = null, gSel = null, gSelF = null; // gSelF: 갤러리 맨 위에서 고른 폴더 // gFolder: 지금 들어가 있는 폴더, gSel: 사진 저장할 작품 고르는 중이면 Set
 function showHome(on, view) {
-  homeOpen = on; $('home').classList.toggle('hide', !on); if (!on) return;
+  homeOpen = on; $('home').classList.toggle('hide', !on); if (!on) return heroShow(false);
   if (view) gMode = view;
-  $('hmMain').classList.toggle('hide', gMode !== 'main'); $('hmModeScr').classList.toggle('hide', gMode !== 'mode'); $('hmGallery').classList.toggle('hide', gMode === 'main' || gMode === 'mode');
-  if (gMode !== 'main' && gMode !== 'mode') renderGallery();
+  if (gMode === 'mode') gMode = 'main';
+  $('hmMain').classList.toggle('hide', gMode !== 'main'); $('hmGallery').classList.toggle('hide', gMode === 'main'); $('home').classList.toggle('hero', gMode === 'main');
+  if (gMode !== 'main') renderGallery(); else { profSync(); } heroShow(gMode === 'main');
 }
 const inView = w => !w.trash && (gSel && !gFolder ? true : (w.folder ?? null) === gFolder); // 고르는 중 맨 바깥에서는 폴더 속 작품까지 다 보임
 function dialog(title, body, btns) { // 작은 창: 고른 버튼 이름을 돌려줌
@@ -4723,7 +4764,7 @@ async function acctGo() {
     const s = newSalt(); ACCT.a = {name: name.slice(0, 20), s, h: await hashTxt(pin, s), lockOn: false, made: Date.now()}; saveAcct();
   } else if (!await checkPin(pin)) return err('선생님 번호가 달라요');
   try { localStorage.setItem('gw.in', '1'); } catch {}
-  $('acctScr').classList.add('hide'); acctSync(); if (acctMode === 'make') toast('계정을 만들었어요. 선생님 번호는 잊지 않게 적어 두세요', 3500);
+  $('acctScr').classList.add('hide'); acctSync(); if (homeOpen && gMode === 'main') profSync(); if (acctMode === 'make') toast('계정을 만들었어요. 선생님 번호는 잊지 않게 적어 두세요', 3500);
 }
 function acctGate() { if (!ACCT.a) return showAcct('make'); let inn = null; try { inn = localStorage.getItem('gw.in'); } catch {} if (inn !== '1') showAcct('login'); }
 function acctSync() { // 설정 창의 계정 · 잠금 표시
@@ -4767,6 +4808,66 @@ $('gFolderNew').onclick = async () => {
   folders.push(f); await saveWorks(); renderGallery(); if (f.lock) toast('잠갔어요. 다음에 들어올 때 암호를 써요', 3000);
 };
 
+// ===================== 첫 화면: 작은 그림 월드 미리보기 (앱의 붓·소품·내 캐릭터로 만든 진짜 장면) =====================
+const HERO = {r: null, sc: null, cam: null, ch: null, on: false, float: []};
+const wob = (i, k) => (hash1(i * 7.31 + k * 3.7) - .5) * .035; // 손으로 그린 듯 살짝 흔들림
+function heroLine(pts, c, r, closed) { const p = []; pts.forEach(([x, y, z], i) => p.push(x + wob(i, 1), y + wob(i, 2), z + wob(i, 3), r)); if (closed) p.push(p[0], p[1], p[2], r); return strokeObject({b: 'round', c, o: 1, tp: closed ? 0 : 1, sh: 1, p}); }
+function heroPut(o, x, y, z, s = 1, ry = 0, float = 0) { o.position.set(x, y, z); o.scale.setScalar(s); o.rotation.y = ry; HERO.sc.add(o); if (float) HERO.float.push({o, y, ry, k: float, ph: HERO.float.length * 1.7}); return o; }
+function heroBuild() {
+  const r = HERO.r = new THREE.WebGLRenderer({canvas: $('hmCv'), antialias: true}); r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  const sc = HERO.sc = new THREE.Scene(), horizon = '#e9f2f6';
+  sc.background = cvTex(4, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#a7d3f5'); gr.addColorStop(.58, '#e6f2fa'); gr.addColorStop(1, horizon); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  sc.fog = new THREE.Fog(horizon, 22, 62);
+  sc.add(new THREE.HemisphereLight('#ffffff', '#dfe8d2', .78)); const sun = new THREE.DirectionalLight('#fffaf0', .5); sun.position.set(4, 10, 7); sc.add(sun);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(90, 64), new THREE.MeshLambertMaterial({color: '#a8d189'})); ground.rotation.x = -Math.PI / 2; sc.add(ground);
+  HERO.cam = new THREE.PerspectiveCamera(30, 1, .1, 200);
+  // 소품: 집 · 나무 · 꽃 · 구름
+  heroPut(propObj('house'), 2.7, 0, -2.2, 1, -.45);
+  heroPut(propObj('tree'), -3.9, 0, -3, .95, .3); heroPut(propObj('pine'), 5.8, 0, -5.8, .9);
+  [[1, 2, .95], [4.1, .2, .85], [-2.7, 1, .95], [2, 2.9, .75], [-1.6, 2.6, .7]].forEach(([x, z, s], i) => heroPut(propObj('flower'), x, 0, z, s, i));
+  heroPut(propObj('cloud'), -7.2, .2, -16, 1.5, 0, .05); heroPut(propObj('cloud'), 6.8, 1.2, -15, 1.8, .6, .05); heroPut(propObj('cloud'), 1.2, 2.2, -26, 1.8, 1.2, .05);
+  // 허공에 떠 있는 그림: 별 · 하트 · 용수철
+  const star = []; for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, R = i % 2 ? .25 : .58; star.push([Math.cos(a) * R, Math.sin(a) * R, 0]); }
+  const starP = []; star.forEach((q, i) => { const n = star[(i + 1) % 10]; for (let k = 0; k < 4; k++) starP.push([q[0] + (n[0] - q[0]) * k / 4, q[1] + (n[1] - q[1]) * k / 4, 0]); });
+  heroPut(heroLine(starP, '#ffc23a', .05, true), -1.6, 3.7, -1.4, 1, .25, .12);
+  const heart = []; for (let i = 0; i < 40; i++) { const t = i / 40 * Math.PI * 2; heart.push([.042 * 16 * Math.sin(t) ** 3, .042 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)), 0]); }
+  heroPut(heroLine(heart, '#ff6b7f', .05, true), 3.8, 4.2, -2, 1, -.35, .1);
+  heroPut(propObj('bush'), 4.9, 0, -.9, .9, .4); heroPut(propObj('bush'), -2.9, 0, -1.7, .75, 1); heroPut(propObj('rock'), 1.3, 0, -.2, .45, .8);
+  heroChar();
+}
+function heroChar() { // 내 캐릭터가 허공에 선을 긋는 중 (스킨이 바뀌면 다시 만듦)
+  if (HERO.ch) { HERO.sc.remove(HERO.ch); disposeGroup(HERO.ch); }
+  const c = buildBlockChar(), g = HERO.ch = new THREE.Group(); g.add(c.grp);
+  c.grp.rotation.y = Math.PI + .5; c.parts.armL.rotation.x = 2.1; c.parts.armL.rotation.z = .12; c.parts.head.rotation.x = -.14; c.parts.head.rotation.y = -.2; // 집 쪽을 보며 왼손으로 선을 긋는 중
+  g.position.set(-.5, 0, .9); HERO.sc.add(g); g.updateMatrixWorld(true);
+  const hand = c.parts.armL.localToWorld(V(0, -12 * 1.8 / 32, 0)).sub(g.position); // 손끝에서 고리를 하나 그리며 올라가는 선
+  const cv = new THREE.CatmullRomCurve3([[0, 0, 0], [.32, .42, -.08], [.72, .5, -.16], [.9, .26, -.2], [.7, .08, -.22], [.56, .3, -.24], [.86, .7, -.3], [1.35, .9, -.36], [1.8, .86, -.4]].map(([x, y, z]) => V(hand.x + x, hand.y + y, hand.z + z)), false, 'centripetal'), sw = cv.getPoints(80).map(p => [p.x, p.y, p.z]);
+  const line = heroLine(sw, '#20a99a', .04); line.position.set(0, 0, 0); g.add(line);
+}
+function heroRender() {
+  if (!HERO.r) return; const cv = $('hmCv'), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+  const asp = w / h, k = Math.min(1.8, Math.max(1, 1.25 / asp)), cam = HERO.cam;
+  HERO.r.setSize(w, h, false); cam.aspect = asp; cam.position.set(.5, 3 + (k - 1) * 1.5, 15 * k); cam.lookAt(.6, 1.55 + (k - 1) * .4, -1); cam.updateProjectionMatrix();
+  HERO.r.render(HERO.sc, cam);
+}
+function heroShow(on) {
+  HERO.on = on; if (!on) return;
+  try { if (!HERO.r) heroBuild(); else heroChar(); heroRender(); } catch (e) { $('hmMain').classList.add('noHero'); } // 3D가 안 되는 기기는 그림 없이 밝은 배경
+}
+addEventListener('resize', () => { if (HERO.on) requestAnimationFrame(heroRender); });
+// --- 첫 화면의 내 계정 ---
+function profSync() {
+  const a = ACCT.a; $('hmProfName').textContent = a ? a.name : '계정 만들기';
+  const lf = liveFolders(), nW = works.filter(w => !w.trash).length;
+  $('pfName').textContent = a?.name || ''; $('pfSince').textContent = a?.made ? `${new Date(a.made).getFullYear()}년 ${new Date(a.made).getMonth() + 1}월 ${new Date(a.made).getDate()}일에 만든 계정` : '이 태블릿에만 저장된 계정';
+  $('pfFolders').textContent = `${lf.length}개`; $('pfWorks').textContent = `${nW}개`; $('pfLock').textContent = a?.lockOn ? `켜짐 · 잠긴 폴더 ${lf.filter(f => f.lock).length}개` : '꺼짐'; $('pfMode').textContent = uiMode === 'adult' ? '크리에이터 모드' : '어린이 모드';
+  $('pfLockBtn').textContent = a?.lockOn ? '폴더 잠금 끄기' : '폴더 잠금 사용하기';
+}
+$('hmProf').onclick = e => { e.stopPropagation(); if (!ACCT.a) return showAcct('make'); profSync(); const p = $('pfPop'); isOpen(p) ? animHide(p) : animShow(p); };
+document.addEventListener('pointerdown', e => { const p = $('pfPop'); if (isOpen(p) && !e.target.closest('#pfPop,#hmProf,#dlg')) animHide(p); }, true);
+$('pfLockBtn').onclick = async () => { await $('lkToggle').onclick(); profSync(); };
+$('pfPin').onclick = () => $('acPinChg').onclick();
+$('pfOut').onclick = () => { animHide($('pfPop')); $('acOut').onclick(); };
 pcReady = true;
 (async () => {
   fit();
@@ -4776,13 +4877,13 @@ pcReady = true;
   buildWorld(); buildSkin(); activeSheet = null;
   setWorld('white'); renderActorList(); resetPlayer(); setColor('#000000'); setTool('pen'); renderPlaneBar();
   requestAnimationFrame(loop);
-  setTool3('transform'); activeArt = null; if (uiMode) setMode(uiMode); showHome(true, uiMode ? 'main' : 'mode'); acctSync(); acctGate();
+  setTool3('transform'); activeArt = null; setMode(uiMode || 'kid'); showHome(true, 'main'); acctSync(); acctGate();
 })();
 $('bImp').onclick = () => openImp($('bImp')); $('plotTipX').onclick = () => { plotTipOff = true; plotVis(); };
-document.querySelectorAll('[data-mode]').forEach(b => b.onclick = async () => { if (b.dataset.mode === 'adult' && uiMode !== 'adult' && ACCT.a?.lockOn && !await askPin('폴더 잠금을 켜 두었어요. 크리에이터 모드에서는 잠긴 폴더도 다 보여서 선생님 번호가 필요해요.')) return; setMode(b.dataset.mode); if (homeOpen && gMode !== 'main' && gMode !== 'mode') renderGallery(); if (b.closest('#hmModeScr')) showHome(true, 'main'); });
-$('hmModeBtn').onclick = () => showHome(true, 'mode');
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = async () => { if (b.dataset.mode === 'adult' && uiMode !== 'adult' && ACCT.a?.lockOn && !await askPin('폴더 잠금을 켜 두었어요. 크리에이터 모드에서는 잠긴 폴더도 다 보여서 선생님 번호가 필요해요.')) return; setMode(b.dataset.mode); if (homeOpen && gMode !== 'main') renderGallery(); if (homeOpen && gMode === 'main') profSync(); if (b.closest('#hmModeScr')) showHome(true, 'main'); });
+$('hmModeBtn').onclick = () => showHome(true, 'main');
 stage.addEventListener('pointerdown', e => { if (!e.target.closest('#impPop,#pcMenu,[data-pc=act],[data-pc=adj],[data-pc=imp],#bImp,[data-fz=menu],[data-fz=imp]')) { closeImp(); closePc(); } }, true);
-window.__app = {get ED() { return ED; }, get ACCT() { return ACCT; }, get place() { return place; }, startPlace: (a, k) => startPlace(a, k), endPlace: () => endPlace(), flipArt: (a, v) => flipArt(a, v), setPlaneMode: m => setPlaneMode(m), get fixP() { return fixP; }, selAction: k => selAction(k), applyFilter: k => applyFilter(k), makeArt: a => { a.id = nextArtId++; S.arts.push(a); return makeArt(a); }, colGather, get colList() { return colList; }, physStep,THREE, worldG, scene, sun, paintCanvas, cam, fit, P, S, rec, pad, B3, ED, SH, SP, undo3, redo3, home: () => ({works, curWork, lastWorkId, homeOpen, gMode}), save: () => save(), anim: () => ({on: animOn, play: animPlay, thumbs}), closePop: () => closePop(), setTool3: t => setTool3(t), get drawTarget() { return drawTarget; }, get drawMode() { return drawMode; }, get activeArt() { return activeArt; }, cam, artBox, get active() { return activeSheet; }, get fly() { return fly; }, get padOpen() { return padOpen; }, get carry() { return carry; }, get me() { return me; }, snapMark: snapMark, get cAct() { return cAct; }, VW, renderer, fxOn: () => fxOn(), shadowCatch, SETS, PROPS, get works() { return works; }, get folders() { return folders; }, saveWorks: () => saveWorks(), get curWork() { return curWork; }, setMode: m => setMode(m), importWork: id => importWork(id), applyFur: a => applyFur(a), selDots, get plotMesh() { return plotMesh; }};
+window.__app = {get ED() { return ED; }, get HERO() { return HERO; }, get ACCT() { return ACCT; }, get place() { return place; }, startPlace: (a, k) => startPlace(a, k), endPlace: () => endPlace(), flipArt: (a, v) => flipArt(a, v), setPlaneMode: m => setPlaneMode(m), get fixP() { return fixP; }, selAction: k => selAction(k), applyFilter: k => applyFilter(k), makeArt: a => { a.id = nextArtId++; S.arts.push(a); return makeArt(a); }, colGather, get colList() { return colList; }, physStep,THREE, worldG, scene, sun, paintCanvas, cam, fit, P, S, rec, pad, B3, ED, SH, SP, undo3, redo3, home: () => ({works, curWork, lastWorkId, homeOpen, gMode}), save: () => save(), anim: () => ({on: animOn, play: animPlay, thumbs}), closePop: () => closePop(), setTool3: t => setTool3(t), get drawTarget() { return drawTarget; }, get drawMode() { return drawMode; }, get activeArt() { return activeArt; }, cam, artBox, get active() { return activeSheet; }, get fly() { return fly; }, get padOpen() { return padOpen; }, get carry() { return carry; }, get me() { return me; }, snapMark: snapMark, get cAct() { return cAct; }, VW, renderer, fxOn: () => fxOn(), shadowCatch, SETS, PROPS, get works() { return works; }, get folders() { return folders; }, saveWorks: () => saveWorks(), get curWork() { return curWork; }, setMode: m => setMode(m), importWork: id => importWork(id), applyFur: a => applyFur(a), selDots, get plotMesh() { return plotMesh; }};
 }
 </script>
 <style>#upd{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:100;background:#22b960;color:#fff;text-shadow:none;border-radius:999px;padding:8px 18px;box-shadow:0 8px 24px rgba(34,185,96,.4)}</style>
@@ -4790,7 +4891,7 @@ window.__app = {get ED() { return ED; }, get ACCT() { return ACCT; }, get place(
 <script>
 // 설치형 앱: 오프라인 실행 + 업데이트 안내 (https 주소에서만)
 (() => {
-  const APP_VERSION = '2026-12-27.15';
+  const APP_VERSION = '2026-12-27.16';
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // 그림이 지워지지 않게 저장 공간 유지 요청
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   const btn = document.getElementById('upd');
